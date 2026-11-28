@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SessionProvider, useSession } from './context/SessionContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Header } from './components/layout/Header';
 import { Workspace } from './components/layout/Workspace';
 import { AuthModal } from './components/auth/AuthModal';
@@ -108,8 +109,8 @@ const AppContent: React.FC = () => {
   }, [images, activeImage, executeActiveUtility, downloadImage, clearWorkspace, setActiveUtilityId, undo, redo, canUndo, canRedo]);
 
   return (
-    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8F9FB] text-[#09090B] relative overflow-x-hidden">
-      {/* Active Fluid Animated Aurora Gradient Background (Visible on all pages) */}
+    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F19] text-[#09090B] dark:text-neutral-100 relative overflow-x-hidden transition-colors">
+      {/* Subtle Background Layer */}
       <ActiveAuroraBackground />
 
       <Header onOpenShortcuts={() => setIsShortcutsOpen(true)} />
@@ -126,11 +127,13 @@ const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <ErrorBoundary>
-      <AuthProvider>
-        <SessionProvider>
-          <AppContent />
-        </SessionProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <SessionProvider>
+            <AppContent />
+          </SessionProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 };

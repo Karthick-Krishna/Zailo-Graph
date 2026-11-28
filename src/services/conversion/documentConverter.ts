@@ -1,7 +1,8 @@
 import { jsPDF } from 'jspdf';
 import { Document, Paragraph, TextRun, Packer, Table, TableRow, TableCell, WidthType, HeadingLevel } from 'docx';
 import mammoth from 'mammoth';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getPdfJs } from '../../utils/pdfjsSetup';
+const pdfjsLib = getPdfJs();
 import JSZip from 'jszip';
 import { ConversionProgressState, ConversionResult } from '../../types/conversion';
 
@@ -157,7 +158,7 @@ function renderHtmlToPdf(html: string, title: string = 'Converted Document'): Bl
 }
 
 /**
- * 1. Word to PDF (.docx, .doc -> .pdf)
+ * 1. Word to PDF (.docx -> .pdf)
  */
 export async function convertWordToPdf(
   file: File,
@@ -165,21 +166,15 @@ export async function convertWordToPdf(
 ): Promise<ConversionResult> {
   onProgress?.({ status: 'validating', phase: 'Reading Word document...', percent: 15 });
   const arrayBuffer = await file.arrayBuffer();
+  const bytes = new Uint8Array(arrayBuffer);
+  if (bytes.length >= 4 && bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) {
+    throw new Error('Legacy binary Word (.doc) requires desktop Word/LibreOffice. Please save your document as .docx, .odt, .rtf, or .txt first.');
+  }
 
   onProgress?.({ status: 'processing', phase: 'Extracting formatting and content...', percent: 45 });
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  let html = '';
-
-  try {
-    const result = await mammoth.convertToHtml({ arrayBuffer });
-    html = result.value;
-  } catch (err) {
-    // Fallback for raw text extraction
-    const rawResult = await mammoth.extractRawText({ arrayBuffer }).catch(() => ({ value: '' }));
-    html = rawResult.value 
-      ? rawResult.value.split('\n\n').map(p => `<p>${p}</p>`).join('')
-      : `<p>Document: ${file.name}</p>`;
-  }
+  const result = await mammoth.convertToHtml({ arrayBuffer });
+  const html = result.value || `<p>${baseName}</p>`;
 
   onProgress?.({ status: 'generating', phase: 'Rendering vector PDF pages...', percent: 80 });
   const pdfBlob = renderHtmlToPdf(html, baseName);
@@ -554,6 +549,34 @@ export async function convertTxtToPdf(
 }
 
 /**
+ * Strips RTF header groups (fonttbl, colortbl, stylesheet, info, pict, object) and extracts readable plain text.
+ */
+function parseRtfToPlainText(rtfText: string): string {
+  // Remove destination/header groups that hold non-document text
+  let cleaned = rtfText;
+  const skipGroups = ['fonttbl', 'colortbl', 'stylesheet', 'info', 'pict', 'object', 'header', 'footer', '\\*'];
+  for (const grp of skipGroups) {
+    // Strip nested brace blocks starting with {\grp or {\*\grp
+    const pattern = grp === '\\*' ? /\{\\\*\\[a-z0-9-]+[^}]*\}/gi : new RegExp(`\\{\\\\${grp}[\\s\\S]*?\\}`, 'gi');
+    cleaned = cleaned.replace(pattern, '');
+  }
+
+  return cleaned
+    .replace(/\\par[d]?/g, '\n')
+    .replace(/\\line\b/g, '\n')
+    .replace(/\\tab\b/g, ' ')
+    .replace(/\\u(-?\d+)\?/g, (_, code) => {
+      const n = Number(code);
+      return String.fromCharCode(n < 0 ? n + 65536 : n);
+    })
+    .replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+    .replace(/\\[a-zA-Z]+-?\d* ?/g, '')
+    .replace(/[{}]/g, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
  * 7. RTF to PDF (.rtf -> .pdf)
  */
 export async function convertRtfToPdf(
@@ -562,15 +585,10 @@ export async function convertRtfToPdf(
 ): Promise<ConversionResult> {
   onProgress?.({ status: 'validating', phase: 'Parsing RTF document...', percent: 25 });
   const rtfText = await file.text();
-  const cleanText = rtfText
-    .replace(/\\par[d]?/g, '\n')
-    .replace(/\\'[0-9a-fA-F]{2}/g, '')
-    .replace(/\\[a-zA-Z0-9\-]+/g, '')
-    .replace(/[{}]/g, '')
-    .trim();
+  const cleanText = parseRtfToPlainText(rtfText);
 
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const html = cleanText.split('\n').filter(Boolean).map(p => `<p>${p}</p>`).join('');
+  const html = cleanText.split('\n').filter(Boolean).map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
 
   onProgress?.({ status: 'generating', phase: 'Generating PDF...', percent: 70 });
   const pdfBlob = renderHtmlToPdf(html, baseName);
@@ -594,12 +612,7 @@ export async function convertRtfToDocx(
 ): Promise<ConversionResult> {
   onProgress?.({ status: 'validating', phase: 'Parsing RTF formatting...', percent: 30 });
   const rtfText = await file.text();
-  const cleanText = rtfText
-    .replace(/\\par[d]?/g, '\n')
-    .replace(/\\'[0-9a-fA-F]{2}/g, '')
-    .replace(/\\[a-zA-Z0-9\-]+/g, '')
-    .replace(/[{}]/g, '')
-    .trim();
+  const cleanText = parseRtfToPlainText(rtfText);
 
   const baseName = file.name.replace(/\.[^/.]+$/, '');
   const paragraphs = cleanText
@@ -610,7 +623,7 @@ export async function convertRtfToDocx(
 
   onProgress?.({ status: 'generating', phase: 'Creating Word DOCX...', percent: 75 });
   const doc = new Document({
-    sections: [{ children: paragraphs }]
+    sections: [{ children: paragraphs.length > 0 ? paragraphs : [new Paragraph('')] }]
   });
   const docxBlob = await Packer.toBlob(doc);
 

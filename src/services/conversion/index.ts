@@ -1,12 +1,9 @@
 import { ConversionDefinition, ConversionProgressState, ConversionResult } from '../../types/conversion';
 export * from '../../types/conversion';
 export * from './conversionRegistry';
-import { getConversionById } from './conversionRegistry';
 import {
   convertWordToPdf,
   convertPdfToWord,
-  convertDocToDocx,
-  convertDocxToDoc,
   convertPdfToTxt,
   convertTxtToPdf,
   convertRtfToPdf,
@@ -17,11 +14,21 @@ import {
 } from './documentConverter';
 import {
   convertPptxToPdf,
-  convertPptToPdf,
-  convertPptToPptx,
-  convertPptxToPpt,
   convertPptxToImages,
 } from './presentationConverter';
+import {
+  convertWordToTxt,
+  convertTxtToWord,
+  convertHtmlToPdf,
+  convertHtmlToDocx,
+  convertMarkdownToPdf,
+  convertMarkdownToDocx,
+  convertEpubToPdf,
+  convertPdfToHtmlOrMd,
+  convertPdfToPptx,
+  extractPptxMediaOrText,
+  compressPptxFile,
+} from './extendedConverters';
 import {
   convertXlsxToPdf,
   convertXlsToPdf,
@@ -58,11 +65,6 @@ export async function executeDocumentConversion(
   }
 
   const file = files[0];
-  const conversion = getConversionById(conversionId);
-  if (!conversion) {
-    throw new Error(`Unknown conversion utility ID "${conversionId}".`);
-  }
-
   try {
     switch (conversionId) {
       // A. Document Conversions
@@ -70,10 +72,6 @@ export async function executeDocumentConversion(
         return await convertWordToPdf(file, onProgress);
       case 'pdf-to-word':
         return await convertPdfToWord(file, onProgress);
-      case 'word-doc-to-docx':
-        return await convertDocToDocx(file, onProgress);
-      case 'docx-to-doc':
-        return await convertDocxToDoc(file, onProgress);
       case 'pdf-to-txt':
         return await convertPdfToTxt(file, onProgress);
       case 'txt-to-pdf':
@@ -89,18 +87,10 @@ export async function executeDocumentConversion(
       case 'odt-to-docx':
         return await convertOdtToDocx(file, onProgress);
 
-      // B. Presentation Conversions
+      // B. Presentation Conversions (OpenXML .pptx)
       case 'pptx-to-pdf':
         return await convertPptxToPdf(file, onProgress);
-      case 'ppt-to-pdf':
-        return await convertPptToPdf(file, onProgress);
-      case 'ppt-to-pptx':
-        return await convertPptToPptx(file, onProgress);
-      case 'pptx-to-ppt':
-        return await convertPptxToPpt(file, onProgress);
       case 'pptx-to-images':
-        return await convertPptxToImages(file, 'png', onProgress);
-      case 'ppt-to-images':
         return await convertPptxToImages(file, 'png', onProgress);
 
       // C. Spreadsheet Conversions
@@ -136,7 +126,6 @@ export async function executeDocumentConversion(
       case 'png-to-pdf':
       case 'webp-to-pdf':
       case 'bmp-to-pdf':
-      case 'tiff-to-pdf':
         return await convertImageToPdf(file, onProgress);
       case 'images-to-pdf':
         return await convertMultipleImagesToPdf(files, onProgress);
@@ -144,6 +133,34 @@ export async function executeDocumentConversion(
         return await convertPdfToImages(file, 'jpg', onProgress);
       case 'pdf-to-png':
         return await convertPdfToImages(file, 'png', onProgress);
+
+      // Extended Document & Presentation Conversions
+      case 'word-to-txt':
+        return await convertWordToTxt(file, onProgress);
+      case 'txt-to-word':
+        return await convertTxtToWord(file, onProgress);
+      case 'html-to-pdf':
+        return await convertHtmlToPdf(file, onProgress);
+      case 'html-to-docx':
+        return await convertHtmlToDocx(file, onProgress);
+      case 'markdown-to-pdf':
+        return await convertMarkdownToPdf(file, onProgress);
+      case 'markdown-to-docx':
+        return await convertMarkdownToDocx(file, onProgress);
+      case 'epub-to-pdf':
+        return await convertEpubToPdf(file, onProgress);
+      case 'pdf-to-html':
+        return await convertPdfToHtmlOrMd(file, 'html', onProgress);
+      case 'pdf-to-markdown':
+        return await convertPdfToHtmlOrMd(file, 'md', onProgress);
+      case 'pdf-to-pptx':
+        return await convertPdfToPptx(file, onProgress);
+      case 'extract-pptx-images':
+        return await extractPptxMediaOrText(file, 'images', onProgress);
+      case 'extract-pptx-text':
+        return await extractPptxMediaOrText(file, 'text', onProgress);
+      case 'compress-pptx':
+        return await compressPptxFile(file);
 
       default:
         throw new Error(`Conversion handler for "${conversionId}" is not implemented.`);

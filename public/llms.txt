@@ -1,0 +1,37 @@
+# Zailo Graph (by Coralgenz Global)
+
+> Zailo Graph (https://www.zailograph.com/) is a privacy-focused, browser-native productivity and file processing suite featuring 95 grouped editors and utilities across 10 Studios.
+
+## Architecture & Privacy Guarantee
+- **Execution Model:** Client-side WebAssembly and Web Workers (PDF-lib, PDF.js, FFmpeg WASM, Tesseract WASM OCR, SheetJS, Mammoth, piexifjs, fflate).
+- **Zero Cloud Retention:** Files stay on the user's device in browser RAM without external server storage.
+- **Responsive Design:** Accessible from 320px smartphones to 1920px+ desktops.
+
+## Main Directory & Studios
+- [All Tools Directory](https://www.zailograph.com/tools) (95 verified client-side suites)
+- [PDF Studio](https://www.zailograph.com/pdf-tools) (13 tools): Merge, split, rotate, compress, edit, OCR, redact, sign & protect PDF files online.
+- [Document Studio](https://www.zailograph.com/document-tools) (16 tools): Convert Word DOCX, PDF, TXT, RTF, ODT, HTML, Markdown & EPUB online.
+- [Image Studio](https://www.zailograph.com/image-tools) (23 tools): Convert, compress, resize, crop, blur private areas, decode HEIC/RAW & vectorize images.
+- [Photo Metadata Studio](https://www.zailograph.com/photo-metadata-tools) (4 tools): View, edit & remove EXIF metadata and GPS location coordinates cleanly.
+- [Video Studio](https://www.zailograph.com/video-tools) (9 tools): Convert MP4/MOV/MKV/AVI/WebM, compress, trim, merge, rotate & extract audio/frames.
+- [Video Metadata Studio](https://www.zailograph.com/video-metadata-tools) (2 tools): View, edit & remove MP4, MOV, MKV, AVI & WebM video information without re-encoding.
+- [Audio Studio](https://www.zailograph.com/audio-tools) (6 tools): Convert MP3/WAV/AAC/FLAC/M4A/OGG, balance volume, trim, merge & edit ID3 tags.
+- [Spreadsheet Studio](https://www.zailograph.com/spreadsheet-tools) (11 tools): Convert Excel XLS/XLSX, CSV, ODS & PDF cleanly with embedded graphic rendering.
+- [Presentation Studio](https://www.zailograph.com/presentation-tools) (5 tools): Convert PowerPoint PPTX & PDF slides and extract slide images or text.
+- [File Utilities](https://www.zailograph.com/file-utilities) (6 tools): Create or unzip ZIP/TAR archives, verify checksums, check privacy risks & format JSON/CSV.
+
+## High-Demand Editors & Converters
+- [PDF Editor Studio (Text, Image, Sign & Redact)](https://www.zailograph.com/pdf-editor): Open any PDF to click & add text, pictures, signatures, redactions, watermarks, page numbers, or resize pages in one view. (Input: `.pdf`, Output: `Edited PDF`)
+- [Visual PDF Page Organizer](https://www.zailograph.com/pdf-organizer): Open PDF pages visually to drag & rearrange order, rotate, select & extract, delete, duplicate, or append PDFs. (Input: `.pdf`, Output: `Organized PDF`)
+- [PDF to Word (DOCX)](https://www.zailograph.com/pdf-to-word): Convert PDF text, headings, and tables into an editable Word file. (Input: `.pdf`, Output: `DOCX`)
+- [Word (DOCX) to PDF](https://www.zailograph.com/word-to-pdf): Turn Microsoft Word (.docx) documents into clean, printable PDF files. (Input: `.docx`, Output: `PDF`)
+- [Compress PDF](https://www.zailograph.com/compress-pdf): Make large PDF files smaller while keeping pages clear. (Input: `.pdf`, Output: `PDF`)
+- [Merge PDF](https://www.zailograph.com/merge-pdf): Combine multiple PDF documents into one single file. (Input: `.pdf`, Output: `PDF`)
+- [Images to PDF](https://www.zailograph.com/jpg-to-pdf): Turn one or multiple JPG, PNG, or WebP photos into a clean PDF document. (Input: `.jpg,.jpeg,.png,.webp,.bmp`, Output: `PDF`)
+- [Universal Image Converter (JPG/PNG/WebP/HEIC)](https://www.zailograph.com/image-converter): Change picture format between JPG, PNG, WebP, HEIC, GIF, BMP & SVG in one tool. (Input: `image/*,.heic,.heif,.svg,.bmp,.gif`, Output: `JPG / PNG / WebP`)
+- [Photo Metadata & GPS Studio](https://www.zailograph.com/photo-metadata-editor): Open any photo to view EXIF tags, edit title/author/camera/GPS location, or strip info cleanly. (Input: `image/*,.jpg,.jpeg,.png,.webp`, Output: `Modified Image / Info`)
+- [Video Metadata & Tag Studio](https://www.zailograph.com/video-metadata-editor): View video codec/streams, edit title/artist/copyright/date, or strip metadata without re-encoding. (Input: `video/*,.mp4,.mov,.mkv,.avi,.webm`, Output: `Modified Video / Info`)
+- [Universal File Conversion Center](https://www.zailograph.com/file-converter): Drop any PDF, Document, Spreadsheet, Presentation, Photo, Video, or Audio file to convert into compatible formats. (Input: `*/*`, Output: `Any Format`)
+
+## Full Tool Index
+See [https://www.zailograph.com/llms-full.txt](https://www.zailograph.com/llms-full.txt) and [https://www.zailograph.com/sitemap.xml](https://www.zailograph.com/sitemap.xml) for the complete index.

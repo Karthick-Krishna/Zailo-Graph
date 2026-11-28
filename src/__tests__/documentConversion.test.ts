@@ -34,14 +34,12 @@ describe('Document Conversion System - Registry & Validation', () => {
     expect(categoryIds).toContain('pdf_to_images');
   });
 
-  it('contains all 38 specified conversion operations', () => {
-    expect(CONVERSIONS.length).toBe(38);
+  it('contains all 31 genuine client-side conversion operations and omits unsupported binary .doc/.ppt/TIFF', () => {
+    expect(CONVERSIONS.length).toBe(31);
 
-    // Verify key operations exist
+    // Verify authentic supported operations exist
     expect(getConversionById('word-to-pdf')).toBeDefined();
     expect(getConversionById('pdf-to-word')).toBeDefined();
-    expect(getConversionById('word-doc-to-docx')).toBeDefined();
-    expect(getConversionById('docx-to-doc')).toBeDefined();
     expect(getConversionById('pdf-to-txt')).toBeDefined();
     expect(getConversionById('txt-to-pdf')).toBeDefined();
     expect(getConversionById('pptx-to-pdf')).toBeDefined();
@@ -58,20 +56,26 @@ describe('Document Conversion System - Registry & Validation', () => {
     expect(getConversionById('ods-to-xls')).toBeDefined();
     expect(getConversionById('images-to-pdf')).toBeDefined();
     expect(getConversionById('pdf-to-png')).toBeDefined();
+
+    // Unsupported/misleading binary formats excluded cleanly
+    expect(getConversionById('word-doc-to-docx')).toBeUndefined();
+    expect(getConversionById('docx-to-doc')).toBeUndefined();
+    expect(getConversionById('ppt-to-pdf')).toBeUndefined();
+    expect(getConversionById('tiff-to-pdf')).toBeUndefined();
   });
 
   it('categorizes operations accurately', () => {
     const docs = getConversionsByCategory('documents');
-    expect(docs.length).toBe(11);
+    expect(docs.length).toBe(9);
 
     const presentations = getConversionsByCategory('presentations');
-    expect(presentations.length).toBe(6);
+    expect(presentations.length).toBe(2);
 
     const spreadsheets = getConversionsByCategory('spreadsheets');
     expect(spreadsheets.length).toBe(13);
 
     const imagesToPdf = getConversionsByCategory('images_to_pdf');
-    expect(imagesToPdf.length).toBe(6);
+    expect(imagesToPdf.length).toBe(5);
 
     const pdfToImages = getConversionsByCategory('pdf_to_images');
     expect(pdfToImages.length).toBe(2);
@@ -102,8 +106,8 @@ describe('Document Conversions Engine', () => {
     expect(result.primaryFilename).toBe('notes.pdf');
   });
 
-  it('converts RTF to editable Word DOCX', async () => {
-    const rtfContent = '{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Courier;}}\\f0\\fs20 Hello RTF Document\\par}';
+  it('converts RTF to editable Word DOCX without leaking font table noise', async () => {
+    const rtfContent = '{\\rtf1\\ansi\\deff0 {\\fonttbl{\\f0 Courier New;}}{\\colortbl;\\red0\\green0\\blue0;}\\f0\\fs20 Hello RTF Document\\par}';
     const rtfFile = new File([rtfContent], 'memo.rtf', { type: 'application/rtf' });
 
     const result = await convertRtfToDocx(rtfFile);
@@ -111,6 +115,11 @@ describe('Document Conversions Engine', () => {
     expect(result.primaryBlob.size).toBeGreaterThan(1000);
     expect(result.primaryMimeType).toContain('wordprocessingml.document');
     expect(result.primaryFilename).toBe('memo.docx');
+
+    const zip = await JSZip.loadAsync(result.primaryBlob);
+    const xml = await zip.file('word/document.xml')?.async('string') || '';
+    expect(xml).toContain('Hello RTF Document');
+    expect(xml).not.toContain('Courier New');
   });
 });
 

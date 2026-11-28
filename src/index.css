@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -46,6 +47,19 @@
   ::selection {
     background-color: #0052FF;
     color: #FFFFFF;
+  }
+
+  html.dark body {
+    background-color: #0B0F19;
+    color: #F1F5F9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

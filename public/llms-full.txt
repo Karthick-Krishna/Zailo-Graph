@@ -1,0 +1,138 @@
+# Zailo Graph — Complete Catalog (95 Grouped Editors & Utilities)
+
+Publisher: Coralgenz Global | Website: https://www.zailograph.com/
+
+## PDF Studio (https://www.zailograph.com/pdf-tools)
+Merge, split, rotate, compress, edit, OCR, redact, sign & protect PDF files online.
+
+- **PDF Editor Studio (Text, Image, Sign & Redact)** (https://www.zailograph.com/pdf-editor) — [PDF Visual Editors] Input: `.pdf` -> Output: `Edited PDF`. Open any PDF to click & add text, pictures, signatures, redactions, watermarks, page numbers, or resize pages in one view.
+- **add image to pdf** (https://www.zailograph.com/add text to pdf) — [sign pdf] Input: `redact pdf` -> Output: `watermark pdf`. add page numbers
+- **Visual PDF Page Organizer** (https://www.zailograph.com/pdf-organizer) — [PDF Visual Editors] Input: `.pdf` -> Output: `Organized PDF`. Open PDF pages visually to drag & rearrange order, rotate, select & extract, delete, duplicate, or append PDFs.
+- **reorder pdf** (https://www.zailograph.com/rearrange pdf pages) — [organize pdf] Input: `rotate pdf` -> Output: `delete pdf pages`. extract pdf pages
+- **Merge PDF** (https://www.zailograph.com/merge-pdf) — [PDF Organization] Input: `.pdf` -> Output: `PDF`. Combine multiple PDF documents into one single file.
+- **Split PDF** (https://www.zailograph.com/split-pdf) — [PDF Organization] Input: `.pdf` -> Output: `ZIP / PDF`. Split a multi-page PDF into separate single-page PDF files.
+- **Compress PDF** (https://www.zailograph.com/compress-pdf) — [PDF Optimization & Forms] Input: `.pdf` -> Output: `PDF`. Make large PDF files smaller while keeping pages clear.
+- **Flatten Forms & Clean PDF Info** (https://www.zailograph.com/flatten-pdf) — [PDF Optimization & Forms] Input: `.pdf` -> Output: `PDF`. Lock fillable PDF form fields permanently and strip hidden author/title properties.
+- **Protect PDF with Password** (https://www.zailograph.com/protect-pdf) — [PDF Security] Input: `.pdf` -> Output: `Encrypted PDF`. Lock a PDF with a password and print/copy permissions.
+- **Unlock PDF (With Password)** (https://www.zailograph.com/unlock-pdf) — [PDF Security] Input: `.pdf` -> Output: `PDF`. Remove password protection when you enter the document password.
+- **Extract PDF Text** (https://www.zailograph.com/extract-pdf-text) — [PDF Extraction & OCR] Input: `.pdf` -> Output: `TXT`. Copy all readable text from a PDF into a clean text file.
+- **Extract Images from PDF** (https://www.zailograph.com/extract-pdf-images) — [PDF Extraction & OCR] Input: `.pdf` -> Output: `ZIP / PNG`. Pull embedded photos and graphics out of a PDF into a ZIP download.
+- **Scanned PDF OCR Studio** (https://www.zailograph.com/pdf-ocr) — [PDF Extraction & OCR] Input: `.pdf` -> Output: `TXT / Searchable PDF`. Read text inside scanned PDFs cleanly and save as plain text or a searchable PDF.
+
+## Document Studio (https://www.zailograph.com/document-tools)
+Convert Word DOCX, PDF, TXT, RTF, ODT, HTML, Markdown & EPUB online.
+
+- **Word (DOCX) to PDF** (https://www.zailograph.com/word-to-pdf) — [Word Conversion] Input: `.docx` -> Output: `PDF`. Turn Microsoft Word (.docx) documents into clean, printable PDF files.
+- **PDF to Word (DOCX)** (https://www.zailograph.com/pdf-to-word) — [Word Conversion] Input: `.pdf` -> Output: `DOCX`. Convert PDF text, headings, and tables into an editable Word file.
+- **Word (DOCX) to TXT** (https://www.zailograph.com/word-to-txt) — [Text Conversion] Input: `.docx` -> Output: `TXT`. Save plain text from a Microsoft Word (.docx) file.
+- **TXT to Word (DOCX)** (https://www.zailograph.com/txt-to-word) — [Text Conversion] Input: `.txt,.md,.log` -> Output: `DOCX`. Convert a plain text file into a formatted Microsoft Word document.
+- **DOCX to RTF** (https://www.zailograph.com/docx-to-rtf) — [Word Conversion] Input: `.docx` -> Output: `RTF`. Convert Word DOCX documents into Rich Text Format (.rtf).
+- **RTF to PDF** (https://www.zailograph.com/rtf-to-pdf) — [Document Conversion] Input: `.rtf` -> Output: `PDF`. Convert Rich Text Format (.rtf) files into portable PDF documents.
+- **RTF to DOCX** (https://www.zailograph.com/rtf-to-docx) — [Document Conversion] Input: `.rtf` -> Output: `DOCX`. Convert Rich Text Format (.rtf) into editable Microsoft Word DOCX.
+- **ODT to PDF** (https://www.zailograph.com/odt-to-pdf) — [Document Conversion] Input: `.odt` -> Output: `PDF`. Convert OpenDocument Writer (.odt) files to PDF.
+- **ODT to DOCX** (https://www.zailograph.com/odt-to-docx) — [Document Conversion] Input: `.odt` -> Output: `DOCX`. Convert OpenDocument Writer (.odt) files into Word DOCX.
+- **HTML to PDF** (https://www.zailograph.com/html-to-pdf) — [Document Conversion] Input: `.html,.htm` -> Output: `PDF`. Convert web HTML pages into printable PDF documents.
+- **HTML to DOCX** (https://www.zailograph.com/html-to-docx) — [Document Conversion] Input: `.html,.htm` -> Output: `DOCX`. Convert HTML documents into editable Word DOCX files.
+- **Markdown to PDF** (https://www.zailograph.com/markdown-to-pdf) — [Document Conversion] Input: `.md,.markdown` -> Output: `PDF`. Convert Markdown notes into clean PDF documents.
+- **Markdown to DOCX** (https://www.zailograph.com/markdown-to-docx) — [Document Conversion] Input: `.md,.markdown` -> Output: `DOCX`. Convert Markdown files into Microsoft Word DOCX.
+- **EPUB to PDF** (https://www.zailograph.com/epub-to-pdf) — [Document Conversion] Input: `.epub` -> Output: `PDF`. Convert EPUB eBooks into readable PDF files.
+- **TXT to PDF** (https://www.zailograph.com/txt-to-pdf) — [Text Conversion] Input: `.txt,.log,.md` -> Output: `PDF`. Turn plain text notes or logs into a clean PDF document.
+- **PDF to TXT** (https://www.zailograph.com/pdf-to-txt) — [Document Extraction] Input: `.pdf` -> Output: `TXT`. Extract text from PDF pages into a simple text file.
+
+## Image Studio (https://www.zailograph.com/image-tools)
+Convert, compress, resize, crop, blur private areas, decode HEIC/RAW & vectorize images.
+
+- **Image Compressor** (https://www.zailograph.com/image-compressor) — [Image Optimization] Input: `image/*` -> Output: `JPG / PNG / WebP`. Make image files smaller while keeping photos sharp.
+- **Image Cropper & Avatar Studio** (https://www.zailograph.com/image-cropper) — [Image Editing] Input: `image/*` -> Output: `PNG / JPG`. Crop square, circular avatars, or custom picture shapes.
+- **Rotate & Flip Image** (https://www.zailograph.com/image-rotator) — [Image Editing] Input: `image/*` -> Output: `PNG / JPG`. Rotate photos 90°, 180°, or mirror flip horizontally/vertically.
+- **Image Sharpen & Filters** (https://www.zailograph.com/sharpen-enhance) — [Image Optimization] Input: `image/*` -> Output: `PNG / JPG / WebP`. Adjust clarity, brightness, contrast, and color vibrancy.
+- **Meme Text Generator** (https://www.zailograph.com/meme-generator) — [Image Editing] Input: `image/*` -> Output: `PNG / JPG`. Add bold top and bottom captions onto any picture.
+- **Image Watermark Studio** (https://www.zailograph.com/image-watermark) — [Image Editing] Input: `image/*` -> Output: `PNG / JPG`. Add text or logo watermarks across your images.
+- **Photo Collage Maker** (https://www.zailograph.com/collage-maker) — [Image Editing] Input: `image/*` -> Output: `PNG / JPG`. Combine up to 4 photos into a single clean collage grid.
+- **Social Media Canvas Presets** (https://www.zailograph.com/social-presets) — [Image Resizing & Crop] Input: `image/*` -> Output: `PNG / JPG`. Fit images to Instagram, YouTube Thumbnail, LinkedIn, and X sizes.
+- **Passport & ID Photo Maker** (https://www.zailograph.com/passport-photo) — [Image Resizing & Crop] Input: `image/*` -> Output: `PNG / JPG`. Create print-ready passport photos on 4x6 and A4 sheets.
+- **Instagram Grid Splitter** (https://www.zailograph.com/image-splitter) — [Image Extraction] Input: `image/*` -> Output: `ZIP / PNG`. Slice one wide photo into 2x2 or 3x3 Instagram grid tiles.
+- **Favicon Generator** (https://www.zailograph.com/favicon-studio) — [Image Optimization] Input: `image/*` -> Output: `ZIP / PNG / ICO`. Create website favicon icons from any logo.
+- **Blur & Hide Sensitive Info** (https://www.zailograph.com/privacy-redact) — [Image Editing] Input: `image/*` -> Output: `Redacted Image`. Blur, pixelate, or black out faces, license plates, and private text.
+- **Camera RAW Preview Extractor** (https://www.zailograph.com/camera-raw) — [Image Extraction] Input: `.cr2,.cr3,.nef,.arw,.dng` -> Output: `JPG / PNG`. View and save JPG previews from Canon, Nikon, and Sony RAW photos.
+- **1-Click Photo Presets** (https://www.zailograph.com/workflow-recipes) — [Image Optimization] Input: `image/*` -> Output: `WebP / JPG / PNG`. Optimize product photos, YouTube thumbnails, or web images in one click.
+- **PNG to SVG Vectorizer** (https://www.zailograph.com/png-to-svg) — [Image Conversion] Input: `image/png,image/jpeg` -> Output: `SVG`. Convert clean PNG logos into scalable SVG paths.
+- **Image Color Palette Extractor** (https://www.zailograph.com/image-palette-extractor) — [Image Extraction] Input: `image/*` -> Output: `Hex / CSS`. Pick dominant Hex colors from any photo.
+- **Image to Base64** (https://www.zailograph.com/image-to-base64) — [Image Conversion] Input: `image/*` -> Output: `Base64 String`. Turn an image file into an inline Base64 code string.
+- **Base64 to Image** (https://www.zailograph.com/base64-to-image) — [Image Conversion] Input: `.txt` -> Output: `PNG / JPG`. Turn a Base64 text string back into a downloadable image.
+- **Universal Image Converter (JPG/PNG/WebP/HEIC)** (https://www.zailograph.com/image-converter) — [Image Conversion] Input: `image/*,.heic,.heif,.svg,.bmp,.gif` -> Output: `JPG / PNG / WebP`. Change picture format between JPG, PNG, WebP, HEIC, GIF, BMP & SVG in one tool.
+- **photo converter** (https://www.zailograph.com/convert picture) — [change picture format] Input: `image format converter` -> Output: `jpg to png`. png to jpg
+- **Image Resize, Aspect Ratio & DPI Studio** (https://www.zailograph.com/image-resizer) — [Image Resizing & Crop] Input: `image/*` -> Output: `JPG / PNG / WebP`. Resize dimensions, crop/pad to 16:9 / 1:1 / 9:16 ratios, or update print DPI (72–600).
+- **Images to PDF** (https://www.zailograph.com/jpg-to-pdf) — [Image Conversion] Input: `.jpg,.jpeg,.png,.webp,.bmp` -> Output: `PDF`. Turn one or multiple JPG, PNG, or WebP photos into a clean PDF document.
+- **PDF to Images (JPG / PNG)** (https://www.zailograph.com/pdf-to-jpg) — [Image Extraction] Input: `.pdf` -> Output: `JPG / PNG / ZIP`. Save every page of a PDF as clear JPG or PNG pictures.
+
+## Photo Metadata Studio (https://www.zailograph.com/photo-metadata-tools)
+View, edit & remove EXIF metadata and GPS location coordinates cleanly.
+
+- **Photo Metadata & GPS Studio** (https://www.zailograph.com/photo-metadata-editor) — [Metadata & Privacy Suites] Input: `image/*,.jpg,.jpeg,.png,.webp` -> Output: `Modified Image / Info`. Open any photo to view EXIF tags, edit title/author/camera/GPS location, or strip info cleanly.
+- **exif editor** (https://www.zailograph.com/edit exif) — [view exif] Input: `check photo metadata` -> Output: `edit gps`. geotag photo
+- **Remove Photo Location & Info** (https://www.zailograph.com/remove-image-metadata) — [Privacy Scrubbers] Input: `.jpg,.jpeg,.png,.webp` -> Output: `Clean Image`. Erase GPS location or all camera & creator tags from photos without losing image quality.
+- **Batch Edit Photo Information** (https://www.zailograph.com/batch-photo-metadata-editor) — [Batch Processing] Input: `.jpg,.jpeg,.png,.webp` -> Output: `ZIP Bundle`. Update author and copyright details across multiple photos at once.
+
+## Video Studio (https://www.zailograph.com/video-tools)
+Convert MP4/MOV/MKV/AVI/WebM, compress, trim, merge, rotate & extract audio/frames.
+
+- **Interactive Video Studio (Trim, Rotate, Resize & Speed)** (https://www.zailograph.com/video-editor) — [Video Editor Suite] Input: `video/*,.mp4,.mov,.mkv,.avi,.webm` -> Output: `MP4 / GIF`. Open your video player to trim start/end clips, rotate sideways videos, resize resolution, adjust speed, or capture frames.
+- **cut video** (https://www.zailograph.com/trim video) — [rotate video] Input: `resize video` -> Output: `video speed`. video fps
+- **Universal Video Converter (MP4/MOV/MKV/AVI/WebM/GIF)** (https://www.zailograph.com/video-converter) — [Video Conversion] Input: `video/*,.mp4,.mov,.mkv,.avi,.webm` -> Output: `MP4 / MOV / WebM / GIF`. Convert videos between MP4, MOV, WebM, MKV, AVI, and Animated GIF directly in your browser.
+- **mp4 converter** (https://www.zailograph.com/convert video) — [mov to mp4] Input: `mp4 to mov` -> Output: `mkv to mp4`. avi to mp4
+- **Compress Video Size** (https://www.zailograph.com/video-compressor) — [Video Optimization] Input: `video/*,.mp4,.mov,.webm,.mkv` -> Output: `MP4`. Shrink large video files cleanly for easier sharing.
+- **Merge Videos** (https://www.zailograph.com/video-merger) — [Video Organization] Input: `video/*,.mp4,.mov` -> Output: `MP4`. Join multiple same-format video clips into one video.
+- **Extract Audio from Video (MP3 / WAV)** (https://www.zailograph.com/video-to-mp3) — [Audio & Frame Extraction] Input: `video/*,.mp4,.mov,.mkv,.webm` -> Output: `MP3 / WAV`. Save clean MP3 or WAV sound from any video file.
+- **Capture Video Frame / Snapshots** (https://www.zailograph.com/video-thumbnail) — [Audio & Frame Extraction] Input: `video/*,.mp4,.mov,.webm` -> Output: `PNG / ZIP`. Save crisp pictures at exact timestamps across any video.
+- **Subtitle Converter (SRT <-> VTT)** (https://www.zailograph.com/srt-to-vtt) — [Subtitle Tools] Input: `.srt,.vtt` -> Output: `VTT / SRT`. Convert subtitle caption files between .srt and web .vtt formats.
+
+## Video Metadata Studio (https://www.zailograph.com/video-metadata-tools)
+View, edit & remove MP4, MOV, MKV, AVI & WebM video information without re-encoding.
+
+- **Video Metadata & Tag Studio** (https://www.zailograph.com/video-metadata-editor) — [Metadata Suites] Input: `video/*,.mp4,.mov,.mkv,.avi,.webm` -> Output: `Modified Video / Info`. View video codec/streams, edit title/artist/copyright/date, or strip metadata without re-encoding.
+- **Batch Edit Video Information** (https://www.zailograph.com/batch-video-metadata) — [Batch Processing] Input: `video/*,.mp4,.mov,.mkv` -> Output: `ZIP Bundle`. Update copyright and creator tags across multiple videos at once.
+
+## Audio Studio (https://www.zailograph.com/audio-tools)
+Convert MP3/WAV/AAC/FLAC/M4A/OGG, balance volume, trim, merge & edit ID3 tags.
+
+- **Interactive Audio Studio (Trim, Volume, Speed & Compress)** (https://www.zailograph.com/audio-editor) — [Audio Editor Suite] Input: `audio/*,.mp3,.wav,.aac,.flac,.m4a,.ogg` -> Output: `MP3 / WAV`. Play your audio clip to set start/end trim timestamps, boost volume, change speed, or switch Mono/Stereo.
+- **Universal Audio Converter (MP3/WAV/AAC/FLAC/M4A/OGG)** (https://www.zailograph.com/audio-converter) — [Audio Conversion] Input: `audio/*,.mp3,.wav,.aac,.flac,.m4a,.ogg` -> Output: `MP3 / WAV / FLAC`. Convert audio files cleanly between MP3, WAV, AAC, FLAC, M4A, and OGG.
+- **convert sound** (https://www.zailograph.com/audio to mp3) — [wav to mp3] Input: `mp3 to wav` -> Output: `m4a to mp3`. flac to mp3
+- **Merge Audio Tracks** (https://www.zailograph.com/audio-merger) — [Audio Organization] Input: `audio/*,.mp3,.wav` -> Output: `Merged Audio`. Combine multiple audio clips into one seamless track.
+- **Balance Audio Loudness** (https://www.zailograph.com/audio-normalizer) — [Audio Optimization] Input: `audio/*,.mp3,.wav,.m4a` -> Output: `Normalized Audio`. Even out quiet or overly loud volume levels cleanly.
+- **Audio Info & ID3 Tag Studio** (https://www.zailograph.com/audio-metadata-editor) — [Audio Metadata] Input: `audio/*,.mp3,.flac,.m4a,.ogg,.wav` -> Output: `Tagged Audio / Info`. View, edit, or strip song title, artist, album, genre, and copyright ID3 tags.
+
+## Spreadsheet Studio (https://www.zailograph.com/spreadsheet-tools)
+Convert Excel XLS/XLSX, CSV, ODS & PDF cleanly with embedded graphic rendering.
+
+- **Excel (XLS / XLSX) to PDF** (https://www.zailograph.com/excel-to-pdf) — [Spreadsheet to PDF] Input: `.xlsx,.xls` -> Output: `PDF`. Convert Excel spreadsheets (.xls and .xlsx) with charts and logos into clean PDF pages.
+- **CSV to PDF** (https://www.zailograph.com/csv-to-pdf) — [Spreadsheet to PDF] Input: `.csv` -> Output: `PDF`. Format CSV data into neat, printable PDF tables.
+- **XLS to XLSX** (https://www.zailograph.com/xls-to-xlsx) — [Excel Conversion] Input: `.xls` -> Output: `XLSX`. Upgrade older Excel (.xls) workbooks to modern .xlsx format.
+- **XLSX to XLS** (https://www.zailograph.com/xlsx-to-xls) — [Excel Conversion] Input: `.xlsx` -> Output: `XLS`. Save modern Excel (.xlsx) spreadsheets for older Excel 97-2003 (.xls).
+- **Excel to ODS** (https://www.zailograph.com/excel-to-ods) — [Excel Conversion] Input: `.xlsx,.xls` -> Output: `ODS`. Convert Excel files into LibreOffice Calc (.ods).
+- **ODS to Excel** (https://www.zailograph.com/ods-to-excel) — [Excel Conversion] Input: `.ods` -> Output: `XLSX`. Convert OpenDocument Calc (.ods) files to Excel (.xlsx).
+- **CSV to Excel (XLSX)** (https://www.zailograph.com/csv-to-excel) — [CSV Conversion] Input: `.csv` -> Output: `XLSX`. Turn comma-separated CSV tables into Excel workbooks.
+- **CSV to XLS** (https://www.zailograph.com/csv-to-xls) — [CSV Conversion] Input: `.csv` -> Output: `XLS`. Convert CSV spreadsheets into classic Excel (.xls) format.
+- **Excel to CSV** (https://www.zailograph.com/excel-to-csv) — [CSV Conversion] Input: `.xlsx,.xls` -> Output: `CSV`. Export Excel sheets as plain CSV text.
+- **PDF Tables to Excel (XLSX)** (https://www.zailograph.com/pdf-to-excel) — [PDF to Spreadsheet] Input: `.pdf` -> Output: `XLSX`. Pull tables out of a PDF into an editable Excel workbook.
+- **PDF Tables to CSV** (https://www.zailograph.com/extract-pdf-tables) — [PDF to Spreadsheet] Input: `.pdf` -> Output: `CSV`. Extract tabular data from a PDF into a CSV spreadsheet.
+
+## Presentation Studio (https://www.zailograph.com/presentation-tools)
+Convert PowerPoint PPTX & PDF slides and extract slide images or text.
+
+- **PowerPoint PPTX to PDF** (https://www.zailograph.com/pptx-to-pdf) — [Presentation to PDF] Input: `.pptx` -> Output: `PDF`. Convert PowerPoint (.pptx) slide decks into shareable PDFs.
+- **PDF to PowerPoint (PPTX)** (https://www.zailograph.com/pdf-to-powerpoint) — [PDF to Presentation] Input: `.pdf` -> Output: `PPTX`. Turn PDF pages into editable PowerPoint slides.
+- **PowerPoint Slides to Images** (https://www.zailograph.com/pptx-to-images) — [Slide Image Conversion] Input: `.pptx` -> Output: `PNG / ZIP`. Save every PowerPoint slide as high-resolution PNG pictures.
+- **Extract Photos from PowerPoint** (https://www.zailograph.com/extract-pptx-images) — [Slide Extraction] Input: `.pptx` -> Output: `ZIP / Images`. Pull embedded images out of a PowerPoint (.pptx) file.
+- **Extract Text from PowerPoint** (https://www.zailograph.com/extract-pptx-text) — [Slide Extraction] Input: `.pptx` -> Output: `TXT`. Copy slide titles, bullets, and notes into a plain text file.
+
+## File Utilities (https://www.zailograph.com/file-utilities)
+Create or unzip ZIP/TAR archives, verify checksums, check privacy risks & format JSON/CSV.
+
+- **Universal File Conversion Center** (https://www.zailograph.com/file-converter) — [All-in-One Converter] Input: `*/*` -> Output: `Any Format`. Drop any PDF, Document, Spreadsheet, Presentation, Photo, Video, or Audio file to convert into compatible formats.
+- **Archive Manager (Unzip / Create ZIP / TAR)** (https://www.zailograph.com/zip-extractor) — [Archive Tools] Input: `*/*` -> Output: `ZIP / Extracted Files`. Create a ZIP bundle or safely open ZIP, TAR, and TAR.GZ archives.
+- **Privacy & Hidden Info Scanner** (https://www.zailograph.com/file-privacy-scanner) — [File Privacy Check] Input: `*/*` -> Output: `Privacy Report`. Check photos, PDFs, or archives for hidden GPS, author names, and privacy risks.
+- **File Hash & Checksum Verifier** (https://www.zailograph.com/file-hash-generator) — [File Verification] Input: `*/*` -> Output: `Hashes / Match`. Calculate SHA-256, SHA-512, and MD5 digests or verify against a checksum.
+- **Bulk Rename Files** (https://www.zailograph.com/batch-file-renamer) — [File Organization] Input: `*/*` -> Output: `Renamed ZIP`. Add prefixes, suffixes, or replace words across multiple filenames at once.
+- **JSON / XML / CSV Data Formatter** (https://www.zailograph.com/json-formatter) — [Data Formatting] Input: `.json,.xml,.svg,.csv,.tsv,.txt` -> Output: `Formatted Code / CSV`. Format, validate, and clean JSON, XML, or CSV files cleanly.

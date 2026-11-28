@@ -16,6 +16,10 @@ interface ExtractedSlide {
  * Parses OpenXML PPTX archive to extract slide text, titles, and media
  */
 async function parsePptxSlides(arrayBuffer: ArrayBuffer): Promise<ExtractedSlide[]> {
+  const header = new Uint8Array(arrayBuffer.slice(0, 4));
+  if (header.length >= 4 && header[0] === 0xd0 && header[1] === 0xcf && header[2] === 0x11 && header[3] === 0xe0) {
+    throw new Error('Legacy binary PowerPoint (.ppt 97-2003) is not supported in browser WASM. Save as .pptx first.');
+  }
   const zip = await JSZip.loadAsync(arrayBuffer);
   const slideFilenames = Object.keys(zip.files)
     .filter(f => /^ppt\/slides\/slide\d+\.xml$/i.test(f))
@@ -256,21 +260,10 @@ export async function convertPptxToPpt(
   file: File,
   onProgress?: ProgressCallback
 ): Promise<ConversionResult> {
-  onProgress?.({ status: 'validating', phase: 'Reading PPTX presentation...', percent: 30 });
-  const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const arrayBuffer = await file.arrayBuffer();
-
-  onProgress?.({ status: 'generating', phase: 'Exporting binary presentation format...', percent: 75 });
-  const pptBlob = new Blob([arrayBuffer], { type: 'application/vnd.ms-powerpoint' });
-
-  onProgress?.({ status: 'done', phase: 'PPTX to PPT complete!', percent: 100 });
-  return {
-    primaryBlob: pptBlob,
-    primaryFilename: `${baseName}.ppt`,
-    primaryMimeType: 'application/vnd.ms-powerpoint',
-    primarySize: pptBlob.size,
-    summary: `Exported PPTX presentation to legacy PPT format (${(pptBlob.size / 1024).toFixed(1)} KB).`,
-  };
+  onProgress?.({ status: 'validating', phase: 'Checking PowerPoint container...', percent: 20 });
+  throw new Error(
+    `Direct binary Word/PowerPoint 97-2003 (.ppt) encoding from "${file.name}" requires server-side LibreOffice. Export as PDF, PPTX, or High-Res Slide Images cleanly in-browser.`
+  );
 }
 
 /**

@@ -1,8 +1,24 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useTheme } from '../../context/ThemeContext';
 import { useSession } from '../../context/SessionContext';
 import { ZailoGraphLogo } from '../common/ZailoGraphLogo';
-import { Shield, Trash2, LogOut, ChevronDown, Keyboard, Undo2, Redo2, Layers, Settings } from 'lucide-react';
+import { UniversalSearchBar } from '../studio/UniversalSearchBar';
+import {
+  Trash2,
+  LogOut,
+  ChevronDown,
+  Keyboard,
+  Undo2,
+  Redo2,
+  Settings,
+  Sun,
+  Moon,
+  Search,
+  Menu,
+  X,
+  FolderTree,
+} from 'lucide-react';
 
 interface HeaderProps {
   onOpenShortcuts?: () => void;
@@ -10,11 +26,33 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
   const { user, logout, openAuthModal, openSettings } = useAuth();
-  const { images, clearWorkspace, undo, redo, canUndo, canRedo, activeHistory, activeHistoryIndex, isMobileToolsOpen, setIsMobileToolsOpen } = useSession();
+  const { theme, toggleTheme } = useTheme();
+  const {
+    images,
+    clearWorkspace,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    activeHistory,
+    activeHistoryIndex,
+    setIsMobileToolsOpen,
+    isDirectoryOpen,
+    setIsDirectoryOpen,
+    activeCategoryView,
+    activePlatformToolId,
+    selectPlatformCategory,
+    selectPlatformTool,
+    isAboutOpen,
+    setIsAboutOpen,
+    goHome,
+  } = useSession();
+
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
   const userMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close user dropdown on click outside or Escape key
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (userMenuRef.current && !userMenuRef.current.contains(e.target as Node)) {
@@ -24,246 +62,242 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setShowUserMenu(false);
+        setShowMobileMenu(false);
+        setShowSearchModal(false);
       }
     };
 
-    if (showUserMenu) {
-      document.addEventListener('mousedown', handleClickOutside);
-      document.addEventListener('keydown', handleKeyDown);
-      return () => {
-        document.removeEventListener('mousedown', handleClickOutside);
-        document.removeEventListener('keydown', handleKeyDown);
-      };
-    }
-  }, [showUserMenu]);
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
+
+  const isHomeActive = !isDirectoryOpen && !activeCategoryView && !isAboutOpen && !activePlatformToolId;
+
+  const navItems: Array<{ label: string; href: string; active: boolean; onClick: () => void }> = [
+    {
+      label: 'Home',
+      href: '/',
+      active: isHomeActive,
+      onClick: () => { goHome(); setShowMobileMenu(false); },
+    },
+    {
+      label: 'All Tools',
+      href: '/tools',
+      active: isDirectoryOpen,
+      onClick: () => {
+        setIsAboutOpen(false);
+        selectPlatformCategory(null);
+        selectPlatformTool(null);
+        setIsDirectoryOpen(true);
+        setShowMobileMenu(false);
+        try { window.history.pushState(null, '', '/tools'); } catch {}
+      },
+    },
+    {
+      label: 'PDF Tools',
+      href: '/pdf-tools',
+      active: activeCategoryView === 'pdf-tools',
+      onClick: () => { selectPlatformCategory('pdf-tools'); setShowMobileMenu(false); },
+    },
+    {
+      label: 'Image Tools',
+      href: '/image-tools',
+      active: activeCategoryView === 'image-tools',
+      onClick: () => { selectPlatformCategory('image-tools'); setShowMobileMenu(false); },
+    },
+    {
+      label: 'Video Tools',
+      href: '/video-tools',
+      active: activeCategoryView === 'video-tools',
+      onClick: () => { selectPlatformCategory('video-tools'); setShowMobileMenu(false); },
+    },
+    {
+      label: 'About',
+      href: '/about',
+      active: isAboutOpen,
+      onClick: () => {
+        selectPlatformCategory(null);
+        selectPlatformTool(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(true);
+        setShowMobileMenu(false);
+      },
+    },
+  ];
 
   return (
-    <header className="sticky top-0 z-30 w-full max-w-full bg-white border-b border-neutral-200 select-none overflow-visible">
-      <div className="max-w-7xl mx-auto px-2 min-[360px]:px-3 sm:px-6 h-14 flex items-center justify-between gap-1 sm:gap-4">
-        {/* Brand with Official Vector Logo & Mobile Tools (25) Launcher */}
-        <div className="flex items-center gap-1 min-[360px]:gap-2 sm:gap-3 shrink-0">
-          <ZailoGraphLogo size="sm" showText={true} hideTextOnMobile={true} />
-          <span className="hidden sm:inline-block text-[10px] font-mono text-neutral-400 pl-2 border-l border-neutral-200">
-            by Coralgenz &amp; Zorquelz
-          </span>
-          <button
-            onClick={() => setIsMobileToolsOpen(!isMobileToolsOpen)}
-            className="md:hidden flex items-center gap-1 px-1.5 min-[360px]:px-2 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-900 border border-blue-200 text-xs font-bold transition cursor-pointer shadow-2xs min-h-[32px] shrink-0"
-            title="Browse all Studio Tools"
-            aria-label="Open Studio Tools Navigation"
+    <>
+      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 select-none">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+          {/* Left: Logo */}
+          <a
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              goHome();
+            }}
+            className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded-xl"
+            aria-label="Zailo Graph Home"
           >
-            <Layers className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-            <span className="hidden min-[380px]:inline text-[11px]">Tools </span>
-            <span className="font-mono text-[10px] min-[360px]:text-[11px]">(26)</span>
-          </button>
-        </div>
+            <ZailoGraphLogo size="sm" showText={true} hideTextOnMobile={false} />
+          </a>
 
-        {/* Center: Quiet Status Indicators */}
-        <div className="hidden md:flex items-center gap-4 text-xs">
-          <div className="flex items-center gap-1.5 text-neutral-600">
-            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-600 to-sky-400 animate-pulse"></span>
-            <Shield className="w-3.5 h-3.5 text-blue-600" />
-            <span className="font-medium text-neutral-700">100% Private • Zero Cloud Uploads</span>
-          </div>
-
-          {images.length > 0 && (
-            <>
-              <span className="text-neutral-300">•</span>
-              <span className="font-mono text-neutral-500">
-                {images.length} {images.length === 1 ? 'image' : 'images'}
-              </span>
-            </>
-          )}
-        </div>
-
-        {/* Right: Actions & Account */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {/* History Undo / Redo */}
-          {images.length > 0 && (
-            <div className="flex items-center gap-0.5 px-1 py-0.5 rounded-lg bg-neutral-100/90 border border-neutral-200 shadow-2xs">
-              <button
-                onClick={undo}
-                disabled={!canUndo}
-                className="p-1 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer min-h-[28px] min-w-[28px] flex items-center justify-center"
-                title="Undo transformation (Ctrl+Z)"
-                aria-label="Undo"
+          {/* Center: Clean Desktop Navigation */}
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+            {navItems.map(item => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  item.onClick();
+                }}
+                aria-current={item.active ? 'page' : undefined}
+                className={`px-3 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                  item.active
+                    ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-semibold'
+                    : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                }`}
               >
-                <Undo2 className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={redo}
-                disabled={!canRedo}
-                className="p-1 rounded-md text-neutral-600 hover:text-neutral-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition cursor-pointer min-h-[28px] min-w-[28px] flex items-center justify-center"
-                title="Redo transformation (Ctrl+Y)"
-                aria-label="Redo"
-              >
-                <Redo2 className="w-3.5 h-3.5" />
-              </button>
-              {activeHistory.length > 1 && (
-                <span className="hidden sm:inline text-[10px] font-mono text-neutral-500 px-1 border-l border-neutral-200">
-                  {activeHistoryIndex + 1}/{activeHistory.length}
-                </span>
-              )}
-            </div>
-          )}
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
-          {onOpenShortcuts && (
+          {/* Right: Search, Theme, Undo (when active), Auth & Mobile Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
-              onClick={onOpenShortcuts}
-              className="hidden sm:flex px-2.5 py-1.5 rounded-lg border border-neutral-200 hover:border-neutral-300 hover:bg-neutral-100 text-xs font-mono text-neutral-600 hover:text-neutral-900 transition items-center gap-1.5 cursor-pointer shadow-2xs"
-              title="Keyboard Shortcuts (?)"
-              aria-label="Toggle keyboard shortcuts"
+              type="button"
+              onClick={() => setShowSearchModal(true)}
+              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-sm font-medium transition cursor-pointer min-w-[44px] min-h-[40px]"
+              aria-label="Search tools"
+              title="Search tools (⌘K)"
             >
-              <Keyboard className="w-3.5 h-3.5 text-blue-600" />
-              <span className="hidden lg:inline text-[11px] font-semibold">Shortcuts</span>
-              <kbd className="hidden sm:inline px-1 py-0.2 rounded bg-neutral-100 border border-neutral-200 text-[10px] text-neutral-500">?</kbd>
+              <Search className="w-4 h-4 text-blue-600 shrink-0" />
+              <span className="hidden sm:inline text-xs font-semibold">Search</span>
             </button>
-          )}
 
-          {images.length > 0 && (
             <button
-              onClick={clearWorkspace}
-              className="px-2 sm:px-2.5 py-1.5 rounded-lg border border-neutral-200 hover:border-neutral-300 hover:bg-neutral-100 text-xs font-medium text-neutral-600 hover:text-red-600 transition flex items-center gap-1 cursor-pointer min-h-[32px]"
-              title="Clear all images from workspace"
-              aria-label="Clear all images"
+              type="button"
+              onClick={toggleTheme}
+              className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 transition cursor-pointer min-w-[40px] min-h-[40px] hidden sm:flex items-center justify-center"
+              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Clear</span>
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
             </button>
-          )}
 
-          {!user ? (
-            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-              {/* Secondary Sign In Button */}
-              <button
-                type="button"
-                onClick={() => openAuthModal('manual', undefined, undefined, 'sign_in')}
-                className="px-2 min-[360px]:px-2.5 sm:px-3.5 py-1.5 rounded-xl border border-neutral-300 hover:border-neutral-400 bg-white hover:bg-neutral-50 active:bg-neutral-100 text-neutral-800 text-[11px] min-[360px]:text-xs font-semibold transition cursor-pointer min-h-[32px] sm:min-h-[36px] whitespace-nowrap shadow-2xs shrink-0"
-              >
-                Sign In
-              </button>
+            {images.length > 0 && (
+              <div className="hidden sm:flex items-center gap-0.5 px-1 py-0.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
+                <button
+                  type="button"
+                  onClick={undo}
+                  disabled={!canUndo}
+                  className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 disabled:opacity-30 disabled:pointer-events-none cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
+                  title="Undo (Ctrl+Z)"
+                  aria-label="Undo"
+                >
+                  <Undo2 className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={redo}
+                  disabled={!canRedo}
+                  className="p-1.5 rounded-lg text-neutral-600 dark:text-neutral-300 hover:text-neutral-900 disabled:opacity-30 disabled:pointer-events-none cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
+                  title="Redo (Ctrl+Y)"
+                  aria-label="Redo"
+                >
+                  <Redo2 className="w-4 h-4" />
+                </button>
+                {activeHistory.length > 1 && (
+                  <span className="text-xs font-mono text-neutral-500 px-1.5 border-l border-neutral-200 dark:border-neutral-700">
+                    {activeHistoryIndex + 1}/{activeHistory.length}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={clearWorkspace}
+                  className="p-1.5 rounded-lg text-neutral-500 hover:text-red-600 cursor-pointer min-h-[34px] min-w-[34px] flex items-center justify-center"
+                  title="Clear workspace"
+                  aria-label="Clear workspace"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
+            )}
 
-              {/* Primary Sign Up Button */}
-              <button
-                type="button"
-                onClick={() => openAuthModal('manual', undefined, undefined, 'sign_up')}
-                className="px-2.5 min-[360px]:px-3 sm:px-4 py-1.5 rounded-xl bg-gradient-to-r from-neutral-900 via-blue-950 to-neutral-900 hover:from-blue-900 hover:to-blue-950 text-white text-[11px] min-[360px]:text-xs font-semibold transition-all shadow-xs hover:shadow-md hover:shadow-blue-500/15 cursor-pointer flex items-center gap-1 sm:gap-1.5 border border-neutral-800 min-h-[32px] sm:min-h-[36px] whitespace-nowrap shrink-0"
-              >
-                <span>Sign Up</span>
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              {/* Dedicated Settings Button */}
-              <button
-                onClick={openSettings}
-                className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg border border-neutral-200 hover:border-neutral-300 hover:bg-neutral-100 text-xs font-medium text-neutral-600 hover:text-neutral-900 transition flex items-center gap-1.5 cursor-pointer min-h-[34px] shadow-2xs"
-                title="Account Settings (Name, Profile & Danger Zone)"
-                aria-label="Settings"
-              >
-                <Settings className="w-3.5 h-3.5 text-neutral-500" />
-                <span className="hidden md:inline">Settings</span>
-              </button>
-
+            {/* Desktop Account Controls */}
+            {!user ? (
+              <div className="hidden md:flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('manual', undefined, undefined, 'sign_in')}
+                  className="px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition cursor-pointer min-h-[40px]"
+                >
+                  Sign In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAuthModal('manual', undefined, undefined, 'sign_up')}
+                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer min-h-[40px]"
+                >
+                  Sign Up
+                </button>
+              </div>
+            ) : (
               <div className="relative" ref={userMenuRef}>
                 <button
+                  type="button"
                   onClick={() => setShowUserMenu(!showUserMenu)}
                   aria-expanded={showUserMenu}
                   aria-haspopup="true"
-                  className="p-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-white border border-neutral-200 hover:border-neutral-300 active:bg-neutral-50 text-neutral-800 text-xs font-medium transition flex items-center gap-1.5 cursor-pointer shadow-2xs min-h-[34px]"
+                  className="p-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 text-xs font-medium flex items-center gap-1.5 cursor-pointer min-h-[40px]"
                   aria-label="User account menu"
                 >
                   {user.avatarUrl ? (
-                    <img 
-                      src={user.avatarUrl} 
-                      alt={user.name || user.email}
-                      referrerPolicy="no-referrer"
-                      className="w-6 h-6 rounded-full object-cover shadow-xs border border-neutral-200" 
-                    />
+                    <img src={user.avatarUrl} alt={user.name || user.email} referrerPolicy="no-referrer" className="w-6 h-6 rounded-full object-cover" />
                   ) : (
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-blue-600 to-sky-400 text-white flex items-center justify-center text-[10px] font-bold shadow-xs">
+                    <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center text-xs font-bold">
                       {(user.email?.[0] || 'Z').toUpperCase()}
                     </div>
                   )}
-                  <span className="hidden sm:inline max-w-[120px] truncate text-neutral-700 font-medium">
-                    {user?.name || user?.email}
-                  </span>
-                  <span className="px-1.5 py-0.2 rounded bg-gradient-to-r from-blue-50 to-sky-50 text-blue-700 border border-blue-200/60 font-mono text-[9px] font-bold">
-                    PRO
-                  </span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${showUserMenu ? 'rotate-180' : ''}`} />
+                  <span className="hidden md:inline max-w-[100px] truncate">{user?.name || user?.email}</span>
+                  <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform ${showUserMenu ? 'rotate-180' : ''}`} />
                 </button>
 
                 {showUserMenu && (
-                  <div 
-                    className="absolute right-0 top-full mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-neutral-200/90 py-2 z-[100] animate-in fade-in zoom-in-95 duration-150 origin-top-right overflow-hidden"
-                    role="menu"
-                    aria-orientation="vertical"
-                  >
-                    {/* Account Info Header */}
-                    <div className="px-4 py-3 border-b border-neutral-100 bg-neutral-50/70">
-                      <div className="flex items-center gap-2.5 mb-1.5">
-                        {user.avatarUrl ? (
-                          <img 
-                            src={user.avatarUrl} 
-                            alt={user.name || user.email}
-                            referrerPolicy="no-referrer"
-                            className="w-8 h-8 rounded-full object-cover border border-neutral-200 shadow-2xs" 
-                          />
-                        ) : (
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-sky-400 text-white flex items-center justify-center text-xs font-bold shadow-2xs">
-                            {(user.email?.[0] || 'Z').toUpperCase()}
-                          </div>
-                        )}
-                        <div className="min-w-0 flex-1">
-                          <p className="text-xs font-bold text-neutral-900 truncate">
-                            {user.name || 'Zailo Graph Creator'}
-                          </p>
-                          <p className="text-[11px] font-mono text-neutral-500 truncate">
-                            {user.email}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center justify-between pt-1 text-[10px]">
-                        <span className="text-neutral-500 font-medium">Account Tier</span>
-                        <span className="px-2 py-0.5 rounded-full bg-blue-100/80 text-blue-800 font-bold font-mono">
-                          PRO UNLOCKED
-                        </span>
-                      </div>
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white dark:bg-neutral-900 rounded-2xl shadow-2xl border border-neutral-200 dark:border-neutral-800 py-2 z-[100]">
+                    <div className="px-4 py-3 border-b border-neutral-100 dark:border-neutral-800">
+                      <p className="text-sm font-semibold text-neutral-900 dark:text-neutral-100 truncate">{user.name || 'Zailo Graph Account'}</p>
+                      <p className="text-xs font-mono text-neutral-500 truncate">{user.email}</p>
                     </div>
-
-                    {/* Menu Actions */}
-                    <div className="p-1.5 space-y-0.5">
+                    <div className="p-2 space-y-1">
                       <button
-                        onClick={() => {
-                          openSettings();
-                          setShowUserMenu(false);
-                        }}
-                        className="w-full px-3 py-2 text-left text-xs text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/80 rounded-xl flex items-center gap-2.5 transition cursor-pointer font-medium"
+                        type="button"
+                        onClick={() => { openSettings(); setShowUserMenu(false); }}
+                        className="w-full px-3 py-2 text-left text-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px]"
                       >
                         <Settings className="w-4 h-4 text-neutral-500" />
                         <span>Account Settings</span>
                       </button>
-
                       {onOpenShortcuts && (
                         <button
-                          onClick={() => {
-                            onOpenShortcuts();
-                            setShowUserMenu(false);
-                          }}
-                          className="w-full px-3 py-2 text-left text-xs text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100/80 rounded-xl flex items-center gap-2.5 transition cursor-pointer font-medium sm:hidden"
+                          type="button"
+                          onClick={() => { onOpenShortcuts(); setShowUserMenu(false); }}
+                          className="w-full px-3 py-2 text-left text-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px]"
                         >
                           <Keyboard className="w-4 h-4 text-neutral-500" />
                           <span>Keyboard Shortcuts</span>
                         </button>
                       )}
-
                       <button
-                        onClick={() => {
-                          logout();
-                          setShowUserMenu(false);
-                        }}
-                        className="w-full px-3 py-2 text-left text-xs text-red-600 hover:text-red-700 hover:bg-red-50/80 rounded-xl flex items-center gap-2.5 transition cursor-pointer font-medium border-t border-neutral-100 mt-1 pt-2"
+                        type="button"
+                        onClick={() => { logout(); setShowUserMenu(false); }}
+                        className="w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px]"
                       >
                         <LogOut className="w-4 h-4 text-red-500" />
                         <span>Sign Out</span>
@@ -272,10 +306,150 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
                   </div>
                 )}
               </div>
-            </div>
-          )}
+            )}
+
+            {/* Mobile Hamburger Button (44px accessible touch target) */}
+            <button
+              type="button"
+              onClick={() => setShowMobileMenu(true)}
+              className="lg:hidden inline-flex items-center justify-center p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-100 cursor-pointer min-w-[44px] min-h-[44px]"
+              aria-label="Open navigation menu"
+              aria-expanded={showMobileMenu}
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* Accessible Global Quick-Search Modal */}
+      {showSearchModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search tools"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24"
+          onClick={() => setShowSearchModal(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-700 shadow-2xl p-4 sm:p-6 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+                Find Any Tool
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowSearchModal(false)}
+                aria-label="Close search"
+                className="p-2 rounded-xl text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <UniversalSearchBar
+              autoFocus
+              onSelectTool={(t) => {
+                setShowSearchModal(false);
+                selectPlatformTool(t);
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Accessible Mobile Navigation Drawer */}
+      {showMobileMenu && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className="fixed inset-0 z-50 lg:hidden bg-black/50 backdrop-blur-xs flex justify-end"
+          onClick={() => setShowMobileMenu(false)}
+        >
+          <div
+            className="w-full max-w-xs h-full bg-white dark:bg-neutral-950 border-l border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-4 overflow-y-auto shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-neutral-100 dark:border-neutral-800">
+                <span className="text-sm font-bold text-neutral-900 dark:text-neutral-100">Menu</span>
+                <button
+                  type="button"
+                  onClick={() => setShowMobileMenu(false)}
+                  aria-label="Close navigation menu"
+                  className="p-2 rounded-xl text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav aria-label="Mobile menu links" className="space-y-1">
+                {navItems.map(item => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      item.onClick();
+                    }}
+                    className={`flex items-center px-4 py-3 rounded-xl text-sm font-medium min-h-[44px] transition ${
+                      item.active
+                        ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-semibold'
+                        : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setShowMobileMenu(false);
+                  setIsMobileToolsOpen(true);
+                }}
+                className="w-full px-4 py-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 text-sm font-semibold flex items-center gap-2.5 cursor-pointer min-h-[44px]"
+              >
+                <FolderTree className="w-4 h-4 text-blue-600" />
+                <span>Browse All Category Folders</span>
+              </button>
+            </div>
+
+            <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="w-full px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 text-sm font-medium flex items-center justify-between cursor-pointer min-h-[44px]"
+              >
+                <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
+                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              </button>
+
+              {!user && (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => { setShowMobileMenu(false); openAuthModal('manual', undefined, undefined, 'sign_in'); }}
+                    className="px-3 py-3 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm font-semibold text-neutral-800 dark:text-neutral-200 cursor-pointer min-h-[44px]"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setShowMobileMenu(false); openAuthModal('manual', undefined, undefined, 'sign_up'); }}
+                    className="px-3 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold cursor-pointer min-h-[44px]"
+                  >
+                    Sign Up
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };

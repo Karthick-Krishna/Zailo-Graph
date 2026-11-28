@@ -3,6 +3,13 @@ import { ImageItem } from '../types/image';
 import { useAuth } from './AuthContext';
 import { UTILITIES } from '../types/utility';
 import { parseImageMetadata, stripJpegMetadataLossless, stripAllImageMetadata } from '../utils/exif';
+import { editPhotoMetadata, removeGpsMetadataOnly } from '../services/metadata/photoMetadataEngine';
+import {
+  getPlatformToolById,
+  getPlatformCategoryById,
+  PlatformCategoryId,
+  PlatformTool,
+} from '../data/platformTools';
 import { extractEmbeddedRawPreview } from '../utils/rawExtractor';
 import { convertHeicToRaster } from '../utils/heic';
 import { saveToOPFS, readFromOPFS, deleteFromOPFS, clearOPFSWorkspace } from '../utils/opfs';
@@ -44,6 +51,15 @@ interface SessionContextType {
   activeImageId: string | null;
   activeImage: ImageItem | null;
   activeUtilityId: string;
+  activePlatformToolId: string | null;
+  activeCategoryView: PlatformCategoryId | null;
+  isDirectoryOpen: boolean;
+  isAboutOpen: boolean;
+  setIsDirectoryOpen: (open: boolean) => void;
+  setIsAboutOpen: (open: boolean) => void;
+  selectPlatformTool: (tool: PlatformTool | string | null) => void;
+  selectPlatformCategory: (catId: PlatformCategoryId | null) => void;
+  goHome: () => void;
   isProcessing: boolean;
   toastMessage: string | null;
   currentParams: any;
@@ -243,16 +259,85 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [activeImageId, setActiveImageId] = useState<string | null>(null);
   const [activeUtilityId, setActiveUtilityId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
+      const rootTool = document.getElementById('root')?.dataset?.tool;
+      if (rootTool && UTILITIES.some(u => u.id === rootTool)) return rootTool;
       const match = window.location.hash.match(/tool=([a-z0-9-]+)/i);
-      if (match && match[1]) return match[1];
+      if (match && match[1] && UTILITIES.some(u => u.id === match[1])) return match[1];
       const params = new URLSearchParams(window.location.search);
       const queryTool = params.get('tool');
-      if (queryTool) return queryTool;
+      if (queryTool && UTILITIES.some(u => u.id === queryTool)) return queryTool;
     }
     return 'workflow-recipes';
   });
 
+  const [activePlatformToolId, setActivePlatformToolId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      const rootTool = document.getElementById('root')?.dataset?.tool;
+      if (rootTool && getPlatformToolById(rootTool)) return rootTool;
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug && pathSlug !== 'index' && getPlatformToolById(pathSlug)) return pathSlug;
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('tool');
+      if (q && getPlatformToolById(q) && !UTILITIES.some(u => u.id === q)) return q;
+    }
+    return null;
+  });
+  const [activeCategoryView, setActiveCategoryView] = useState<PlatformCategoryId | null>(() => {
+    if (typeof window !== 'undefined') {
+      const rootCat = document.getElementById('root')?.dataset?.category;
+      if (rootCat && getPlatformCategoryById(rootCat as PlatformCategoryId)) {
+        return rootCat as PlatformCategoryId;
+      }
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug && getPlatformCategoryById(pathSlug as PlatformCategoryId)) {
+        return pathSlug as PlatformCategoryId;
+      }
+    }
+    return null;
+  });
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const rootDir = document.getElementById('root')?.dataset?.directory;
+      if (rootDir === 'true') return true;
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug === 'tools') return true;
+    }
+    return false;
+  });
+  const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+
   useEffect(() => {
+    const syncFromLocation = () => {
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (!pathSlug || pathSlug === 'index') {
+        setActivePlatformToolId(null);
+        setActiveCategoryView(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+        return;
+      }
+      if (pathSlug === 'tools') {
+        setActivePlatformToolId(null);
+        setActiveCategoryView(null);
+        setIsDirectoryOpen(true);
+        setIsAboutOpen(false);
+        return;
+      }
+      if (getPlatformCategoryById(pathSlug as PlatformCategoryId)) {
+        setActivePlatformToolId(null);
+        setActiveCategoryView(pathSlug as PlatformCategoryId);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+        return;
+      }
+      const matched = getPlatformToolById(pathSlug);
+      if (matched) {
+        setActivePlatformToolId(pathSlug);
+        setActiveCategoryView(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+      }
+    };
     const handleHash = () => {
       const match = window.location.hash.match(/tool=([a-z0-9-]+)/i);
       if (match && match[1]) {
@@ -260,7 +345,11 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       }
     };
     window.addEventListener('hashchange', handleHash);
-    return () => window.removeEventListener('hashchange', handleHash);
+    window.addEventListener('popstate', syncFromLocation);
+    return () => {
+      window.removeEventListener('hashchange', handleHash);
+      window.removeEventListener('popstate', syncFromLocation);
+    };
   }, []);
   const [currentParams, setCurrentParams] = useState<any>({});
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
@@ -721,7 +810,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       throw new Error(`Security Violation: Access to Pro feature [${utilityToRun}] is restricted. A verified Google login is required.`);
     }
 
-    // 1. Direct handling for Lossless EXIF Stripping
+    // 1. Direct handling for Photo Metadata Editor, GPS Scrubber & Lossless EXIF Stripping
     if (utilityToRun === 'exif-remover' || (utilityToRun === 'exif-viewer' && effectiveParams?.stripMetadata)) {
       const strippedBlob = await stripAllImageMetadata(item.blob);
       let sW = item.width;
@@ -732,7 +821,20 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         sH = b.height;
         b.close();
       } catch {}
-      return { blob: strippedBlob, size: strippedBlob.size, width: sW, height: sH };
+      const updatedMeta = await parseImageMetadata(strippedBlob);
+      return { blob: strippedBlob, size: strippedBlob.size, width: sW, height: sH, extraData: { afterMetadata: updatedMeta } };
+    }
+
+    if (effectiveParams?.removeGpsOnly) {
+      const noGpsBlob = await removeGpsMetadataOnly(item.blob);
+      const updatedMeta = await parseImageMetadata(noGpsBlob);
+      return { blob: noGpsBlob, size: noGpsBlob.size, width: item.width, height: item.height, extraData: { afterMetadata: updatedMeta } };
+    }
+
+    if (effectiveParams?.editMetadataFields) {
+      const editedBlob = await editPhotoMetadata(item.blob, effectiveParams.editMetadataFields);
+      const updatedMeta = await parseImageMetadata(editedBlob);
+      return { blob: editedBlob, size: editedBlob.size, width: item.width, height: item.height, extraData: { afterMetadata: updatedMeta } };
     }
 
     // 2. Direct handling for EXIF Viewer Inspection
@@ -1271,6 +1373,64 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   }, [activeImageId, historyMap, historyIndexMap]);
 
+  const selectUtilityWithReset = useCallback((newUtilityId: string) => {
+    setActivePlatformToolId(null);
+    setActiveCategoryView(null);
+    setIsDirectoryOpen(false);
+    setIsAboutOpen(false);
+    selectUtility(newUtilityId);
+  }, [selectUtility]);
+
+  const goHome = useCallback(() => {
+    setActivePlatformToolId(null);
+    setActiveCategoryView(null);
+    setIsDirectoryOpen(false);
+    setIsAboutOpen(false);
+    if (typeof window !== 'undefined' && window.history?.pushState) {
+      try { window.history.pushState(null, '', '/'); } catch {}
+    }
+  }, []);
+
+  const selectPlatformCategory = useCallback((catId: PlatformCategoryId | null) => {
+    setActivePlatformToolId(null);
+    setIsDirectoryOpen(false);
+    setIsAboutOpen(false);
+    setActiveCategoryView(catId);
+    if (catId && typeof window !== 'undefined' && window.history?.pushState) {
+      try { window.history.pushState(null, '', `/${catId}`); } catch {}
+    }
+  }, []);
+
+  const selectPlatformTool = useCallback((toolOrId: PlatformTool | string | null) => {
+    setIsDirectoryOpen(false);
+    setActiveCategoryView(null);
+    setIsAboutOpen(false);
+    if (!toolOrId) {
+      setActivePlatformToolId(null);
+      return;
+    }
+    const slugId = typeof toolOrId === 'string' ? toolOrId : toolOrId.id;
+    const resolved = typeof toolOrId === 'string' ? getPlatformToolById(toolOrId) : toolOrId;
+    if (!resolved) {
+      setActivePlatformToolId(null);
+      return;
+    }
+    if (resolved.engine === 'image-studio' && resolved.legacyUtilityId) {
+      setActivePlatformToolId(null);
+      selectUtility(resolved.legacyUtilityId);
+      if (typeof window !== 'undefined' && window.history?.pushState) {
+        try { window.history.pushState(null, '', `/${slugId}`); } catch {}
+      }
+      return;
+    }
+    setActivePlatformToolId(slugId);
+    if (typeof window !== 'undefined' && window.history?.pushState) {
+      try {
+        window.history.pushState(null, '', `/${slugId}`);
+      } catch {}
+    }
+  }, [selectUtility]);
+
   return (
     <SessionContext.Provider
       value={{
@@ -1278,6 +1438,15 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         activeImageId,
         activeImage,
         activeUtilityId,
+        activePlatformToolId,
+        activeCategoryView,
+        isDirectoryOpen,
+        isAboutOpen,
+        setIsDirectoryOpen,
+        setIsAboutOpen,
+        selectPlatformTool,
+        selectPlatformCategory,
+        goHome,
         isProcessing,
         toastMessage,
         currentParams,
@@ -1298,7 +1467,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         restoreSavedSession,
         clearSavedSession,
         setActiveImageId,
-        setActiveUtilityId: selectUtility,
+        setActiveUtilityId: selectUtilityWithReset,
         setCurrentParams,
         sendToUtility,
         executeActiveUtility,

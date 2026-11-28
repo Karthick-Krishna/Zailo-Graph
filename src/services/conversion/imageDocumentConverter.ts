@@ -1,5 +1,6 @@
 import { jsPDF } from 'jspdf';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { getPdfJs } from '../../utils/pdfjsSetup';
+const pdfjsLib = getPdfJs();
 import JSZip from 'jszip';
 import { ConversionProgressState, ConversionResult, ConvertedOutputItem } from '../../types/conversion';
 

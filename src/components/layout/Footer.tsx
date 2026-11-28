@@ -1,91 +1,207 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { ZailoGraphLogo } from '../common/ZailoGraphLogo';
-import { Shield, Cpu, ArrowUp } from 'lucide-react';
+import {
+  PLATFORM_CATEGORIES,
+  POPULAR_PLATFORM_TOOLS,
+  PlatformCategoryId,
+  PlatformTool,
+} from '../../data/platformTools';
+import { ShieldCheck, X } from 'lucide-react';
 
-export const Footer: React.FC = () => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+interface FooterProps {
+  onSelectTool?: (tool: PlatformTool) => void;
+  onSelectCategory?: (catId: PlatformCategoryId) => void;
+  onOpenAbout?: () => void;
+}
+
+export const Footer: React.FC<FooterProps> = ({
+  onSelectTool,
+  onSelectCategory,
+  onOpenAbout,
+}) => {
+  const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | 'contact' | null>(null);
+
+  useEffect(() => {
+    if (!legalDoc) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLegalDoc(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [legalDoc]);
 
   return (
-    <footer className="w-full max-w-full bg-white/95 backdrop-blur-md text-neutral-700 pt-10 sm:pt-14 pb-8 sm:pb-12 mt-12 sm:mt-16 border-t border-neutral-200 relative overflow-hidden">
-      {/* Subtle Ambient Light Gradients matching page theme */}
-      <div className="absolute top-0 left-1/4 w-80 h-80 bg-blue-100/50 rounded-full blur-3xl pointer-events-none"></div>
-      <div className="absolute bottom-6 right-1/4 w-80 h-80 bg-cyan-100/50 rounded-full blur-3xl pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-10">
-        {/* Brand, Collaborative Credit & Specs */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
-          <div className="space-y-2.5 max-w-xl">
-            <div className="flex items-center gap-3">
-              <ZailoGraphLogo size="md" showText={true} theme="light" />
-            </div>
-            
-            <div className="space-y-0.5">
-              <h3 className="text-sm font-bold text-neutral-900 tracking-wide font-display">
-                Zailo Graph by Coralgenz &amp; Zorquelz
-              </h3>
-              <p className="text-xs font-semibold text-blue-600">
-                A Collaborative Product by Coralgenz &amp; Zorquelz
-              </p>
-            </div>
-
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              Engineered as a zero-cloud, privacy-first browser media workstation. 
-              All image operations execute in local hardware memory using WebAssembly, Web Workers, and OPFS.
-            </p>
-          </div>
-
-          {/* Trust Guarantees & Back to Top */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
-            <div className="px-3.5 py-2 rounded-xl bg-neutral-50/90 border border-neutral-200/90 flex items-center gap-2.5 text-xs text-neutral-700 shadow-2xs">
-              <Shield className="w-4 h-4 text-emerald-600 shrink-0" />
-              <div>
-                <p className="font-semibold text-neutral-900">Zero Server Transmission</p>
-                <p className="text-[10px] text-neutral-500 font-mono">100% In-Browser Memory</p>
-              </div>
-            </div>
-
-            <div className="px-3.5 py-2 rounded-xl bg-neutral-50/90 border border-neutral-200/90 flex items-center gap-2.5 text-xs text-neutral-700 shadow-2xs">
-              <Cpu className="w-4 h-4 text-cyan-600 shrink-0" />
-              <div>
-                <p className="font-semibold text-neutral-900">OPFS Virtual Storage</p>
-                <p className="text-[10px] text-neutral-500 font-mono">High-Throughput Local Disk</p>
-              </div>
-            </div>
-
-            <button
-              onClick={scrollToTop}
-              className="py-2.5 px-4 sm:p-3 rounded-xl bg-neutral-100 hover:bg-neutral-200 active:bg-neutral-300 text-neutral-700 hover:text-neutral-900 transition cursor-pointer border border-neutral-200/90 shadow-2xs flex items-center justify-center gap-2 shrink-0 min-h-[44px]"
-              title="Scroll to Top"
-              aria-label="Scroll to top of workspace"
-            >
-              <ArrowUp className="w-4 h-4 text-neutral-600" />
-              <span className="sm:hidden text-xs font-semibold">Back to Top</span>
-            </button>
+    <footer className="w-full max-w-7xl mx-auto mt-16 pt-8 pb-12 px-4 sm:px-6 border-t border-neutral-200 dark:border-neutral-800 space-y-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        {/* Brand & Company */}
+        <div className="space-y-3">
+          <ZailoGraphLogo size="sm" showText={true} showTagline={false} />
+          <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+            Simple online file, PDF, document, image, video, and audio tools by{' '}
+            <strong className="text-neutral-900 dark:text-neutral-100">Coralgenz and Zorquelz</strong>.
+          </p>
+          <div className="inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Processed privately on your device</span>
           </div>
         </div>
 
-        {/* Copyright & Legal Attribution */}
-        <div className="pt-6 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4 text-xs text-neutral-500 text-center sm:text-left">
-          <p>
-            &copy; 2026 Zailo Graph by Coralgenz &amp; Zorquelz. A Collaborative Product by Coralgenz &amp; Zorquelz. All 25 browser utilities are 100% free forever.
-          </p>
+        {/* All 10 Studios */}
+        <div>
+          <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm mb-3">
+            Categories
+          </h4>
+          <ul className="grid grid-cols-2 sm:grid-cols-1 gap-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
+            {PLATFORM_CATEGORIES.map(cat => (
+              <li key={cat.id}>
+                <a
+                  href={cat.url}
+                  onClick={(e) => {
+                    if (onSelectCategory) {
+                      e.preventDefault();
+                      onSelectCategory(cat.id);
+                    }
+                  }}
+                  className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
+                >
+                  {cat.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <div className="flex items-center justify-center gap-3 text-neutral-500 font-mono text-[11px]">
-            <span>Apache-2.0 License</span>
-            <span>•</span>
-            <span>Zero Tracking</span>
-            <span>•</span>
-            <button
-              onClick={scrollToTop}
-              className="text-blue-600 hover:text-blue-700 transition cursor-pointer font-sans font-semibold p-1"
-            >
-              Back to Top &uarr;
-            </button>
-          </div>
+        {/* Popular Tools */}
+        <div>
+          <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm mb-3">
+            Popular Tools
+          </h4>
+          <ul className="grid grid-cols-2 sm:grid-cols-1 gap-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
+            {POPULAR_PLATFORM_TOOLS.map(tool => (
+              <li key={tool.id}>
+                <a
+                  href={tool.url}
+                  onClick={(e) => {
+                    if (onSelectTool) {
+                      e.preventDefault();
+                      onSelectTool(tool);
+                    }
+                  }}
+                  className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
+                >
+                  {tool.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Trust & Help */}
+        <div>
+          <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm mb-3">
+            About &amp; Help
+          </h4>
+          <ul className="space-y-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
+            <li>
+              <a href="/tools" className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5">
+                All Tools Directory
+              </a>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={onOpenAbout}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition py-0.5 cursor-pointer text-left"
+              >
+                About Zailo Graph
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('privacy')}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition py-0.5 cursor-pointer text-left"
+              >
+                Privacy Policy
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('terms')}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition py-0.5 cursor-pointer text-left"
+              >
+                Terms of Service
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => setLegalDoc('contact')}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition py-0.5 cursor-pointer text-left"
+              >
+                Contact Coralgenz Global
+              </button>
+            </li>
+          </ul>
         </div>
       </div>
+
+      <div className="pt-6 border-t border-neutral-200/70 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
+        <span>&copy; {new Date().getFullYear()} Zailo Graph &middot; by Coralgenz and Zorquelz</span>
+        <span>All tools work privately in your browser without storing files on remote servers.</span>
+      </div>
+
+      {/* Accessible Modal */}
+      {legalDoc && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={legalDoc === 'privacy' ? 'Privacy Policy' : legalDoc === 'terms' ? 'Terms of Service' : 'Contact Coralgenz Global'}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+          onClick={() => setLegalDoc(null)}
+        >
+          <div
+            className="w-full max-w-lg rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 p-6 space-y-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-neutral-200 dark:border-neutral-800 pb-3">
+              <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">
+                {legalDoc === 'privacy'
+                  ? 'Privacy Policy'
+                  : legalDoc === 'terms'
+                  ? 'Terms of Service'
+                  : 'Contact Coralgenz Global'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setLegalDoc(null)}
+                aria-label="Close modal"
+                className="p-2 rounded-xl text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 cursor-pointer min-w-[40px] min-h-[40px] flex items-center justify-center"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            {legalDoc === 'privacy' && (
+              <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                Zailo Graph processes files locally on your device inside your web browser. Your files are not uploaded to external storage servers, giving you complete control over personal photos and sensitive documents.
+              </p>
+            )}
+            {legalDoc === 'terms' && (
+              <p className="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">
+                Please ensure you have permission and legal rights for any documents, photos, audio tracks, or videos you modify on Zailo Graph. Password unlock tools are strictly for documents you own or are authorized to open.
+              </p>
+            )}
+            {legalDoc === 'contact' && (
+              <div className="text-sm text-neutral-600 dark:text-neutral-300 space-y-2 leading-relaxed">
+                <p><strong>Company:</strong> Coralgenz Global</p>
+                <p><strong>Product:</strong> Zailo Graph (https://www.zailograph.com/)</p>
+                <p><strong>Support:</strong> support@zailograph.com &bull; security@zailograph.com</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </footer>
   );
 };

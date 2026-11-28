@@ -1,3 +1,26 @@
 User-agent: *
 Allow: /
-Sitemap: https://zailograph.com/sitemap.xml
+Disallow: /*?q=
+Disallow: /*?tool=
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# AI & Generative Engine Discovery
+# See https://www.zailograph.com/llms.txt
+Sitemap: https://www.zailograph.com/sitemap.xml
+Sitemap: https://www.zailograph.com/sitemap-core.xml
+Sitemap: https://www.zailograph.com/sitemap-categories.xml
+Sitemap: https://www.zailograph.com/sitemap-tools.xml
