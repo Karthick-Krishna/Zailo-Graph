@@ -33,7 +33,8 @@ import {
   FileCode, 
   Camera,
   Lock,
-  ArrowLeft
+  ArrowLeft,
+  HelpCircle
 } from 'lucide-react';
 
 const ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
@@ -97,7 +98,7 @@ export const ControlRack: React.FC<ControlRackProps> = ({
   isMobileDrawer = false,
   onCloseMobile,
 }) => {
-  const { activeImage, activeUtilityId, setActiveUtilityId, setIsMobileToolsOpen, executeActiveUtility, downloadImage, sendToUtility, isProcessing } = useSession();
+  const { activeImage, activeUtilityId, setActiveUtilityId, setIsMobileToolsOpen, executeActiveUtility, downloadImage, sendToUtility, isProcessing, openHelpGuide } = useSession();
   const { isUtilityUnlocked, openAuthModal } = useAuth();
 
   const activeUtility = UTILITIES.find(u => u.id === activeUtilityId) || UTILITIES[0];
@@ -228,8 +229,8 @@ export const ControlRack: React.FC<ControlRackProps> = ({
           </div>
         )}
 
-        {/* Feature Navigation Bar with Back Button */}
-        <div className="flex items-center justify-between pb-2.5 border-b border-neutral-100">
+        {/* Feature Navigation Bar with Back & Contextual Help Button */}
+        <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-neutral-100">
           <button
             onClick={() => {
               if (isMobileDrawer) {
@@ -246,9 +247,15 @@ export const ControlRack: React.FC<ControlRackProps> = ({
             <span>Back to Tools</span>
           </button>
 
-          <span className="text-[10px] font-mono text-neutral-400 font-medium truncate max-w-[130px]">
-            {activeUtility.name}
-          </span>
+          <button
+            type="button"
+            onClick={() => openHelpGuide(activeUtilityId)}
+            aria-label="Open Help guide for this tool"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold transition cursor-pointer shrink-0"
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Help</span>
+          </button>
         </div>
 
         {/* Studio Active Tool Header */}

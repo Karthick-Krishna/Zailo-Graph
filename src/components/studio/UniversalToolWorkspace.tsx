@@ -5,6 +5,7 @@ import {
   getRelatedPlatformTools,
 } from '../../data/platformTools';
 import { executePlatformTool, UnifiedJobOutput, UnifiedJobOptions } from '../../services/platformDispatcher';
+import { useSession } from '../../context/SessionContext';
 import type { PdfEditorPlan } from '../../services/pdf/pdfEngine';
 import { PdfVisualEditor, PdfEditorMode } from './PdfVisualEditor';
 import { MediaVisualEditor } from './MediaVisualEditor';
@@ -35,6 +36,7 @@ import {
   ChevronDown,
   ChevronRight,
   SlidersHorizontal,
+  HelpCircle,
 } from 'lucide-react';
 
 interface UniversalToolWorkspaceProps {
@@ -74,6 +76,7 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
   onSelectTool,
   onBackToStudio,
 }) => {
+  const { openHelpGuide } = useSession();
   const [files, setFiles] = useState<File[]>([]);
   const [fileThumbUrls, setFileThumbUrls] = useState<Record<string, string>>({});
   const [isDragOver, setIsDragOver] = useState(false);
@@ -401,14 +404,14 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
         effectiveId === 'multiple-images-to-pdf'
           ? 'images-to-pdf'
           : effectiveId === 'pdf-to-png'
-          ? 'pdf-to-png'
-          : effectiveId === 'pdf-to-html'
-          ? 'pdf-to-html'
-          : effectiveId === 'pdf-to-markdown'
-          ? 'pdf-to-markdown'
-          : effectiveId === 'xls-to-pdf'
-          ? 'xls-to-pdf'
-          : baseTool.conversionId,
+            ? 'pdf-to-png'
+            : effectiveId === 'pdf-to-html'
+              ? 'pdf-to-html'
+              : effectiveId === 'pdf-to-markdown'
+                ? 'pdf-to-markdown'
+                : effectiveId === 'xls-to-pdf'
+                  ? 'xls-to-pdf'
+                  : baseTool.conversionId,
     };
 
     trackToolEvent('conversion_started', {
@@ -668,10 +671,20 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
           { label: tool.name },
         ]}
         rightBadge={
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span>Private &middot; On Your Device</span>
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => openHelpGuide(tool.id)}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 hover:bg-blue-100 text-xs font-semibold cursor-pointer"
+            >
+              <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>User Guide</span>
+            </button>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>Private &middot; On Your Device</span>
+            </span>
+          </div>
         }
       />
 

@@ -427,12 +427,33 @@ export const PLATFORM_TOOL_ALIASES: Record<string, { targetId: string; preset?: 
   'audio-metadata-remover': { targetId: 'audio-metadata-editor', preset: 'remove' },
   // Spreadsheets & File Utils
   'xls-to-pdf': { targetId: 'excel-to-pdf', preset: 'xls-to-pdf' },
+  'xls-to-csv': { targetId: 'excel-to-csv', preset: 'xls-to-csv' },
+  'xls-to-ods': { targetId: 'excel-to-ods', preset: 'xls-to-ods' },
+  'ods-to-xls': { targetId: 'ods-to-excel', preset: 'ods-to-xls' },
+  'png-to-pdf': { targetId: 'jpg-to-pdf', preset: 'images-to-pdf' },
+  'webp-to-pdf': { targetId: 'jpg-to-pdf', preset: 'images-to-pdf' },
+  'bmp-to-pdf': { targetId: 'jpg-to-pdf', preset: 'images-to-pdf' },
+  'images-to-pdf': { targetId: 'jpg-to-pdf', preset: 'images-to-pdf' },
   'zip-creator': { targetId: 'zip-extractor', preset: 'zip-creator' },
   'tar-extractor': { targetId: 'zip-extractor', preset: 'tar-extractor' },
   'targz-extractor': { targetId: 'zip-extractor', preset: 'targz-extractor' },
   'checksum-verifier': { targetId: 'file-hash-generator', preset: 'checksum-verifier' },
   'xml-formatter': { targetId: 'json-formatter', preset: 'xml-formatter' },
   'csv-formatter': { targetId: 'json-formatter', preset: 'csv-formatter' },
+  // Legacy Image Studio Utility IDs (zero dead links or unindexed utilities)
+  'compression': { targetId: 'image-compressor' },
+  'batch-resize': { targetId: 'image-resizer', preset: 'resize' },
+  'heic-converter': { targetId: 'image-converter', preset: 'jpg' },
+  'webp-to-raster': { targetId: 'image-converter', preset: 'png' },
+  'raster-to-webp': { targetId: 'image-converter', preset: 'webp' },
+  'format-converter': { targetId: 'image-converter' },
+  'avatar-crop': { targetId: 'image-cropper' },
+  'rotate-flip': { targetId: 'image-rotator' },
+  'watermark': { targetId: 'image-watermark' },
+  'color-palette': { targetId: 'image-palette-extractor' },
+  'exif-viewer': { targetId: 'photo-metadata-editor', preset: 'view' },
+  'exif-remover': { targetId: 'remove-image-metadata' },
+  'document-converter': { targetId: 'file-converter' },
 };
 
 export function resolvePlatformTool(idOrAlias: string): { tool: PlatformTool | undefined; preset?: string } {
@@ -475,23 +496,49 @@ export function getRelatedPlatformTools(tool: PlatformTool, limit = 6): Platform
   return [...sameSub, ...sameCat].slice(0, limit);
 }
 
+const SEARCH_STOP_WORDS = new Set([
+  'i', 'want', 'to', 'my', 'a', 'an', 'the', 'how', 'do', 'can', 'please', 'need',
+  'for', 'of', 'from', 'into', 'in', 'on', 'with', 'file', 'files', 'document', 'me',
+  'make', 'change', 'two', 'multiple', 'some', 'get', 'set', 'put',
+]);
+
 const QUERY_SYNONYMS: Record<string, string[]> = {
   combine: ['merge', 'join'],
   join: ['merge', 'combine'],
   shrink: ['compress', 'reduce', 'smaller'],
   reduce: ['compress', 'shrink', 'smaller'],
+  smaller: ['compress', 'shrink', 'reduce', 'compressor'],
   tags: ['metadata', 'exif', 'id3'],
+  tag: ['metadata', 'exif', 'id3'],
+  date: ['metadata', 'exif', 'timestamp', 'photo-metadata-editor', 'video-metadata-editor'],
+  information: ['metadata', 'exif', 'tags', 'remove-image-metadata', 'video-metadata-editor', 'file-privacy-scanner'],
+  info: ['metadata', 'exif', 'tags', 'audio-metadata-editor'],
   exif: ['photo-metadata-editor', 'image-exif-viewer', 'metadata'],
   gps: ['remove-image-gps', 'edit-image-gps', 'location'],
   location: ['remove-image-gps', 'edit-image-gps', 'gps'],
   docx: ['word', 'pdf-to-word', 'word-to-pdf'],
+  word: ['docx', 'word-to-pdf', 'pdf-to-word', 'txt-to-word'],
+  excel: ['xlsx', 'xls', 'csv', 'ods', 'pdf-to-excel'],
+  powerpoint: ['pptx', 'pdf-to-powerpoint', 'pptx-to-pdf'],
   mp4: ['video', 'video-metadata-editor', 'video-to-mp4'],
   mp3: ['audio', 'audio-converter', 'video-to-mp3'],
+  sound: ['audio', 'mp3', 'wav', 'volume'],
+  song: ['audio', 'mp3', 'id3'],
   picture: ['image', 'photo'],
+  pictures: ['images', 'image', 'photo'],
+  photo: ['image', 'picture', 'jpg', 'png', 'exif'],
+  photos: ['image', 'images', 'photo'],
+  cut: ['trim', 'split', 'crop', 'video-editor', 'audio-editor'],
+  trim: ['cut', 'video-editor', 'audio-editor'],
+  remove: ['strip', 'delete', 'erase', 'redact', 'blur', 'unlock'],
+  hide: ['redact', 'blur', 'privacy', 'remove'],
   lock: ['protect', 'encrypt', 'password'],
-  unlock: ['remove-pdf-password', 'decrypt'],
+  unlock: ['remove pdf password', 'decrypt', 'unlock-pdf'],
+  password: ['protect', 'lock', 'unlock'],
   zip: ['zip-creator', 'zip-extractor', 'unzip'],
   unzip: ['zip-extractor'],
+  text: ['add text', 'txt', 'extract-pdf-text', 'ocr'],
+  format: ['converter', 'convert', 'json', 'xml', 'csv'],
 };
 
 function levenshteinBounded(a: string, b: string, maxDist = 2): number {
@@ -517,16 +564,23 @@ export function searchPlatformTools(rawQuery: string, limit = 24): PlatformTool[
   const q = rawQuery.trim().toLowerCase();
   if (!q) return [];
 
-  const tokens = q.split(/\s+/).filter(Boolean);
+  const allWords = q.split(/[^a-z0-9.+/-]+/).filter(Boolean);
+  const meaningful = allWords.filter(w => !SEARCH_STOP_WORDS.has(w));
+  const tokens = meaningful.length > 0 ? meaningful : allWords;
   const expandedTokens = tokens.map(tok => [tok, ...(QUERY_SYNONYMS[tok] || [])]);
+
+  const directionMatch = q.match(/\b([a-z0-9]+)\s+to\s+([a-z0-9]+)\b/);
+  const directionalPair = directionMatch ? `${directionMatch[1]} to ${directionMatch[2]}` : '';
+  const directionalSlug = directionMatch ? `${directionMatch[1]}-to-${directionMatch[2]}` : '';
 
   const scored: Array<{ tool: PlatformTool; score: number }> = [];
 
   for (const tool of PLATFORM_TOOLS) {
     const nameL = tool.name.toLowerCase();
+    const idSpaced = tool.id.replace(/-/g, ' ');
     const haystack = [
       nameL,
-      tool.id.replace(/-/g, ' '),
+      idSpaced,
       tool.subcategory.toLowerCase(),
       tool.category.replace(/-/g, ' '),
       tool.shortDesc.toLowerCase(),
@@ -537,9 +591,16 @@ export function searchPlatformTools(rawQuery: string, limit = 24): PlatformTool[
     ].join(' ');
 
     let score = 0;
-    if (nameL === q) score += 100;
-    else if (nameL.startsWith(q)) score += 70;
-    else if (nameL.includes(q)) score += 50;
+    if (nameL === q) score += 120;
+    else if (nameL.startsWith(q)) score += 85;
+    else if (nameL.includes(q)) score += 60;
+    if (directionalPair && (idSpaced === directionalPair || tool.id === directionalSlug || nameL.includes(directionalPair))) {
+      score += 80;
+    }
+    if (directionalPair && tool.synonyms.some(s => s.toLowerCase() === directionalPair)) {
+      score += 65;
+    }
+    if (tool.synonyms.some(s => s.toLowerCase().includes(tokens.join(' ')))) score += 45;
 
     let tokenHits = 0;
     const hayWords = haystack.split(/[^a-z0-9]+/).filter(Boolean);
@@ -565,11 +626,31 @@ export function searchPlatformTools(rawQuery: string, limit = 24): PlatformTool[
       }
     }
 
-    if (tokenHits === expandedTokens.length || score >= 45) {
-      scored.push({ tool, score });
+    const minHitsRequired = tokens.length >= 3 ? tokens.length - 1 : tokens.length;
+    if (tokenHits >= minHitsRequired || score >= 45) {
+      scored.push({ tool, score: score + tokenHits * 10 });
     }
   }
 
   scored.sort((a, b) => b.score - a.score || a.tool.name.localeCompare(b.tool.name));
   return scored.slice(0, limit).map(s => s.tool);
+}
+
+export function isUnifiedStudioTool(tool: PlatformTool): boolean {
+  return (
+    tool.id === 'pdf-editor' ||
+    tool.id === 'pdf-organizer' ||
+    tool.id === 'photo-metadata-editor' ||
+    tool.id === 'video-editor' ||
+    tool.id === 'video-converter' ||
+    tool.id === 'video-metadata-editor' ||
+    tool.id === 'audio-editor' ||
+    tool.id === 'audio-converter' ||
+    tool.id === 'audio-metadata-editor' ||
+    tool.id === 'image-converter' ||
+    tool.id === 'image-resizer' ||
+    tool.id === 'file-converter' ||
+    tool.id === 'zip-extractor' ||
+    tool.id === 'json-formatter'
+  );
 }

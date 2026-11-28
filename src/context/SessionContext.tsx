@@ -51,6 +51,7 @@ interface SessionContextType {
   activeImageId: string | null;
   activeImage: ImageItem | null;
   activeUtilityId: string;
+  isHomeLanding: boolean;
   activePlatformToolId: string | null;
   activeCategoryView: PlatformCategoryId | null;
   isDirectoryOpen: boolean;
@@ -67,6 +68,11 @@ interface SessionContextType {
   batchProgress: BatchProgressState;
   isMobileToolsOpen: boolean;
   setIsMobileToolsOpen: (open: boolean) => void;
+  isHelpOpen: boolean;
+  helpToolId: string | null;
+  helpTab: 'overview' | 'features' | 'formats' | 'faq';
+  openHelpGuide: (toolId?: string, tab?: 'overview' | 'features' | 'formats' | 'faq') => void;
+  closeHelpGuide: () => void;
   activeView: 'studio' | 'feedback';
   setActiveView: (view: 'studio' | 'feedback') => void;
   isFeedbackModalOpen: boolean;
@@ -273,6 +279,20 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
     return 'compression';
   });
+  const [isHomeLanding, setIsHomeLanding] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const rootTool = document.getElementById('root')?.dataset?.tool;
+      if (rootTool && (UTILITIES.some(u => u.id === rootTool) || getPlatformToolById(rootTool))) return false;
+      const match = window.location.hash.match(/tool=([a-z0-9-]+)/i);
+      if (match && match[1] && UTILITIES.some(u => u.id === match[1])) return false;
+      const params = new URLSearchParams(window.location.search);
+      const queryTool = params.get('tool');
+      if (queryTool && (UTILITIES.some(u => u.id === queryTool) || getPlatformToolById(queryTool))) return false;
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug && pathSlug !== 'index' && getPlatformToolById(pathSlug)) return false;
+    }
+    return true;
+  });
 
   const [activePlatformToolId, setActivePlatformToolId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
@@ -337,6 +357,9 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setActiveCategoryView(null);
         setIsDirectoryOpen(false);
         setIsAboutOpen(false);
+        const match = window.location.hash.match(/tool=([a-z0-9-]+)/i);
+        const qTool = new URLSearchParams(window.location.search).get('tool');
+        setIsHomeLanding(!(match?.[1] || qTool));
         return;
       }
       if (pathSlug === 'tools') {
@@ -344,6 +367,15 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setActiveCategoryView(null);
         setIsDirectoryOpen(true);
         setIsAboutOpen(false);
+        return;
+      }
+      if (pathSlug === 'help') {
+        setActivePlatformToolId(null);
+        setActiveCategoryView(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+        setIsHomeLanding(true);
+        setIsHelpOpen(true);
         return;
       }
       if (getPlatformCategoryById(pathSlug as PlatformCategoryId)) {
@@ -377,6 +409,26 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [currentParams, setCurrentParams] = useState<any>({});
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [isMobileToolsOpen, setIsMobileToolsOpen] = useState<boolean>(false);
+  const [isHelpOpen, setIsHelpOpen] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      return pathSlug === 'help';
+    }
+    return false;
+  });
+  const [helpToolId, setHelpToolId] = useState<string | null>(null);
+  const [helpTab, setHelpTab] = useState<'overview' | 'features' | 'formats' | 'faq'>('overview');
+  const openHelpGuide = useCallback((toolId?: string, tab?: 'overview' | 'features' | 'formats' | 'faq') => {
+    setHelpToolId(toolId || null);
+    setHelpTab(tab || (toolId ? 'features' : 'overview'));
+    setIsHelpOpen(true);
+  }, []);
+  const closeHelpGuide = useCallback(() => {
+    setIsHelpOpen(false);
+    if (typeof window !== 'undefined' && window.location.pathname.replace(/^\/+|(\.html)$/g, '') === 'help') {
+      try { window.history.pushState(null, '', '/'); } catch {}
+    }
+  }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [worker, setWorker] = useState<Worker | null>(null);
 
@@ -1006,6 +1058,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [worker, images, isUtilityUnlocked]);
 
   const selectUtility = useCallback((newUtilityId: string) => {
+    setIsHomeLanding(false);
     setActiveUtilityId(newUtilityId);
     // Invalidate prior job sequences
     currentJobSeqRef.current++;
@@ -1407,6 +1460,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const goHome = useCallback(() => {
     setActiveView('studio');
+    setIsHomeLanding(true);
+    setActiveUtilityId(prev => (prev === 'document-converter' || prev === 'base64-to-image' ? 'compression' : prev));
     setActivePlatformToolId(null);
     setActiveCategoryView(null);
     setIsDirectoryOpen(false);
@@ -1465,6 +1520,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         activeImageId,
         activeImage,
         activeUtilityId,
+        isHomeLanding,
         activePlatformToolId,
         activeCategoryView,
         isDirectoryOpen,
@@ -1491,6 +1547,11 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         batchProgress,
         isMobileToolsOpen,
         setIsMobileToolsOpen,
+        isHelpOpen,
+        helpToolId,
+        helpTab,
+        openHelpGuide,
+        closeHelpGuide,
         addImages,
         addBase64Image,
         removeImage,

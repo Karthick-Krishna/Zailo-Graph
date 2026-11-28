@@ -22,6 +22,7 @@ interface CategoryFolderExplorerProps {
   onSelectCategoryPage?: (catId: PlatformCategoryId) => void;
   filterCategory?: PlatformCategoryId | 'all';
   compact?: boolean;
+  defaultCollapsed?: boolean;
 }
 
 export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
@@ -29,8 +30,12 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
   onSelectCategoryPage,
   filterCategory = 'all',
   compact = false,
+  defaultCollapsed = false,
 }) => {
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => {
+    if (defaultCollapsed && filterCategory === 'all') {
+      return new Set();
+    }
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -42,6 +47,9 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
   });
 
   const [expandedFolders, setExpandedFolders] = useState<Set<string>>(() => {
+    if (defaultCollapsed && filterCategory === 'all') {
+      return new Set();
+    }
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -161,7 +169,7 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
                   className="hidden md:inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-neutral-700 dark:text-neutral-200 hover:text-blue-700 dark:hover:text-blue-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 transition shrink-0 min-h-[40px]"
                   title={`View all tools in ${cat.label}`}
                 >
-                  <span>Open Page</span>
+                  <span>Open Studio</span>
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </a>
               )}

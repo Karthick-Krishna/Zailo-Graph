@@ -15,6 +15,7 @@ import { FeedbackModal } from './components/feedback/FeedbackModal';
 import { FloatingFeedbackTrigger } from './components/feedback/FloatingFeedbackTrigger';
 import { FeedbackPage } from './components/feedback/FeedbackPage';
 import { CommandPalette } from './components/common/CommandPalette';
+import { UserGuideModal } from './components/studio/UserGuideModal';
 
 const AppContent: React.FC = () => {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
@@ -29,6 +30,10 @@ const AppContent: React.FC = () => {
     setActiveUtilityId,
     activeUtilityId,
     activePlatformToolId,
+    isHelpOpen,
+    helpToolId,
+    helpTab,
+    closeHelpGuide,
     undo,
     redo,
     canUndo,
@@ -161,6 +166,14 @@ const AppContent: React.FC = () => {
         isOpen={isCommandPaletteOpen} 
         onClose={() => setIsCommandPaletteOpen(false)} 
         onOpenShortcuts={() => setIsShortcutsOpen(true)}
+      />
+      <UserGuideModal
+        isOpen={isHelpOpen}
+        initialToolId={helpToolId}
+        initialTab={helpTab}
+        onClose={closeHelpGuide}
+        onSelectTool={(t) => selectPlatformTool(t)}
+        onReportProblem={() => setIsFeedbackModalOpen(true)}
       />
       <ToastNotification />
       <FloatingFeedbackTrigger onClick={() => setIsFeedbackModalOpen(true)} />

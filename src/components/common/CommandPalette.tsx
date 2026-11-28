@@ -19,7 +19,13 @@ import {
   Camera,
   FolderTree,
 } from 'lucide-react';
-import { PLATFORM_TOOLS, PlatformTool, PlatformCategoryId } from '../../data/platformTools';
+import {
+  PLATFORM_TOOLS,
+  PlatformTool,
+  PlatformCategoryId,
+  searchPlatformTools,
+  isUnifiedStudioTool,
+} from '../../data/platformTools';
 import { useSession } from '../../context/SessionContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -57,6 +63,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     selectPlatformTool,
     setActiveView, 
     setIsFeedbackModalOpen,
+    openHelpGuide,
     clearWorkspace,
     images
   } = useSession();
@@ -95,6 +102,22 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const items: PaletteItem[] = [];
 
     // 1. Core Actions & Navigation
+    items.push({
+      id: 'action-help-centre',
+      name: 'Open Help Centre & All User Guides',
+      description: 'Read getting started steps, 95+ tool user guides, supported formats, and FAQs',
+      category: 'Help',
+      filterGroup: 'action',
+      type: 'action',
+      icon: Star,
+      tags: ['help', 'guide', 'tutorial', 'faq', 'troubleshooting', 'formats', 'manual', 'support'],
+      badge: 'Help Centre',
+      onSelect: () => {
+        openHelpGuide();
+        onClose();
+      },
+    });
+
     items.push({
       id: 'action-feedback-page',
       name: 'Open Community Reviews & Feedback Board',
@@ -207,7 +230,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         type: 'platform-tool',
         icon,
         tags: tagList,
-        badge: tool.outputLabel,
+        badge: isUnifiedStudioTool(tool) ? `Unified · ${tool.outputLabel}` : tool.outputLabel,
         onSelect: () => {
           selectPlatformTool(tool.id);
           onClose();
@@ -216,9 +239,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     });
 
     return items;
-  }, [images.length, onOpenShortcuts, selectPlatformTool, setActiveView, setIsFeedbackModalOpen, openSettings, clearWorkspace, onClose]);
+  }, [images.length, onOpenShortcuts, selectPlatformTool, setActiveView, setIsFeedbackModalOpen, openHelpGuide, openSettings, clearWorkspace, onClose]);
 
-  // Filtered Results based on search query and category tab
+  // Filtered Results using centralized natural-language search for tools + action matching
   const filteredItems = useMemo(() => {
     let result = allItems;
 
@@ -237,13 +260,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
     if (!searchQuery.trim()) return result;
 
+    const matchedTools = searchPlatformTools(searchQuery, 40);
+    const matchedToolRank = new Map<string, number>();
+    matchedTools.forEach((t, idx) => matchedToolRank.set(t.id, idx));
+
     const q = searchQuery.toLowerCase().trim();
     const queryParts = q.split(/\s+/);
 
-    return result.filter(item => {
-      const targetText = `${item.name} ${item.description} ${item.id} ${item.category} ${item.tags.join(' ')}`.toLowerCase();
-      return queryParts.every(part => targetText.includes(part));
-    });
+    return result
+      .filter(item => {
+        if (item.type === 'platform-tool') return matchedToolRank.has(item.id);
+        const targetText = `${item.name} ${item.description} ${item.id} ${item.category} ${item.tags.join(' ')}`.toLowerCase();
+        return queryParts.some(part => targetText.includes(part));
+      })
+      .sort((a, b) => {
+        const ra = a.type === 'platform-tool' ? (matchedToolRank.get(a.id) ?? 999) : 500;
+        const rb = b.type === 'platform-tool' ? (matchedToolRank.get(b.id) ?? 999) : 500;
+        return ra - rb;
+      });
   }, [allItems, searchQuery, selectedFilter]);
 
   // Reset selected index when query or filter changes

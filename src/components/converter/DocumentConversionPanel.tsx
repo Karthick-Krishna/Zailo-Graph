@@ -39,7 +39,8 @@ import {
   CheckCircle2,
   ChevronRight,
   FileUp,
-  SlidersHorizontal
+  SlidersHorizontal,
+  HelpCircle
 } from 'lucide-react';
 
 const CATEGORY_ICON_MAP: Record<string, React.FC<{ className?: string }>> = {
@@ -71,7 +72,7 @@ export const DocumentConversionPanel: React.FC<DocumentConversionPanelProps> = (
   isCompact = false,
   onClose,
 }) => {
-  const { setActiveUtilityId } = useSession();
+  const { setActiveUtilityId, openHelpGuide } = useSession();
   const [selectedConversionId, setSelectedConversionId] = useState<string | null>(initialConversionId || null);
   const [selectedCategoryTab, setSelectedCategoryTab] = useState<ConversionCategoryId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -267,6 +268,14 @@ export const DocumentConversionPanel: React.FC<DocumentConversionPanelProps> = (
         </button>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openHelpGuide(selectedConversionId || 'file-converter')}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-xs font-semibold cursor-pointer"
+          >
+            <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+            <span>User Guide</span>
+          </button>
           <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200/70 font-semibold">
             <Shield className="w-3 h-3 text-emerald-600" />
             <span>100% Client-Side Privacy</span>

@@ -12,12 +12,16 @@ interface FooterProps {
   onSelectTool?: (tool: PlatformTool) => void;
   onSelectCategory?: (catId: PlatformCategoryId) => void;
   onOpenAbout?: () => void;
+  onOpenHelp?: (tab?: 'overview' | 'features' | 'formats' | 'faq') => void;
+  onExploreFeatures?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onSelectTool,
   onSelectCategory,
   onOpenAbout,
+  onOpenHelp,
+  onExploreFeatures,
 }) => {
   const [legalDoc, setLegalDoc] = useState<'privacy' | 'terms' | 'contact' | null>(null);
 
@@ -99,13 +103,54 @@ export const Footer: React.FC<FooterProps> = ({
         {/* Trust & Help */}
         <div>
           <h4 className="font-semibold text-neutral-900 dark:text-neutral-100 text-sm mb-3">
-            About &amp; Help
+            Resources &amp; Help
           </h4>
           <ul className="space-y-2 text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
             <li>
-              <a href="/tools" className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5">
-                All Tools Directory
+              <a
+                href="/tools"
+                onClick={(e) => {
+                  if (onExploreFeatures) {
+                    e.preventDefault();
+                    onExploreFeatures();
+                  }
+                }}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
+              >
+                Explore All Features
               </a>
+            </li>
+            <li>
+              <a
+                href="/help"
+                onClick={(e) => {
+                  if (onOpenHelp) {
+                    e.preventDefault();
+                    onOpenHelp('overview');
+                  }
+                }}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
+              >
+                Help Centre
+              </a>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onOpenHelp?.('features')}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition py-0.5 cursor-pointer text-left"
+              >
+                Feature User Guides
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onOpenHelp?.('formats')}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition py-0.5 cursor-pointer text-left"
+              >
+                Supported Formats
+              </button>
             </li>
             <li>
               <button

@@ -4,6 +4,7 @@ import {
   POPULAR_PLATFORM_TOOLS,
   getPlatformCategoryById,
   getPlatformToolById,
+  isUnifiedStudioTool,
   searchPlatformTools,
 } from '../../data/platformTools';
 import { ToolCategoryIcon } from '../ui/DesignSystem';
@@ -210,6 +211,11 @@ export const UniversalSearchBar: React.FC<UniversalSearchBarProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
+                        {isUnifiedStudioTool(tool) && (
+                          <span className="hidden md:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                            Unified Studio
+                          </span>
+                        )}
                         <span className="hidden sm:inline-block text-xs font-mono px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
                           {tool.outputLabel}
                         </span>

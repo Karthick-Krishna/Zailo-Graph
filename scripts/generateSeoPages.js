@@ -513,11 +513,41 @@ function main() {
   const bundleTags = extractBuiltBundleTags();
   if (!fs.existsSync(DIST_DIR)) fs.mkdirSync(DIST_DIR, { recursive: true });
 
-  const coreUrls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/tools`, `${SITE_ORIGIN}/feedback`];
+function renderHelpPageHtml(tools, bundleTags) {
+  const canonicalUrl = `${SITE_ORIGIN}/help`;
+  const title = `Help Centre & ${tools.length} Feature User Guides | Zailo Graph`;
+  const desc = `Getting started steps, step-by-step user guides for all ${tools.length} file tools, supported formats, FAQs, and troubleshooting on Zailo Graph.`;
+  return `<!DOCTYPE html>
+<html lang="en">
+  <head>
+    ${buildSharedHeadMeta({
+      title,
+      desc,
+      canonicalUrl,
+      keywords: 'Zailo Graph help centre, user guides, PDF tutorial, supported formats, FAQ, troubleshooting',
+    })}
+    ${bundleTags.headAssets}
+  </head>
+  <body class="bg-white text-neutral-950 antialiased">
+    <div id="root" data-view="help"></div>
+    ${bundleTags.moduleScript}
+    <noscript>
+      <main style="max-width:860px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Zailo Graph Help Centre &amp; User Guides</h1>
+        <p>${escapeHtml(desc)}</p>
+        <p><a href="/">Back to Zailo Graph Home</a> | <a href="/tools">Explore All Tools</a></p>
+      </main>
+    </noscript>
+  </body>
+</html>`;
+}
+
+  const coreUrls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/tools`, `${SITE_ORIGIN}/help`, `${SITE_ORIGIN}/feedback`];
   const toolUrls = [];
   const categoryUrls = [];
 
   fs.writeFileSync(path.join(DIST_DIR, 'tools.html'), renderAllToolsDirectoryHtml(tools, bundleTags), 'utf-8');
+  fs.writeFileSync(path.join(DIST_DIR, 'help.html'), renderHelpPageHtml(tools, bundleTags), 'utf-8');
   fs.writeFileSync(path.join(DIST_DIR, 'feedback.html'), renderFeedbackPageHtml(bundleTags), 'utf-8');
 
   for (const tool of tools) {

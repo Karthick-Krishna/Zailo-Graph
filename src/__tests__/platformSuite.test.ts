@@ -4,10 +4,12 @@ import {
   PLATFORM_CATEGORIES,
   PLATFORM_TOOLS,
   PLATFORM_TOOL_ALIASES,
+  getPlatformToolById,
   getSubcategoryFolders,
   resolvePlatformTool,
   searchPlatformTools,
 } from '../data/platformTools';
+import { FEATURE_GUIDES, resolveFeatureGuide } from '../data/featureGuides';
 import { executePdfTool, inspectPdfInfo, parsePageRangeExpression } from '../services/pdf/pdfEngine';
 import {
   editPhotoMetadata,
@@ -355,5 +357,33 @@ describe('Video/Audio Metadata Log Parser & File Utilities', () => {
     const tarEntries = await extractTarArchiveSafe(new File([tar], 'sample.tar'), false);
     expect(tarEntries).toHaveLength(1);
     expect(new TextDecoder().decode(tarEntries[0].data)).toBe('ZAILO');
+  });
+
+  it('resolves everyday-language search queries & preserves legacy aliases cleanly', () => {
+    expect(searchPlatformTools('I want to add text to a PDF', 5).map(t => t.id)).toContain('pdf-editor');
+    expect(searchPlatformTools('Make my image smaller', 5).map(t => t.id)).toContain('image-compressor');
+    expect(searchPlatformTools('Change the date of a photo', 5).map(t => t.id)).toContain('photo-metadata-editor');
+    expect(searchPlatformTools('Remove information from a video', 5).map(t => t.id)).toContain('video-metadata-editor');
+    expect(searchPlatformTools('Convert Word to PDF', 5)[0].id).toBe('word-to-pdf');
+    expect(searchPlatformTools('Join two PDF files', 5).map(t => t.id)).toContain('merge-pdf');
+    expect(searchPlatformTools('Cut a video', 5).map(t => t.id)).toContain('video-editor');
+    expect(searchPlatformTools('Change the format of an audio file', 5).map(t => t.id)).toContain('audio-converter');
+
+    expect(getPlatformToolById('batch-resize')?.id).toBe('image-resizer');
+    expect(getPlatformToolById('heic-converter')?.id).toBe('image-converter');
+    expect(getPlatformToolById('png-to-pdf')?.id).toBe('jpg-to-pdf');
+  });
+
+  it('maintains a complete 8-section User Guide for every feature in the registry', () => {
+    expect(FEATURE_GUIDES.length).toBe(PLATFORM_TOOLS.length);
+    for (const tool of PLATFORM_TOOLS) {
+      const { guide } = resolveFeatureGuide(tool.id);
+      expect(guide).toBeDefined();
+      expect(guide!.whatItDoes.length).toBeGreaterThan(20);
+      expect(guide!.whenToUse.length).toBeGreaterThan(15);
+      expect(guide!.steps.length).toBeGreaterThanOrEqual(3);
+      expect(guide!.commonProblems.length).toBeGreaterThanOrEqual(1);
+      expect(guide!.lastUpdated).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
   });
 });
