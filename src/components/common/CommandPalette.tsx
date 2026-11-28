@@ -304,12 +304,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
   if (!isOpen) return null;
 
-  const pdfCount = PLATFORM_TOOLS.filter(t => t.category === 'pdf-tools').length;
-  const imgCount = PLATFORM_TOOLS.filter(t => t.category === 'image-tools').length;
-  const mediaCount = PLATFORM_TOOLS.filter(t => ['video-tools', 'video-metadata-tools', 'audio-tools'].includes(t.category)).length;
-  const officeCount = PLATFORM_TOOLS.filter(t => ['document-tools', 'spreadsheet-tools', 'presentation-tools'].includes(t.category)).length;
-  const metaCount = PLATFORM_TOOLS.filter(t => ['photo-metadata-tools', 'file-utilities'].includes(t.category)).length;
-
   return (
     <div 
       className="fixed inset-0 z-[120] flex items-start justify-center pt-16 sm:pt-24 p-3 sm:p-4 bg-black/60 backdrop-blur-md animate-in fade-in duration-150 select-none"
@@ -322,70 +316,71 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       aria-modal="true"
     >
       <div 
-        className="w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-neutral-200/90 flex flex-col overflow-hidden text-neutral-900 animate-in zoom-in-95 duration-150"
+        className="w-full max-w-2xl sm:max-w-3xl bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-neutral-200/90 flex flex-col overflow-hidden text-neutral-900 animate-in zoom-in-95 duration-150"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Search Input Bar */}
-        <div className="relative px-4 py-3.5 border-b border-neutral-100 flex items-center gap-3 bg-white">
+        {/* Search Input Bar - Spacious & Uncluttered */}
+        <div className="relative px-5 sm:px-6 py-4 sm:py-4.5 border-b border-neutral-100 flex items-center gap-3.5 bg-white">
           <Search className="w-5 h-5 text-neutral-400 shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search all 95 tools, document formats, or actions... (e.g. PDF Editor, Word, MP4, EXIF)"
+            placeholder="Search tools, document formats, or actions..."
             className="w-full bg-transparent text-sm sm:text-base font-medium text-neutral-900 placeholder:text-neutral-400 focus:outline-none"
           />
           {searchQuery ? (
             <button
               onClick={() => setSearchQuery('')}
-              className="p-1 rounded-md text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition cursor-pointer"
+              className="p-1.5 rounded-lg text-neutral-400 hover:text-neutral-700 hover:bg-neutral-100 transition cursor-pointer"
+              title="Clear search"
             >
               <X className="w-4 h-4" />
             </button>
           ) : (
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md bg-neutral-100 border border-neutral-200 text-[10px] font-mono font-semibold text-neutral-500">
+            <kbd className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md bg-neutral-100 border border-neutral-200 text-[10px] font-mono font-medium text-neutral-500">
               ESC
             </kbd>
           )}
         </div>
 
-        {/* Category Filter Chips */}
-        <div className="px-4 py-2 border-b border-neutral-100 bg-neutral-50/60 flex items-center gap-1.5 overflow-x-auto text-xs scrollbar-none">
+        {/* Category Filter Chips - Clean Pills Without Noisy Parenthesis Numbers */}
+        <div className="px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/70 flex items-center gap-2 overflow-x-auto text-xs scrollbar-none">
           {[
-            { id: 'all', label: `All (${PLATFORM_TOOLS.length})` },
-            { id: 'pdf', label: `PDF (${pdfCount})` },
-            { id: 'image', label: `Images (${imgCount})` },
-            { id: 'media', label: `Media (${mediaCount})` },
-            { id: 'office', label: `Office (${officeCount})` },
-            { id: 'meta', label: `Metadata (${metaCount})` },
+            { id: 'all', label: 'All' },
+            { id: 'pdf', label: 'PDF' },
+            { id: 'image', label: 'Images' },
+            { id: 'media', label: 'Media' },
+            { id: 'office', label: 'Office' },
+            { id: 'meta', label: 'Metadata' },
             { id: 'action', label: 'Actions' },
           ].map(tab => (
             <button
               key={tab.id}
               onClick={() => setSelectedFilter(tab.id)}
-              className={`px-2.5 py-1 rounded-lg font-medium text-xs whitespace-nowrap transition cursor-pointer ${
+              className={`px-3 py-1.5 rounded-full font-semibold text-xs whitespace-nowrap transition cursor-pointer ${
                 selectedFilter === tab.id
-                  ? 'bg-neutral-900 text-white font-semibold shadow-2xs'
-                  : 'bg-white hover:bg-neutral-200/60 text-neutral-600 border border-neutral-200/70'
+                  ? 'bg-neutral-900 text-white shadow-2xs'
+                  : 'bg-white hover:bg-neutral-200/70 text-neutral-600 border border-neutral-200/80'
               }`}
             >
               {tab.label}
             </button>
           ))}
           <span className="ml-auto text-[11px] font-mono text-neutral-400 shrink-0 pl-2">
-            {filteredItems.length} {filteredItems.length === 1 ? 'match' : 'matches'}
+            {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'items'}
           </span>
         </div>
 
         {/* Results List */}
         <div 
           ref={listRef}
-          className="max-h-[60vh] sm:max-h-[380px] overflow-y-auto p-2 space-y-1 divide-y divide-neutral-50"
+          className="max-h-[60vh] sm:max-h-[420px] overflow-y-auto p-2.5 sm:p-3 space-y-1 divide-y divide-neutral-50"
         >
           {filteredItems.length === 0 ? (
-            <div className="py-12 px-4 text-center space-y-2">
-              <FileCode2 className="w-8 h-8 text-neutral-300 mx-auto" />
+            <div className="py-14 px-4 text-center space-y-2">
+              <FileCode2 className="w-9 h-9 text-neutral-300 mx-auto" />
               <p className="text-sm font-semibold text-neutral-800">
                 No matching tools or actions found
               </p>
@@ -404,19 +399,19 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   data-index={idx}
                   onClick={() => item.onSelect()}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer ${
+                  className={`flex items-center justify-between gap-3 px-3.5 sm:px-4 py-3 rounded-xl sm:rounded-2xl transition cursor-pointer ${
                     isSelected
                       ? 'bg-blue-50/90 text-blue-950 border border-blue-200/80 shadow-2xs'
                       : 'hover:bg-neutral-50 text-neutral-900 border border-transparent'
                   }`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors ${
                       isSelected
                         ? 'bg-blue-600 text-white shadow-xs'
                         : 'bg-neutral-100 text-neutral-600'
                     }`}>
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                     </div>
 
                     <div className="min-w-0">
@@ -445,7 +440,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                       {item.category}
                     </span>
                     {isSelected && (
-                      <span className="flex items-center gap-1 font-mono text-[11px] font-semibold text-blue-700 bg-blue-100/80 px-2 py-0.5 rounded-md">
+                      <span className="flex items-center gap-1 font-mono text-[11px] font-semibold text-blue-700 bg-blue-100/90 px-2 py-0.5 rounded-md">
                         <span>Select</span>
                         <CornerDownLeft className="w-3 h-3" />
                       </span>
@@ -458,7 +453,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Footer Bar with Keyboard Hints */}
-        <div className="px-4 py-2.5 border-t border-neutral-100 bg-neutral-50/80 flex items-center justify-between text-xs text-neutral-500">
+        <div className="px-5 py-3 border-t border-neutral-100 bg-neutral-50/80 flex items-center justify-between text-xs text-neutral-500">
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1 text-[11px]">
               <kbd className="px-1.5 py-0.5 rounded bg-white border border-neutral-200 text-[10px] font-mono font-semibold text-neutral-700 shadow-2xs">↑↓</kbd>

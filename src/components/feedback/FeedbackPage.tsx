@@ -160,15 +160,6 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
 
         <div className="flex items-center gap-2">
           <button
-            onClick={() => exportFeedbackToCSV()}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-50 text-neutral-700 text-xs font-semibold shadow-2xs transition cursor-pointer"
-            title="Download feedback and ratings as a clean CSV spreadsheet"
-          >
-            <Download className="w-3.5 h-3.5 text-blue-600" />
-            <span>Export Spreadsheet (CSV)</span>
-          </button>
-
-          <button
             onClick={() => setIsModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs hover:shadow-md transition cursor-pointer"
           >

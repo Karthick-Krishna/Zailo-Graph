@@ -101,7 +101,7 @@ async function runBrowserAudit() {
     console.log('  ✓ Palette verified: Contains all platform tool engines.');
 
     // Type "PDF" and check filtering
-    await page.type('input[placeholder*="Search all 95 tools"]', 'PDF');
+    await page.type('input[placeholder*="Search tools"]', 'PDF');
     await new Promise(r => setTimeout(r, 200));
 
     // Close Palette via Escape
@@ -121,12 +121,18 @@ async function runBrowserAudit() {
     }
     console.log('  ✓ Community Feedback Hub renders successfully.');
 
-    // Verify 0 fake reviews
+    // Verify Clean slate: 0 fake reviews
     const hasFakeReviews = feedbackPageContent.includes('seed-') || feedbackPageContent.includes('Alex Johnson');
     if (hasFakeReviews) {
       throw new Error("FAIL: Found fake/placeholder review data in Community Hub!");
     }
     console.log('  ✓ Clean slate verified: Zero mock/fake reviews.');
+
+    // Verify Public Export Spreadsheet (CSV) button is removed
+    if (feedbackPageContent.includes('Export Spreadsheet (CSV)')) {
+      throw new Error("FAIL: Public 'Export Spreadsheet (CSV)' button still visible on Feedback Hub!");
+    }
+    console.log('  ✓ Public Export Spreadsheet button is safely removed (internal team only).');
 
     // Verify Floating Feedback Pill in bottom right corner
     const floatingPill = await page.$('button[aria-label*="Feedback"], button[title*="Feedback"]');
