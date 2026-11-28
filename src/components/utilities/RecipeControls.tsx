@@ -92,14 +92,6 @@ export const RecipeControls: React.FC = () => {
     executeActiveUtility(params);
   };
 
-  useEffect(() => {
-    const runKey = `${activeImage.id}_recipe_${selectedRecipe.id}`;
-    if (initialRunRef.current !== runKey) {
-      initialRunRef.current = runKey;
-      handleRunRecipe(selectedRecipe);
-    }
-  }, [activeImage.id, selectedRecipe.id]);
-
   return (
     <div className="space-y-5">
       {/* Header Info */}

@@ -179,12 +179,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     mode: AuthModalMode = 'sign_in'
   ) => {
     setAuthError(null);
-    setAuthModal({
-      isOpen: true,
-      mode,
-      reason,
-      targetUtilityId,
-      customMessage,
+    setAuthModal(prev => {
+      if (prev.isOpen && prev.targetUtilityId === targetUtilityId && prev.reason === reason && prev.mode === mode) {
+        return prev;
+      }
+      return {
+        isOpen: true,
+        mode,
+        reason,
+        targetUtilityId,
+        customMessage,
+      };
     });
   };
 

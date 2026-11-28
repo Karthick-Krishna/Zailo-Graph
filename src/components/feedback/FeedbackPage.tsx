@@ -192,7 +192,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
               Zailograph Verification &amp; Reviews
             </h1>
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              Open feedback, bug tracking, and developer responses across all 61 client-side conversion tools. All processing happens 100% inside your browser.
+              Open feedback, bug tracking, and developer responses across all {availableTools.length} client-side studio tools. All processing happens 100% inside your browser.
             </p>
           </div>
 
@@ -214,7 +214,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
             </div>
             <div className="w-px h-10 bg-white/10" />
             <div className="text-center px-2">
-              <div className="text-2xl font-black text-cyan-400">61</div>
+              <div className="text-2xl font-black text-cyan-400">{availableTools.length}</div>
               <span className="text-[10px] text-neutral-400 font-medium">Tools Monitored</span>
             </div>
           </div>
@@ -283,7 +283,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
                   aria-label="Filter reviews by tool"
                   className="w-full px-3 py-1.5 rounded-xl border border-neutral-200 bg-neutral-50/60 text-xs text-neutral-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
                 >
-                  <option value="all">All 61 Studio Tools</option>
+                  <option value="all">All Studio Tools ({availableTools.length})</option>
                   {availableTools.map(t => (
                     <option key={t.id} value={t.id}>
                       {t.name}
@@ -346,7 +346,7 @@ export const FeedbackPage: React.FC<FeedbackPageProps> = ({
               </h3>
               <p className="text-xs text-neutral-500 max-w-sm mx-auto">
                 {items.length === 0 
-                  ? 'Be the first to share your experience, report an issue, or rate any of the 61 studio tools!'
+                  ? 'Be the first to share your experience, report an issue, or rate any studio tool!'
                   : 'Try selecting a different tool or clearing your search term.'}
               </p>
               <button

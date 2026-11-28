@@ -271,7 +271,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const queryTool = params.get('tool');
       if (queryTool && UTILITIES.some(u => u.id === queryTool)) return queryTool;
     }
-    return 'workflow-recipes';
+    return 'compression';
   });
 
   const [activePlatformToolId, setActivePlatformToolId] = useState<string | null>(() => {

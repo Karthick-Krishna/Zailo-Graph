@@ -1,0 +1,2 @@
+Zailo Graph client-side local document verification file.
+Testing text extraction and encoding.

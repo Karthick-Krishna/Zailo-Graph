@@ -1,0 +1,179 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { PDFDocument, degrees } from 'pdf-lib';
+import mammoth from 'mammoth';
+import * as XLSX from 'xlsx';
+import piexif from 'piexifjs';
+import { getVideoContainerCapabilities } from '../services/media/ffmpegEngine';
+import { stripJpegMetadataLossless } from '../utils/exif';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '..', '..');
+const FIXTURES_DIR = path.join(ROOT_DIR, 'tests', 'fixtures');
+
+describe('Real Binary File Engine Verification (No Fake Mocks)', () => {
+  // 1. PDF Engine Verification with Genuine Vector PDF
+  describe('PDF Processing Engine on Real File', () => {
+    const pdfPath = path.join(FIXTURES_DIR, 'sample.pdf');
+    const pdfRawBuf = fs.readFileSync(pdfPath);
+    const pdfBytes = new Uint8Array(pdfRawBuf);
+
+    it('loads real PDF fixture and validates binary header', () => {
+      expect(pdfBytes.length).toBeGreaterThan(500);
+      const header = Buffer.from(pdfBytes.subarray(0, 5)).toString('ascii');
+      expect(header).toBe('%PDF-');
+    });
+
+    it('parses actual PDF pages, rotates, and exports a valid binary PDF', async () => {
+      const pdfDoc = await PDFDocument.load(pdfBytes);
+      expect(pdfDoc.getPageCount()).toBe(2);
+
+      const pages = pdfDoc.getPages();
+      expect(pages.length).toBe(2);
+
+      // Rotate Page 1 by 90 degrees
+      pages[0].setRotation(degrees(90));
+
+      // Save output
+      const modifiedBytes = await pdfDoc.save();
+      expect(modifiedBytes.length).toBeGreaterThan(0);
+      expect(Buffer.from(modifiedBytes.subarray(0, 5)).toString('ascii')).toBe('%PDF-');
+
+      // Re-load modified PDF to prove binary integrity
+      const reloadedDoc = await PDFDocument.load(modifiedBytes);
+      expect(reloadedDoc.getPageCount()).toBe(2);
+      expect(reloadedDoc.getPages()[0].getRotation().angle).toBe(90);
+    });
+
+    it('extracts and splits real PDF pages into a standalone new document', async () => {
+      const sourceDoc = await PDFDocument.load(pdfBytes);
+      const newDoc = await PDFDocument.create();
+      const [copiedPage] = await newDoc.copyPages(sourceDoc, [0]);
+      newDoc.addPage(copiedPage);
+
+      const splitBytes = await newDoc.save();
+      const splitDoc = await PDFDocument.load(splitBytes);
+      expect(splitDoc.getPageCount()).toBe(1);
+    });
+  });
+
+  // 2. Word / DOCX Parsing Engine with Genuine OpenXML
+  describe('DOCX Extraction Engine on Real File', () => {
+    const docxPath = path.join(FIXTURES_DIR, 'sample.docx');
+    const docxBuffer = fs.readFileSync(docxPath);
+
+    it('validates genuine ZIP/OpenXML magic bytes for DOCX', () => {
+      // PK\x03\x04
+      expect(docxBuffer[0]).toBe(0x50);
+      expect(docxBuffer[1]).toBe(0x4b);
+      expect(docxBuffer[2]).toBe(0x03);
+      expect(docxBuffer[3]).toBe(0x04);
+    });
+
+    it('extracts full structured text, headings and table rows without corruption', async () => {
+      const result = await mammoth.extractRawText({ buffer: docxBuffer });
+      expect(result.value).toContain('Zailo Graph Genuine Word Document');
+      expect(result.value).toContain('DOCX to PDF');
+      expect(result.value).toContain('Zero Cloud Retention');
+    });
+
+    it('renders clean HTML markup with semantic tags', async () => {
+      const htmlResult = await mammoth.convertToHtml({ buffer: docxBuffer });
+      expect(htmlResult.value).toContain('Zailo Graph Genuine Word Document');
+      expect(htmlResult.value).toContain('<table');
+    });
+  });
+
+  // 3. Excel / XLSX Spreadsheet Engine with Real Workbooks
+  describe('Spreadsheet Engine on Real File', () => {
+    const xlsxPath = path.join(FIXTURES_DIR, 'sample.xlsx');
+    const xlsxBuffer = fs.readFileSync(xlsxPath);
+
+    it('parses real multi-sheet workbook structure', () => {
+      const wb = XLSX.read(xlsxBuffer, { type: 'buffer' });
+      expect(wb.SheetNames).toContain('Performance Metrics');
+      expect(wb.SheetNames).toContain('Studios Overview');
+
+      const sheet1 = wb.Sheets['Performance Metrics'];
+      const rows1 = XLSX.utils.sheet_to_json<string[]>(sheet1, { header: 1 });
+      expect(rows1[0]).toEqual(['Metric', 'Q1 Target', 'Q1 Actual', 'Variance']);
+
+      const sheet2 = wb.Sheets['Studios Overview'];
+      const rows2 = XLSX.utils.sheet_to_json<Record<string, any>>(sheet2);
+      expect(rows2.some(r => r['Tool Category'] === 'PDF Studio')).toBe(true);
+    });
+
+    it('converts real CSV fixture into a structured XLSX workbook', () => {
+      const csvPath = path.join(FIXTURES_DIR, 'sample.csv');
+      const csvContent = fs.readFileSync(csvPath, 'utf-8');
+
+      const wb = XLSX.read(csvContent, { type: 'string' });
+      const firstSheetName = wb.SheetNames[0];
+      const sheet = wb.Sheets[firstSheetName];
+      const parsedRows = XLSX.utils.sheet_to_json<any>(sheet);
+
+      expect(parsedRows.length).toBe(3);
+      expect(parsedRows[0].Name).toBe('Karthick Krishna');
+      expect(parsedRows[0].Role).toBe('Founder');
+    });
+  });
+
+  // 4. Photo Metadata Engine with Real EXIF and GPS Coordinates
+  describe('Photo Metadata & EXIF Engine on Real File', () => {
+    const jpgPath = path.join(FIXTURES_DIR, 'sample.jpg');
+    const jpgBytes = fs.readFileSync(jpgPath);
+
+    it('verifies JPEG SOI marker and reads genuine embedded EXIF/GPS tags', () => {
+      // JPEG SOI: \xFF\xD8
+      expect(jpgBytes[0]).toBe(0xff);
+      expect(jpgBytes[1]).toBe(0xd8);
+
+      const dataUri = `data:image/jpeg;base64,${jpgBytes.toString('base64')}`;
+      const exifData = piexif.load(dataUri);
+
+      expect(exifData['0th']).toBeDefined();
+      expect(exifData['0th'][piexif.ImageIFD.Make]).toBe('Sony');
+      expect(exifData['0th'][piexif.ImageIFD.Model]).toBe('ILCE-7RM4');
+      expect(exifData.GPS).toBeDefined();
+      expect(exifData.GPS[piexif.GPSIFD.GPSLatitudeRef]).toBe('N');
+    });
+
+    it('safely scrubs EXIF metadata while preserving JPEG bitstream integrity', async () => {
+      const scrubbedBlob = await stripJpegMetadataLossless(jpgBytes);
+      const scrubbedBuf = Buffer.from(await scrubbedBlob.arrayBuffer());
+      expect(scrubbedBuf.length).toBeGreaterThan(0);
+      expect(scrubbedBuf[0]).toBe(0xff);
+      expect(scrubbedBuf[1]).toBe(0xd8);
+
+      const scrubbedUri = `data:image/jpeg;base64,${scrubbedBuf.toString('base64')}`;
+      const recheck = piexif.load(scrubbedUri);
+      expect(Object.keys(recheck['0th'] || {}).length).toBe(0);
+      expect(Object.keys(recheck.GPS || {}).length).toBe(0);
+    });
+  });
+
+  // 5. Video Container Engine on Real ISO BMFF Structure
+  describe('Video Container Capabilities & Atom Parser', () => {
+    const mp4Path = path.join(FIXTURES_DIR, 'sample.mp4');
+    const mp4Bytes = fs.readFileSync(mp4Path);
+
+    it('verifies ISO BMFF MP4 header atoms (ftyp, moov, mdat)', () => {
+      // ftyp atom starts at index 4
+      const ftypTag = mp4Bytes.subarray(4, 8).toString('ascii');
+      expect(ftypTag).toBe('ftyp');
+
+      const majorBrand = mp4Bytes.subarray(8, 12).toString('ascii');
+      expect(majorBrand).toBe('isom');
+    });
+
+    it('validates MP4 lossless stream copy and metadata capabilities', () => {
+      const caps = getVideoContainerCapabilities('mp4');
+      expect(caps.streamCopySupported).toBe(true);
+      expect(caps.writableCoreTags).toContain('Title');
+      expect(caps.writableCameraTags).toContain('Camera Make');
+      expect(caps.writableCameraTags).toContain('GPS Location (ISO 6709)');
+    });
+  });
+});

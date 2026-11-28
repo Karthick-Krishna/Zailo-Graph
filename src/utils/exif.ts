@@ -224,12 +224,16 @@ async function readPngTextChunks(file: Blob): Promise<Record<string, string>> {
 /**
  * Losslessly removes EXIF/XMP/IPTC/COM metadata from JPEG by splicing marker segments.
  */
-export async function stripJpegMetadataLossless(file: Blob): Promise<Blob> {
-  const arrayBuffer = await file.arrayBuffer();
+export async function stripJpegMetadataLossless(file: Blob | ArrayBuffer | Uint8Array): Promise<Blob> {
+  const arrayBuffer = file instanceof ArrayBuffer 
+    ? file 
+    : ArrayBuffer.isView(file)
+      ? file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer
+      : await file.arrayBuffer();
   const dataView = new DataView(arrayBuffer);
 
   if (dataView.byteLength < 4 || dataView.getUint16(0) !== 0xffd8) {
-    return file;
+    return file instanceof Blob ? file : new Blob([arrayBuffer], { type: 'image/jpeg' });
   }
 
   const chunks: ArrayBuffer[] = [];
