@@ -557,7 +557,9 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
   const activeActionId = studioSubTool || tool.id;
   const isInteractivePdfSuite = (tool.id === 'pdf-editor' || tool.id === 'pdf-organizer') && files.length > 0;
   const isInteractiveMediaSuite = (tool.id === 'video-editor' || tool.id === 'audio-editor') && files.length > 0;
-  const isInteractiveMetadataSuite = (tool.id === 'photo-metadata-editor' || tool.id === 'video-metadata-editor') && files.length > 0;
+  const isPhotoMetaTool = tool.engine === 'photo-meta' || tool.category === 'photo-metadata-tools' || tool.id.includes('photo') || tool.id.includes('exif');
+  const isVideoMetaTool = tool.engine === 'video-meta' || tool.category === 'video-metadata-tools' || tool.id.includes('video-meta') || tool.id.includes('audio-meta');
+  const isInteractiveMetadataSuite = (isPhotoMetaTool || isVideoMetaTool) && files.length > 0;
   const isInteractiveConverterCenter = tool.id === 'file-converter' && files.length > 0;
   const isTextUtility = ['json-formatter', 'xml-formatter', 'csv-formatter', 'srt-to-vtt', 'vtt-to-srt'].includes(activeActionId);
   const canStartAction = !isRunning && (isTextUtility ? textInput.trim().length > 0 || files.length > 0 : files.length > 0);
@@ -925,7 +927,7 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
           />
         ) : isInteractiveMetadataSuite ? (
           <MetadataVisualEditor
-            mode={tool.id === 'photo-metadata-editor' ? 'photo' : 'video'}
+            mode={isPhotoMetaTool ? 'photo' : 'video'}
             file={files[0]}
             initialTab={preset === 'gps' ? 'location' : preset === 'view' ? 'all' : 'ownership'}
             isRunning={isRunning}

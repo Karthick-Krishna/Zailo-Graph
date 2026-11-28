@@ -1,4 +1,5 @@
 import exifr from 'exifr';
+import piexif from 'piexifjs';
 import { ImageMetadata } from '../types/image';
 
 /**
@@ -9,6 +10,7 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
     const [merged, structured] = await Promise.all([
       exifr.parse(file, {
         tiff: true,
+        exif: true,
         xmp: true,
         icc: true,
         iptc: true,
@@ -18,6 +20,7 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
       }).catch(() => null),
       exifr.parse(file, {
         tiff: true,
+        exif: true,
         xmp: true,
         iptc: true,
         gps: true,
@@ -33,16 +36,61 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
     // Also inspect PNG tEXt / iTXt metadata if PNG file (exifr does not expose arbitrary PNG tEXt tags)
     const pngTextTags = await readPngTextChunks(file);
 
+    // Direct piexif inspection for JPEG files as a rock-solid EXIF and GPS fallback
+    let piexifData: any = null;
+    const isJpeg =
+      ('type' in file && (file.type === 'image/jpeg' || file.type === 'image/jpg')) ||
+      ('name' in file && /\.(jpe?g)$/i.test((file as File).name));
+    if (isJpeg || !raw.Make) {
+      try {
+        const slice = await file.slice(0, 128 * 1024).arrayBuffer();
+        const bytes = new Uint8Array(slice);
+        let binStr = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binStr += String.fromCharCode(bytes[i]);
+        }
+        piexifData = piexif.load(binStr);
+      } catch { }
+    }
+
+    const zeroth = piexifData?.['0th'] || {};
+    const exifIfd = piexifData?.Exif || {};
+    const gpsIfd = piexifData?.GPS || {};
+
+    const rawMake = raw.Make || zeroth[piexif.ImageIFD.Make];
+    const rawModel = raw.Model || zeroth[piexif.ImageIFD.Model];
+    const rawArtist = raw.Artist || zeroth[piexif.ImageIFD.Artist];
+    const rawCopyright = raw.Copyright || zeroth[piexif.ImageIFD.Copyright];
+    const rawImageDesc = raw.ImageDescription || zeroth[piexif.ImageIFD.ImageDescription];
+    const rawSoftware = raw.Software || zeroth[piexif.ImageIFD.Software];
+    const rawDate = raw.DateTimeOriginal || raw.CreateDate || exifIfd[piexif.ExifIFD.DateTimeOriginal] || zeroth[piexif.ImageIFD.DateTime];
+
+    let gpsLat = typeof raw.latitude === 'number' ? raw.latitude : undefined;
+    let gpsLon = typeof raw.longitude === 'number' ? raw.longitude : undefined;
+    if ((gpsLat === undefined || gpsLon === undefined) && gpsIfd[piexif.GPSIFD.GPSLatitude]) {
+      try {
+        const latArr = gpsIfd[piexif.GPSIFD.GPSLatitude];
+        const latRef = gpsIfd[piexif.GPSIFD.GPSLatitudeRef] || 'N';
+        const lonArr = gpsIfd[piexif.GPSIFD.GPSLongitude];
+        const lonRef = gpsIfd[piexif.GPSIFD.GPSLongitudeRef] || 'W';
+        if (Array.isArray(latArr) && Array.isArray(lonArr)) {
+          const toDec = (dms: number[][]) => (dms[0][0] / dms[0][1]) + (dms[1][0] / dms[1][1]) / 60 + (dms[2][0] / dms[2][1]) / 3600;
+          gpsLat = toDec(latArr) * (latRef === 'S' ? -1 : 1);
+          gpsLon = toDec(lonArr) * (lonRef === 'W' ? -1 : 1);
+        }
+      } catch { }
+    }
+
     const title =
       pickString(dcSeg.title, xmpSeg?.title, raw.title, raw.Title, iptcSeg?.ObjectName, iptcSeg?.Headline, pngTextTags.Title) || undefined;
     const description =
-      pickString(dcSeg.description, xmpSeg?.description, raw.description, raw.ImageDescription, iptcSeg?.Caption, raw.XPComment, pngTextTags.Description, pngTextTags.Comment) || undefined;
+      pickString(dcSeg.description, xmpSeg?.description, raw.description, rawImageDesc, iptcSeg?.Caption, raw.XPComment, pngTextTags.Description, pngTextTags.Comment) || undefined;
     const author =
-      pickString(dcSeg.creator, xmpSeg?.creator, raw.creator, raw.Artist, iptcSeg?.Byline, raw.XPAuthor, pngTextTags.Author) || undefined;
+      pickString(dcSeg.creator, xmpSeg?.creator, raw.creator, rawArtist, iptcSeg?.Byline, raw.XPAuthor, pngTextTags.Author) || undefined;
     const copyright =
-      pickString(dcSeg.rights, xmpSeg?.rights, raw.rights, raw.Copyright, iptcSeg?.CopyrightNotice, pngTextTags.Copyright) || undefined;
+      pickString(dcSeg.rights, xmpSeg?.rights, raw.rights, rawCopyright, iptcSeg?.CopyrightNotice, pngTextTags.Copyright) || undefined;
     const software =
-      pickString(raw.Software, xmpSeg?.CreatorTool, pngTextTags.Software) || undefined;
+      pickString(rawSoftware, xmpSeg?.CreatorTool, pngTextTags.Software) || undefined;
 
     const rawKeywords = xmpSeg?.subject || iptcSeg?.Keywords || raw.XPKeywords || pngTextTags.Keywords;
     const keywords = normalizeKeywords(rawKeywords);
@@ -51,9 +99,9 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
       .filter(Boolean);
     const location = locationParts.length > 0 ? locationParts.join(', ') : (pngTextTags.Location || undefined);
 
-    const dateCreatedRaw = raw.DateTimeOriginal || raw.CreateDate || iptcSeg?.DateCreated || pngTextTags['Creation Time'];
-    const dateDigitizedRaw = raw.DateTimeDigitized || raw.CreateDate;
-    const dateModRaw = raw.ModifyDate || raw.DateTime;
+    const dateCreatedRaw = rawDate || iptcSeg?.DateCreated || pngTextTags['Creation Time'];
+    const dateDigitizedRaw = raw.DateTimeDigitized || exifIfd[piexif.ExifIFD.DateTimeDigitized] || raw.CreateDate;
+    const dateModRaw = raw.ModifyDate || raw.DateTime || zeroth[piexif.ImageIFD.DateTime];
     const ratingVal = typeof raw.Rating === 'number' ? raw.Rating : typeof xmpSeg?.Rating === 'number' ? xmpSeg.Rating : undefined;
     const commentStr = pickString(raw.UserComment, raw.XPComment, pngTextTags.Comment) || undefined;
     const iccProfileName = structured?.icc?.description || (raw.ICCProfileName ? String(raw.ICCProfileName) : undefined);
@@ -88,12 +136,12 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
       dateModified: dateModRaw ? formatDateValue(dateModRaw) : undefined,
       location,
       camera: {
-        make: raw.Make ? String(raw.Make).trim() : undefined,
-        model: raw.Model ? String(raw.Model).trim() : undefined,
+        make: rawMake ? String(rawMake).trim() : undefined,
+        model: rawModel ? String(rawModel).trim() : undefined,
         lensMake: raw.LensMake ? String(raw.LensMake).trim() : undefined,
         lens: raw.LensModel || raw.Lens ? String(raw.LensModel || raw.Lens).trim() : undefined,
         focalLength: raw.FocalLength ? `${Number(raw.FocalLength).toFixed(raw.FocalLength % 1 === 0 ? 0 : 1)}mm` : undefined,
-        iso: typeof raw.ISO === 'number' ? raw.ISO : undefined,
+        iso: typeof raw.ISO === 'number' ? raw.ISO : typeof exifIfd[piexif.ExifIFD.ISOSpeedRatings] === 'number' ? exifIfd[piexif.ExifIFD.ISOSpeedRatings] : undefined,
         aperture: raw.FNumber ? `ƒ/${raw.FNumber}` : undefined,
         shutterSpeed: typeof raw.ExposureTime === 'number' ? formatExposureTime(raw.ExposureTime) : undefined,
         exposureCompensation: typeof raw.ExposureCompensation === 'number' ? `${raw.ExposureCompensation >= 0 ? '+' : ''}${raw.ExposureCompensation.toFixed(1)} EV` : undefined,
@@ -103,9 +151,9 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
         whiteBalance: wbLabel,
         dateTime: dateCreatedRaw ? formatDateValue(dateCreatedRaw) : undefined,
       },
-      gps: typeof raw.latitude === 'number' && typeof raw.longitude === 'number' ? {
-        latitude: raw.latitude,
-        longitude: raw.longitude,
+      gps: typeof gpsLat === 'number' && typeof gpsLon === 'number' ? {
+        latitude: gpsLat,
+        longitude: gpsLon,
         altitude: typeof raw.GPSAltitude === 'number' ? raw.GPSAltitude : typeof raw.altitude === 'number' ? raw.altitude : undefined,
       } : undefined,
       iptc: Object.keys(iptcSeg).length > 0 ? iptcSeg : undefined,

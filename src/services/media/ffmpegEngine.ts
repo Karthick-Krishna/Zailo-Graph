@@ -1,5 +1,6 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
-import { fetchFile } from '@ffmpeg/util';
+import { fetchFile, toBlobURL } from '@ffmpeg/util';
+import { parseMp4Metadata } from '../../utils/mp4Metadata';
 
 let ffmpegInstance: FFmpeg | null = null;
 let ffmpegLoadPromise: Promise<FFmpeg> | null = null;
@@ -112,18 +113,21 @@ export async function getFFmpeg(onProgress?: (pct: number, msg?: string) => void
       }
     });
 
-    onProgress?.(5, 'Loading FFmpeg WebAssembly runtime...');
+    onProgress?.(5, 'Loading media metadata engine...');
     try {
+      const coreURL = await toBlobURL('/ffmpeg/ffmpeg-core.js', 'text/javascript');
+      const wasmURL = await toBlobURL('/ffmpeg/ffmpeg-core.wasm', 'application/wasm');
+      const classWorkerURL = await toBlobURL('/ffmpeg/ffmpeg-worker.js', 'text/javascript');
+      await ffmpeg.load({
+        coreURL,
+        wasmURL,
+        classWorkerURL,
+      });
+    } catch {
+      // Fallback to direct paths if blob URL conversion is unavailable
       await ffmpeg.load({
         coreURL: '/ffmpeg/ffmpeg-core.js',
         wasmURL: '/ffmpeg/ffmpeg-core.wasm',
-      });
-    } catch {
-      // Fallback to official jsDelivr ESM core if static public asset is unavailable
-      const base = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm';
-      await ffmpeg.load({
-        coreURL: `${base}/ffmpeg-core.js`,
-        wasmURL: `${base}/ffmpeg-core.wasm`,
       });
     }
 
@@ -240,9 +244,34 @@ export function parseFFmpegProbeLogs(logs: string): MediaStreamInfo {
 }
 
 /**
- * Probes any video or audio file in FFmpeg WASM without modifying it.
+ * Probes any video or audio file with instant pure-JS MP4 atom parsing and FFmpeg fallback.
  */
 export async function probeMediaFile(file: File): Promise<MediaStreamInfo> {
+  const ext = getExtension(file.name, 'mp4');
+
+  // Fast-path for MP4/MOV: instant container atom extraction (0ms - 5ms, 0 external downloads)
+  if (ext === 'mp4' || ext === 'mov' || ext === 'm4a') {
+    try {
+      const fast = await parseMp4Metadata(file);
+      const hasTags = Object.keys(fast.tags).length > 0;
+      const hasDimsOrDur = Boolean(fast.width) || Boolean(fast.durationSec);
+      if (hasTags || hasDimsOrDur) {
+        return {
+          durationSec: fast.durationSec,
+          durationFormatted: fast.durationFormatted,
+          resolution: fast.resolution,
+          width: fast.width,
+          height: fast.height,
+          containerFormat: ext.toUpperCase(),
+          tags: fast.tags,
+          rawLogs: `[Client-Side Instant Probe] Atoms found: ${Object.keys(fast.tags).join(', ') || 'container headers only'}`,
+        };
+      }
+    } catch (e) {
+      console.warn('Fast MP4 probe fallback to FFmpeg:', e);
+    }
+  }
+
   const ffmpeg = await getFFmpeg();
   const inName = `probe_${Date.now()}_${safeName(file.name)}`;
   logBuffer.length = 0;
@@ -335,7 +364,7 @@ export async function editMediaMetadataStreamCopy(
     }
 
     for (const [k, v] of tagPairs) {
-      if (v !== undefined) {
+      if (v !== undefined && v.trim() !== '') {
         args.push('-metadata', `${k}=${v}`);
       }
     }

@@ -203,6 +203,9 @@ async function generateSampleJpg() {
   const zeroth = {};
   zeroth[piexif.ImageIFD.Make] = 'Sony';
   zeroth[piexif.ImageIFD.Model] = 'ILCE-7RM4';
+  zeroth[piexif.ImageIFD.Artist] = 'Karthick Krishna';
+  zeroth[piexif.ImageIFD.Copyright] = '(c) 2026 Zorquelz Global';
+  zeroth[piexif.ImageIFD.ImageDescription] = 'Zailo Graph High-Fidelity Studio Photo';
   zeroth[piexif.ImageIFD.Software] = 'Zailo Graph Studio Pro';
   zeroth[piexif.ImageIFD.DateTime] = '2026:11:28 12:00:00';
 
@@ -239,10 +242,30 @@ function generateSamplePng() {
 }
 
 /**
- * 6. Generate minimal valid MP4 file (with valid ftyp, moov, and mdat atoms)
+ * 6. Generate valid ISO BMFF MP4 file with real container metadata atoms (udta -> meta -> ilst)
  */
 function generateSampleMp4() {
-  // Construct minimal valid ISO BMFF MP4 buffer
+  // Helper to build an atom: [4 bytes size, 4 bytes type, payload]
+  function makeAtom(typeStr, payload) {
+    const size = 8 + payload.length;
+    const header = Buffer.alloc(8);
+    header.writeUInt32BE(size, 0);
+    header.write(typeStr, 4, 4, 'ascii');
+    return Buffer.concat([header, payload]);
+  }
+
+  // Helper to build an iTunes data atom item (e.g. ©nam, ©ART)
+  function makeIlstItem(tag4cc, strVal) {
+    const textBuf = Buffer.from(strVal, 'utf-8');
+    // data atom: size(4), 'data'(4), type(4 = 1 for UTF-8), locale(4 = 0), text
+    const dataPayload = Buffer.concat([
+      Buffer.from([0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00]),
+      textBuf
+    ]);
+    const dataAtom = makeAtom('data', dataPayload);
+    return makeAtom(tag4cc, dataAtom);
+  }
+
   // ftyp box (32 bytes)
   const ftyp = Buffer.from([
     0x00, 0x00, 0x00, 0x20, // size 32
@@ -255,13 +278,37 @@ function generateSampleMp4() {
     0x6d, 0x70, 0x34, 0x31, // 'mp41'
   ]);
 
-  // moov box (header)
-  const moov = Buffer.from([
-    0x00, 0x00, 0x00, 0x10, // size 16
-    0x6d, 0x6f, 0x6f, 0x76, // 'moov'
-    0x00, 0x00, 0x00, 0x08, // child size 8
-    0x6d, 0x76, 0x68, 0x64, // 'mvhd'
-  ]);
+  // mvhd box (Movie Header - timescale 1000, duration 15000 = 15s)
+  const mvhdPayload = Buffer.alloc(100);
+  mvhdPayload.writeUInt8(0, 0); // version 0
+  mvhdPayload.writeUInt32BE(1000, 12); // timescale: 1000 Hz
+  mvhdPayload.writeUInt32BE(15000, 16); // duration: 15000 ticks = 15.0s
+  mvhdPayload.writeUInt32BE(0x00010000, 20); // rate 1.0
+  mvhdPayload.writeUInt16BE(0x0100, 24); // volume 1.0
+  const mvhd = makeAtom('mvhd', mvhdPayload);
+
+  // tkhd box (Track Header - width 1920, height 1080 in 16.16 fixed-point)
+  const tkhdPayload = Buffer.alloc(84);
+  tkhdPayload.writeUInt32BE(1920 << 16, 76); // width 1920
+  tkhdPayload.writeUInt32BE(1080 << 16, 80); // height 1080
+  const tkhd = makeAtom('tkhd', tkhdPayload);
+  const trak = makeAtom('trak', tkhd);
+
+  // ilst items: Title, Artist, Copyright, Year, Encoder
+  const titleItem = makeIlstItem('\xA9nam', 'Zailo Graph 4K Cinematic Master');
+  const artistItem = makeIlstItem('\xA9ART', 'Karthick Krishna');
+  const copyrightItem = makeIlstItem('\xA9cpy', '© 2026 Zorquelz Global');
+  const dateItem = makeIlstItem('\xA9day', '2026-11-28');
+  const encoderItem = makeIlstItem('\xA9too', 'Zailo Graph Studio Pro');
+  const ilst = makeAtom('ilst', Buffer.concat([titleItem, artistItem, copyrightItem, dateItem, encoderItem]));
+
+  // meta box has a 4-byte version/flags header before child atoms
+  const metaPayload = Buffer.concat([Buffer.from([0, 0, 0, 0]), ilst]);
+  const meta = makeAtom('meta', metaPayload);
+  const udta = makeAtom('udta', meta);
+
+  // Combine into moov
+  const moov = makeAtom('moov', Buffer.concat([mvhd, trak, udta]));
 
   // mdat box (data payload)
   const mdat = Buffer.from([
@@ -274,7 +321,7 @@ function generateSampleMp4() {
   const mp4Buf = Buffer.concat([ftyp, moov, mdat]);
   const filePath = path.join(FIXTURES_DIR, 'sample.mp4');
   fs.writeFileSync(filePath, mp4Buf);
-  console.log(`✓ Generated: ${filePath} (ISO BMFF MP4 with valid atoms)`);
+  console.log(`✓ Generated: ${filePath} (ISO BMFF MP4 with embedded Title, Artist, Copyright, Resolution & Duration)`);
 }
 
 /**

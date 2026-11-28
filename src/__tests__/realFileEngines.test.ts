@@ -7,7 +7,8 @@ import mammoth from 'mammoth';
 import * as XLSX from 'xlsx';
 import piexif from 'piexifjs';
 import { getVideoContainerCapabilities } from '../services/media/ffmpegEngine';
-import { stripJpegMetadataLossless } from '../utils/exif';
+import { stripJpegMetadataLossless, parseImageMetadata } from '../utils/exif';
+import { parseMp4Metadata } from '../utils/mp4Metadata';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -140,6 +141,18 @@ describe('Real Binary File Engine Verification (No Fake Mocks)', () => {
       expect(exifData.GPS[piexif.GPSIFD.GPSLatitudeRef]).toBe('N');
     });
 
+    it('extracts structured metadata (camera, author, copyright, GPS) via parseImageMetadata', async () => {
+      const blob = new Blob([jpgBytes], { type: 'image/jpeg' });
+      const meta = await parseImageMetadata(blob);
+      expect(meta.camera?.make).toBe('Sony');
+      expect(meta.camera?.model).toBe('ILCE-7RM4');
+      expect(meta.author).toBe('Karthick Krishna');
+      expect(meta.copyright).toBe('(c) 2026 Zorquelz Global');
+      expect(meta.gps).toBeDefined();
+      expect(meta.gps?.latitude).toBeCloseTo(37.7749, 2);
+      expect(meta.gps?.longitude).toBeCloseTo(-122.4194, 2);
+    });
+
     it('safely scrubs EXIF metadata while preserving JPEG bitstream integrity', async () => {
       const scrubbedBlob = await stripJpegMetadataLossless(jpgBytes);
       const scrubbedBuf = Buffer.from(await scrubbedBlob.arrayBuffer());
@@ -174,6 +187,19 @@ describe('Real Binary File Engine Verification (No Fake Mocks)', () => {
       expect(caps.writableCoreTags).toContain('Title');
       expect(caps.writableCameraTags).toContain('Camera Make');
       expect(caps.writableCameraTags).toContain('GPS Location (ISO 6709)');
+    });
+
+    it('extracts embedded MP4 container atoms (Title, Artist, Copyright, Duration, Resolution)', async () => {
+      const blob = new Blob([mp4Bytes], { type: 'video/mp4' });
+      const meta = await parseMp4Metadata(blob);
+      expect(meta.title).toBe('Zailo Graph 4K Cinematic Master');
+      expect(meta.artist).toBe('Karthick Krishna');
+      expect(meta.copyright).toBe('© 2026 Zorquelz Global');
+      expect(meta.durationSec).toBe(15);
+      expect(meta.durationFormatted).toBe('0:15');
+      expect(meta.width).toBe(1920);
+      expect(meta.height).toBe(1080);
+      expect(meta.resolution).toBe('1920×1080');
     });
   });
 });
