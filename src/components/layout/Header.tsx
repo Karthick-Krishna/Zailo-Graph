@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { useSession } from '../../context/SessionContext';
 import { ZailoGraphLogo } from '../common/ZailoGraphLogo';
 import { UniversalSearchBar } from '../studio/UniversalSearchBar';
@@ -12,21 +11,20 @@ import {
   Undo2,
   Redo2,
   Settings,
-  Sun,
-  Moon,
   Search,
   Menu,
   X,
   FolderTree,
+  Star,
 } from 'lucide-react';
 
 interface HeaderProps {
   onOpenShortcuts?: () => void;
+  onOpenCommandPalette?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
+export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPalette }) => {
   const { user, logout, openAuthModal, openSettings } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const {
     images,
     clearWorkspace,
@@ -46,6 +44,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
     isAboutOpen,
     setIsAboutOpen,
     goHome,
+    activeView,
+    setActiveView,
   } = useSession();
 
   const [showUserMenu, setShowUserMenu] = useState(false);
@@ -75,7 +75,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
     };
   }, []);
 
-  const isHomeActive = !isDirectoryOpen && !activeCategoryView && !isAboutOpen && !activePlatformToolId;
+  const isHomeActive = !isDirectoryOpen && !activeCategoryView && !isAboutOpen && !activePlatformToolId && activeView !== 'feedback';
 
   const navItems: Array<{ label: string; href: string; active: boolean; onClick: () => void }> = [
     {
@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
     {
       label: 'All Tools',
       href: '/tools',
-      active: isDirectoryOpen,
+      active: isDirectoryOpen && activeView !== 'feedback',
       onClick: () => {
         setIsAboutOpen(false);
         selectPlatformCategory(null);
@@ -100,25 +100,39 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
     {
       label: 'PDF Tools',
       href: '/pdf-tools',
-      active: activeCategoryView === 'pdf-tools',
+      active: activeCategoryView === 'pdf-tools' && activeView !== 'feedback',
       onClick: () => { selectPlatformCategory('pdf-tools'); setShowMobileMenu(false); },
     },
     {
       label: 'Image Tools',
       href: '/image-tools',
-      active: activeCategoryView === 'image-tools',
+      active: activeCategoryView === 'image-tools' && activeView !== 'feedback',
       onClick: () => { selectPlatformCategory('image-tools'); setShowMobileMenu(false); },
     },
     {
       label: 'Video Tools',
       href: '/video-tools',
-      active: activeCategoryView === 'video-tools',
+      active: activeCategoryView === 'video-tools' && activeView !== 'feedback',
       onClick: () => { selectPlatformCategory('video-tools'); setShowMobileMenu(false); },
+    },
+    {
+      label: 'Reviews',
+      href: '/feedback',
+      active: activeView === 'feedback',
+      onClick: () => {
+        selectPlatformCategory(null);
+        selectPlatformTool(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+        setActiveView('feedback');
+        setShowMobileMenu(false);
+        try { window.history.pushState(null, '', '/feedback'); } catch {}
+      },
     },
     {
       label: 'About',
       href: '/about',
-      active: isAboutOpen,
+      active: isAboutOpen && activeView !== 'feedback',
       onClick: () => {
         selectPlatformCategory(null);
         selectPlatformTool(null);
@@ -131,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
 
   return (
     <>
-      <header className="sticky top-0 z-30 w-full bg-white/95 dark:bg-neutral-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 select-none">
+      <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200 select-none">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Logo */}
           <a
@@ -159,8 +173,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
                 aria-current={item.active ? 'page' : undefined}
                 className={`px-3 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   item.active
-                    ? 'bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 font-semibold'
-                    : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+                    ? 'bg-blue-50 text-blue-700 font-semibold'
+                    : 'text-neutral-700 hover:bg-neutral-100'
                 }`}
               >
                 {item.label}
@@ -168,27 +182,24 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
             ))}
           </nav>
 
-          {/* Right: Search, Theme, Undo (when active), Auth & Mobile Menu */}
+          {/* Right: Search, Undo (when active), Auth & Mobile Menu */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setShowSearchModal(true)}
-              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-sm font-medium transition cursor-pointer min-w-[44px] min-h-[40px]"
+              onClick={() => {
+                if (onOpenCommandPalette) {
+                  onOpenCommandPalette();
+                } else {
+                  setShowSearchModal(true);
+                }
+              }}
+              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[44px] min-h-[40px]"
               aria-label="Search tools"
               title="Search tools (⌘K)"
             >
               <Search className="w-4 h-4 text-blue-600 shrink-0" />
               <span className="hidden sm:inline text-xs font-semibold">Search</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className="p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-200 transition cursor-pointer min-w-[40px] min-h-[40px] hidden sm:flex items-center justify-center"
-              title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} Mode`}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
+              <kbd className="hidden md:inline font-mono text-[9px] bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded text-neutral-500">⌘K</kbd>
             </button>
 
             {images.length > 0 && (
@@ -283,6 +294,22 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
                       >
                         <Settings className="w-4 h-4 text-neutral-500" />
                         <span>Account Settings</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          selectPlatformCategory(null);
+                          selectPlatformTool(null);
+                          setIsDirectoryOpen(false);
+                          setIsAboutOpen(false);
+                          setActiveView('feedback');
+                          setShowUserMenu(false);
+                          try { window.history.pushState(null, '', '/feedback'); } catch {}
+                        }}
+                        className="w-full px-3 py-2 text-left text-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px]"
+                      >
+                        <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                        <span>Reviews &amp; Feedback</span>
                       </button>
                       {onOpenShortcuts && (
                         <button
@@ -419,15 +446,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts }) => {
             </div>
 
             <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
-              <button
-                type="button"
-                onClick={toggleTheme}
-                className="w-full px-4 py-3 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 text-sm font-medium flex items-center justify-between cursor-pointer min-h-[44px]"
-              >
-                <span>{theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
-                {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
-              </button>
-
               {!user && (
                 <div className="grid grid-cols-2 gap-2 pt-1">
                   <button

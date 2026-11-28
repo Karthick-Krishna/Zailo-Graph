@@ -67,6 +67,10 @@ interface SessionContextType {
   batchProgress: BatchProgressState;
   isMobileToolsOpen: boolean;
   setIsMobileToolsOpen: (open: boolean) => void;
+  activeView: 'studio' | 'feedback';
+  setActiveView: (view: 'studio' | 'feedback') => void;
+  isFeedbackModalOpen: boolean;
+  setIsFeedbackModalOpen: (open: boolean) => void;
   
   // Multi-step History Stack
   canUndo: boolean;
@@ -305,10 +309,29 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return false;
   });
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
+  const [activeView, setActiveView] = useState<'studio' | 'feedback'>(() => {
+    if (typeof window !== 'undefined') {
+      const rootEl = document.getElementById('root');
+      if (rootEl?.dataset?.view === 'feedback') return 'feedback';
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug === 'feedback') return 'feedback';
+    }
+    return 'studio';
+  });
+  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const syncFromLocation = () => {
       const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug === 'feedback') {
+        setActivePlatformToolId(null);
+        setActiveCategoryView(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+        setActiveView('feedback');
+        return;
+      }
+      setActiveView('studio');
       if (!pathSlug || pathSlug === 'index') {
         setActivePlatformToolId(null);
         setActiveCategoryView(null);
@@ -1374,6 +1397,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [activeImageId, historyMap, historyIndexMap]);
 
   const selectUtilityWithReset = useCallback((newUtilityId: string) => {
+    setActiveView('studio');
     setActivePlatformToolId(null);
     setActiveCategoryView(null);
     setIsDirectoryOpen(false);
@@ -1382,6 +1406,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [selectUtility]);
 
   const goHome = useCallback(() => {
+    setActiveView('studio');
     setActivePlatformToolId(null);
     setActiveCategoryView(null);
     setIsDirectoryOpen(false);
@@ -1392,6 +1417,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const selectPlatformCategory = useCallback((catId: PlatformCategoryId | null) => {
+    setActiveView('studio');
     setActivePlatformToolId(null);
     setIsDirectoryOpen(false);
     setIsAboutOpen(false);
@@ -1402,6 +1428,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const selectPlatformTool = useCallback((toolOrId: PlatformTool | string | null) => {
+    setActiveView('studio');
     setIsDirectoryOpen(false);
     setActiveCategoryView(null);
     setIsAboutOpen(false);
@@ -1442,6 +1469,10 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         activeCategoryView,
         isDirectoryOpen,
         isAboutOpen,
+        activeView,
+        setActiveView,
+        isFeedbackModalOpen,
+        setIsFeedbackModalOpen,
         setIsDirectoryOpen,
         setIsAboutOpen,
         selectPlatformTool,

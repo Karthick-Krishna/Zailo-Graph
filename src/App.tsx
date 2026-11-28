@@ -11,9 +11,14 @@ import { ShortcutsModal } from './components/common/ShortcutsModal';
 import { ToastNotification } from './components/common/ToastNotification';
 import { ActiveAuroraBackground } from './components/common/ActiveAuroraBackground';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { FeedbackModal } from './components/feedback/FeedbackModal';
+import { FloatingFeedbackTrigger } from './components/feedback/FloatingFeedbackTrigger';
+import { FeedbackPage } from './components/feedback/FeedbackPage';
+import { CommandPalette } from './components/common/CommandPalette';
 
 const AppContent: React.FC = () => {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const { closeAuthModal, closeSettings } = useAuth();
   const { 
     images, 
@@ -22,10 +27,17 @@ const AppContent: React.FC = () => {
     downloadImage, 
     clearWorkspace, 
     setActiveUtilityId,
+    activeUtilityId,
+    activePlatformToolId,
     undo,
     redo,
     canUndo,
     canRedo,
+    activeView,
+    setActiveView,
+    isFeedbackModalOpen,
+    setIsFeedbackModalOpen,
+    selectPlatformTool,
   } = useSession();
 
   // Global Keyboard Shortcuts
@@ -37,6 +49,13 @@ const AppContent: React.FC = () => {
         return;
       }
 
+      // Cmd/Ctrl + K: Open Command Palette
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(prev => !prev);
+        return;
+      }
+
       // '?' or 'Shift + /' toggles Shortcuts HUD
       if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
         e.preventDefault();
@@ -44,11 +63,13 @@ const AppContent: React.FC = () => {
         return;
       }
 
-      // 'Escape' closes any open modal (Auth, Settings, Shortcuts)
+      // 'Escape' closes any open modal (Auth, Settings, Shortcuts, Command Palette)
       if (e.key === 'Escape') {
         closeAuthModal();
         closeSettings();
         setIsShortcutsOpen(false);
+        setIsCommandPaletteOpen(false);
+        setIsFeedbackModalOpen(false);
         return;
       }
 
@@ -106,20 +127,53 @@ const AppContent: React.FC = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [images, activeImage, executeActiveUtility, downloadImage, clearWorkspace, setActiveUtilityId, undo, redo, canUndo, canRedo]);
+  }, [images, activeImage, executeActiveUtility, downloadImage, clearWorkspace, setActiveUtilityId, undo, redo, canUndo, canRedo, closeAuthModal, closeSettings, setIsFeedbackModalOpen]);
 
   return (
-    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F19] text-[#09090B] dark:text-neutral-100 relative overflow-x-hidden transition-colors">
+    <div className="min-h-screen w-full max-w-full flex flex-col bg-[#F8FAFC] text-[#09090B] relative overflow-x-hidden">
       {/* Subtle Background Layer */}
       <ActiveAuroraBackground />
 
-      <Header onOpenShortcuts={() => setIsShortcutsOpen(true)} />
-      <Workspace />
+      <Header 
+        onOpenShortcuts={() => setIsShortcutsOpen(true)} 
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+      />
+      {activeView === 'feedback' ? (
+        <main className="flex-1 w-full py-4">
+          <FeedbackPage 
+            onBackToStudio={() => {
+              setActiveView('studio');
+              try { window.history.pushState(null, '', '/'); } catch {}
+            }}
+            onSelectTool={(toolId) => {
+              selectPlatformTool(toolId);
+            }}
+          />
+        </main>
+      ) : (
+        <Workspace />
+      )}
       <AuthModal />
       <OnboardingModal />
       <SettingsModal />
       <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
+      <CommandPalette 
+        isOpen={isCommandPaletteOpen} 
+        onClose={() => setIsCommandPaletteOpen(false)} 
+        onOpenShortcuts={() => setIsShortcutsOpen(true)}
+      />
       <ToastNotification />
+      <FloatingFeedbackTrigger onClick={() => setIsFeedbackModalOpen(true)} />
+      <FeedbackModal 
+        isOpen={isFeedbackModalOpen} 
+        onClose={() => setIsFeedbackModalOpen(false)}
+        activeToolId={activePlatformToolId || activeUtilityId}
+        onOpenCommunityPage={() => {
+          setIsFeedbackModalOpen(false);
+          setActiveView('feedback');
+          try { window.history.pushState(null, '', '/feedback'); } catch {}
+        }}
+      />
     </div>
   );
 };

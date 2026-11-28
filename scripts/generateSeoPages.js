@@ -405,6 +405,51 @@ ${buildSharedHeadMeta({ title, desc, canonicalUrl, keywords })}
 </html>`;
 }
 
+function renderFeedbackPageHtml(bundleTags) {
+  const canonicalUrl = `${SITE_ORIGIN}/feedback`;
+  const title = `Community Reviews & Engine Feedback Hub | Zailo Graph`;
+  const desc = `Real-time community reviews, verified developer replies, and direct bug reporting across all Zailo Graph client-side studio tools.`;
+  const keywords = `Zailo Graph reviews, tool feedback, bug report, feature request, user ratings, Coralgenz Global`;
+
+  const jsonLdGraph = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        name: title,
+        url: canonicalUrl,
+        description: desc,
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Reviews & Feedback', item: canonicalUrl },
+        ],
+      },
+    ],
+  };
+
+  return `<!doctype html>
+<html lang="en">
+  <head>
+${buildSharedHeadMeta({ title, desc, canonicalUrl, keywords })}
+    <script type="application/ld+json">${JSON.stringify(jsonLdGraph)}</script>
+    ${bundleTags.headAssets}
+  </head>
+  <body class="bg-[#FAFAFA] text-[#09090B] antialiased">
+    <div id="root" data-view="feedback"></div>
+    ${bundleTags.moduleScript}
+    <noscript>
+      <main style="max-width:860px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6;">
+        <h1>Zailo Graph Community Reviews & Feedback Hub</h1>
+        <p>${escapeHtml(desc)}</p>
+      </main>
+    </noscript>
+  </body>
+</html>`;
+}
+
 function generateLlmsFiles(tools) {
   const studioLines = CATEGORIES.map(c => {
     const count = tools.filter(t => t.category === c.id).length;
@@ -468,11 +513,12 @@ function main() {
   const bundleTags = extractBuiltBundleTags();
   if (!fs.existsSync(DIST_DIR)) fs.mkdirSync(DIST_DIR, { recursive: true });
 
-  const coreUrls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/tools`];
+  const coreUrls = [`${SITE_ORIGIN}/`, `${SITE_ORIGIN}/tools`, `${SITE_ORIGIN}/feedback`];
   const toolUrls = [];
   const categoryUrls = [];
 
   fs.writeFileSync(path.join(DIST_DIR, 'tools.html'), renderAllToolsDirectoryHtml(tools, bundleTags), 'utf-8');
+  fs.writeFileSync(path.join(DIST_DIR, 'feedback.html'), renderFeedbackPageHtml(bundleTags), 'utf-8');
 
   for (const tool of tools) {
     const related = tools.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 6);
