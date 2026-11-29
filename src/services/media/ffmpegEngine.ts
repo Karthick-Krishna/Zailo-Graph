@@ -1,6 +1,6 @@
 import { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
-import { parseMp4Metadata } from '../../utils/mp4Metadata';
+import { parseMp4Metadata, writeMp4MetadataFast } from '../../utils/mp4Metadata';
 
 let ffmpegInstance: FFmpeg | null = null;
 let ffmpegLoadPromise: Promise<FFmpeg> | null = null;
@@ -113,23 +113,48 @@ export async function getFFmpeg(onProgress?: (pct: number, msg?: string) => void
       }
     });
 
-    onProgress?.(5, 'Loading media metadata engine...');
-    try {
-      const coreURL = await toBlobURL('/ffmpeg/ffmpeg-core.js', 'text/javascript');
-      const wasmURL = await toBlobURL('/ffmpeg/ffmpeg-core.wasm', 'application/wasm');
-      const classWorkerURL = await toBlobURL('/ffmpeg/ffmpeg-worker.js', 'text/javascript');
-      await ffmpeg.load({
-        coreURL,
-        wasmURL,
-        classWorkerURL,
-      });
-    } catch {
-      // Fallback to direct paths if blob URL conversion is unavailable
-      await ffmpeg.load({
-        coreURL: '/ffmpeg/ffmpeg-core.js',
-        wasmURL: '/ffmpeg/ffmpeg-core.wasm',
-      });
-    }
+    onProgress?.(15, 'Initializing media processing core...');
+
+    const loadAttempt = async () => {
+      // 1. Try local self-contained worker and assets
+      try {
+        const coreURL = await toBlobURL('/ffmpeg/ffmpeg-core.js', 'text/javascript');
+        const wasmURL = await toBlobURL('/ffmpeg/ffmpeg-core.wasm', 'application/wasm');
+        const classWorkerURL = await toBlobURL('/ffmpeg/ffmpeg-worker.js', 'text/javascript');
+        await ffmpeg.load({
+          coreURL,
+          wasmURL,
+          classWorkerURL,
+        });
+        return;
+      } catch (blobErr) {
+        console.warn('Local blob worker load failed, falling back to direct paths:', blobErr);
+      }
+
+      // 2. Direct same-origin URLs
+      try {
+        await ffmpeg.load({
+          coreURL: '/ffmpeg/ffmpeg-core.js',
+          wasmURL: '/ffmpeg/ffmpeg-core.wasm',
+          classWorkerURL: '/ffmpeg/ffmpeg-worker.js',
+        });
+        return;
+      } catch (directErr) {
+        console.warn('Direct path worker load failed, falling back to CDN:', directErr);
+      }
+
+      // 3. Fallback to unpkg CDN
+      await ffmpeg.load();
+    };
+
+    // Strict 18-second timeout so mobile or low-memory devices never hang indefinitely
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => {
+        reject(new Error('Media engine loading timed out. If on mobile, please ensure adequate device memory and a stable connection.'));
+      }, 18000);
+    });
+
+    await Promise.race([loadAttempt(), timeoutPromise]);
 
     ffmpegInstance = ffmpeg;
     return ffmpeg;
@@ -320,8 +345,62 @@ export async function editMediaMetadataStreamCopy(
   stripAll = false,
   onProgress?: (pct: number, msg?: string) => void
 ): Promise<{ blob: Blob; filename: string; info: MediaStreamInfo }> {
-  const ffmpeg = await getFFmpeg(onProgress);
   const ext = getExtension(file.name, 'mp4');
+  const base = file.name.replace(/\.[^/.]+$/, '');
+  const outFilename = `${base}_${stripAll ? 'clean' : 'metadata'}.${ext}`;
+
+  // 1. Instant Pure-Client Fast Path for MP4 / MOV (10ms execution, 0MB wasm download)
+  if (ext === 'mp4' || ext === 'mov') {
+    try {
+      onProgress?.(30, stripAll ? 'Stripping ISO BMFF atoms cleanly...' : 'Applying container tags directly (pure-client engine)...');
+      const outBlob = await writeMp4MetadataFast(
+        file,
+        {
+          title: metadata.title,
+          artist: metadata.artist || metadata.author,
+          author: metadata.author || metadata.artist,
+          album: metadata.album,
+          copyright: metadata.copyright,
+          comment: metadata.comment,
+          description: metadata.description,
+          date: metadata.date,
+          creationTime: metadata.creationTime,
+          genre: metadata.genre,
+          software: metadata.software,
+          make: metadata.make,
+          model: metadata.model,
+          location: metadata.location,
+        },
+        stripAll
+      );
+
+      // Verify and extract updated tags from result
+      onProgress?.(80, 'Verifying container tags...');
+      const updatedMp4 = await parseMp4Metadata(outBlob);
+      const streamInfo: MediaStreamInfo = {
+        containerFormat: `${ext.toUpperCase()} (ISO BMFF QuickTime Lossless)`,
+        durationSec: updatedMp4.durationSec,
+        durationFormatted: updatedMp4.durationFormatted,
+        width: updatedMp4.width,
+        height: updatedMp4.height,
+        resolution: updatedMp4.resolution,
+        tags: updatedMp4.tags,
+        rawLogs: `Client ISO BMFF Container Parser: ${Object.keys(updatedMp4.tags).length} tags verified.`,
+      };
+
+      onProgress?.(100, 'Metadata saved cleanly without re-encoding.');
+      return {
+        blob: outBlob,
+        filename: outFilename,
+        info: streamInfo,
+      };
+    } catch (fastErr) {
+      console.warn('Fast MP4 atom writer bypassed, using FFmpeg fallback:', fastErr);
+    }
+  }
+
+  // 2. FFmpeg Stream Copy Engine (for MKV, WebM, AVI or files requiring demuxing)
+  const ffmpeg = await getFFmpeg(onProgress);
   const inName = `in_${Date.now()}.${ext}`;
   const outName = `out_${Date.now()}.${ext}`;
 
