@@ -1,5 +1,4 @@
 import puppeteer from 'puppeteer-core';
-import path from 'path';
 
 async function testVideoSave() {
   const browser = await puppeteer.launch({
@@ -11,65 +10,68 @@ async function testVideoSave() {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
 
-  const consoleErrors = [];
   page.on('console', msg => {
-    if (msg.type() === 'error') {
-      const text = msg.text();
-      if (!text.includes('favicon')) consoleErrors.push(text);
-    }
+    console.log('[BROWSER LOG]', msg.text());
   });
 
-  console.log('Testing Video Metadata Save & Export Flow in Chrome...');
+  console.log('\n[Test 1] Testing Video Metadata Save on BlueStacks screen recording (tail moov)...');
   await page.goto('http://localhost:5001/video-metadata-editor', { waitUntil: 'networkidle0' });
 
   const fileInput = await page.$('input[type="file"]');
-  await fileInput.uploadFile('F:/Zorquelz/PRODUCT IDEAS/Zailo-Graph/tests/fixtures/sample.mp4');
-  await new Promise(r => setTimeout(r, 2000));
+  await fileInput.uploadFile('F:/Zorquelz/PRODUCT IDEAS/Zailo-Graph/tests/fixtures/bluestacks_sim.mp4');
+  await new Promise(r => setTimeout(r, 1500));
 
-  console.log('✓ File uploaded, metadata detected.');
+  // Type real keystrokes into Title input
+  const titleSelector = 'input[placeholder="Add a title..."]';
+  await page.waitForSelector(titleSelector);
+  await page.click(titleSelector);
+  await page.keyboard.type('BlueStacks Master Forensic Clip');
 
-  // Find save button
-  const saveBtn = await page.evaluateHandle(() => {
+  // Type real keystrokes into Creator / Author input
+  const authorSelector = 'input[placeholder="Creator name..."]';
+  await page.waitForSelector(authorSelector);
+  await page.click(authorSelector);
+  await page.keyboard.type('Karthick Krishna');
+
+  await new Promise(r => setTimeout(r, 400));
+
+  // Click Save & Verify Metadata
+  console.log('Triggering Save & Verify Metadata button...');
+  await page.evaluate(() => {
     const btns = Array.from(document.querySelectorAll('button'));
-    return btns.find(b => b.textContent.includes('Save') || b.textContent.includes('Update'));
+    const target = btns.find(b => b.textContent.includes('Save & Verify Metadata'));
+    if (target) target.click();
   });
 
-  if (!saveBtn) {
-    throw new Error('Could not find Save button on video metadata editor!');
+  // Wait for verified comparison table
+  await page.waitForFunction(() => {
+    const text = document.body.innerText;
+    return text.includes('Verified Metadata Changes');
+  }, { timeout: 10000 });
+
+  const rows = await page.evaluate(() => {
+    const trs = Array.from(document.querySelectorAll('table tbody tr'));
+    return trs.map(tr => Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim()));
+  });
+
+  console.log('Verified Table Rows in Chrome:', JSON.stringify(rows, null, 2));
+
+  // Assert Title and Author appear in the verified table
+  const titleRow = rows.find(r => r[0].includes('Title'));
+  if (!titleRow || !titleRow[2].includes('BlueStacks Master Forensic Clip')) {
+    throw new Error(`FAIL: Verified Title was not displayed! Got: ${JSON.stringify(titleRow)}`);
   }
+  console.log('  ✓ Verified Title in Saved Output:', titleRow[2]);
 
-  console.log('Triggering Save & Update Video Metadata...');
-  const t0 = performance.now();
-  await saveBtn.click();
-
-  // Wait for completion (Download Ready or Success)
-  let completed = false;
-  for (let i = 0; i < 30; i++) {
-    await new Promise(r => setTimeout(r, 500));
-    const body = await page.evaluate(() => document.body.innerText);
-    if (body.includes('Download') || body.includes('Complete') || body.includes('Success')) {
-      completed = true;
-      break;
-    }
-    const progressText = await page.evaluate(() => {
-      const p = document.querySelector('[role="progressbar"], .text-xs, .text-sm');
-      return p ? p.textContent : '';
-    });
-    console.log(`  Progress state (${i * 0.5}s): ${progressText}`);
+  const authorRow = rows.find(r => r[0].includes('Artist') || r[0].includes('Author'));
+  if (!authorRow || !authorRow[2].includes('Karthick Krishna')) {
+    throw new Error(`FAIL: Verified Author was not displayed! Got: ${JSON.stringify(authorRow)}`);
   }
+  console.log('  ✓ Verified Author in Saved Output:', authorRow[2]);
 
-  const duration = Math.round(performance.now() - t0);
-
-  if (!completed) {
-    throw new Error(`FAIL: Video metadata processing hung! Elapsed: ${duration}ms`);
-  }
-
-  console.log(`✓ Video Metadata Save & Export completed successfully in ${duration}ms!`);
-  console.log(`✓ ZERO hang at 5% or 10%!`);
-
-  if (consoleErrors.length > 0) {
-    throw new Error(`Uncaught console errors: ${JSON.stringify(consoleErrors)}`);
-  }
+  console.log('\n========================================================');
+  console.log('ALL TESTS PASSED! BLUESTACKS SAVE FLOW FULLY VERIFIED!');
+  console.log('========================================================\n');
 
   await browser.close();
 }

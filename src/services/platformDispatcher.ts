@@ -366,20 +366,50 @@ export async function executePlatformTool(
     const beforeInfo = await probeMediaFile(primary);
     const stripAll = tool.id === 'video-metadata-remover';
     const res = await editMediaMetadataStreamCopy(primary, opts.mediaMeta || {}, stripAll, (pct, msg) => onProgress?.(pct, msg || 'Updating video container...'));
-    const checkKeys = ['title', 'artist', 'author', 'copyright', 'description', 'comment', 'creation_time', 'make', 'model', 'encoder', 'location', 'genre'];
-    const diff = checkKeys.map(k => ({
-      field: k,
-      before: beforeInfo.tags[k] || '—',
-      after: res.info.tags[k] || '—',
-      changed: (beforeInfo.tags[k] || '') !== (res.info.tags[k] || ''),
-    }));
+
+    const beforeTags: Record<string, string> = { ...beforeInfo.tags };
+    if (!beforeTags.creation_time && beforeTags.date) beforeTags.creation_time = beforeTags.date;
+    if (!beforeTags.encoder && beforeTags.software) beforeTags.encoder = beforeTags.software;
+    if (!beforeTags.artist && beforeTags.author) beforeTags.artist = beforeTags.author;
+
+    const afterTags: Record<string, string> = { ...res.info.tags };
+    if (!afterTags.creation_time && afterTags.date) afterTags.creation_time = afterTags.date;
+    if (!afterTags.encoder && afterTags.software) afterTags.encoder = afterTags.software;
+    if (!afterTags.artist && afterTags.author) afterTags.artist = afterTags.author;
+    if (!afterTags.author && afterTags.artist) afterTags.author = afterTags.artist;
+
+    const checkFields: Array<{ key: string; label: string }> = [
+      { key: 'title', label: 'Title' },
+      { key: 'artist', label: 'Artist / Author' },
+      { key: 'copyright', label: 'Copyright' },
+      { key: 'genre', label: 'Genre / Category' },
+      { key: 'description', label: 'Description' },
+      { key: 'comment', label: 'Comment' },
+      { key: 'creation_time', label: 'Creation Date' },
+      { key: 'encoder', label: 'Recording Software / Encoder' },
+      { key: 'make', label: 'Device Make' },
+      { key: 'model', label: 'Device Model' },
+      { key: 'location', label: 'GPS Location' },
+    ];
+
+    const diff = checkFields.map(({ key, label }) => {
+      const b = beforeTags[key] || '—';
+      const a = afterTags[key] || '—';
+      return {
+        field: label,
+        before: b,
+        after: a,
+        changed: b !== a,
+      };
+    });
+
     return {
       blob: res.blob,
       filename: res.filename,
       mimeType: res.blob.type,
       summary: stripAll
         ? 'Stripped all video container metadata without re-encoding (-map_metadata -1 -c copy).'
-        : 'Updated video metadata cleanly via FFmpeg (-c copy) without quality loss.',
+        : 'Updated video metadata cleanly via lossless stream copy without re-encoding.',
       reportData: { diff, before: beforeInfo, after: res.info },
     };
   }

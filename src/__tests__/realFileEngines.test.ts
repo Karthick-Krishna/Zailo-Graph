@@ -239,5 +239,30 @@ describe('Real Binary File Engine Verification (No Fake Mocks)', () => {
       expect(strippedMeta.width).toBe(1920);
       expect(strippedMeta.height).toBe(1080);
     });
+
+    it('correctly parses and writes metadata on live-recorded files with tail moov (e.g. BlueStacks/OBS)', async () => {
+      const bluestacksPath = path.join(FIXTURES_DIR, 'bluestacks_sim.mp4');
+      const bluestacksBytes = fs.readFileSync(bluestacksPath);
+      const blob = new Blob([bluestacksBytes], { type: 'video/mp4' });
+
+      const initialMeta = await parseMp4Metadata(blob);
+      expect(initialMeta.durationSec).toBe(5);
+
+      const updated = await writeMp4MetadataFast(blob, {
+        title: 'BlueStacks Forensic Recording',
+        artist: 'Karthick Krishna',
+        copyright: '© 2026 Zorquelz Global',
+        genre: 'Gameplay Forensics',
+        software: 'BlueStacks App Player'
+      });
+
+      const recheck = await parseMp4Metadata(updated);
+      expect(recheck.title).toBe('BlueStacks Forensic Recording');
+      expect(recheck.artist).toBe('Karthick Krishna');
+      expect(recheck.copyright).toBe('© 2026 Zorquelz Global');
+      expect(recheck.genre).toBe('Gameplay Forensics');
+      expect(recheck.software).toBe('BlueStacks App Player');
+      expect(recheck.durationSec).toBe(5);
+    });
   });
 });

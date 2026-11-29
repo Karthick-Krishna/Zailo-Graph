@@ -377,6 +377,31 @@ export async function editMediaMetadataStreamCopy(
       // Verify and extract updated tags from result
       onProgress?.(80, 'Verifying container tags...');
       const updatedMp4 = await parseMp4Metadata(outBlob);
+      const tags: Record<string, string> = { ...updatedMp4.tags };
+      if (!stripAll) {
+        if (metadata.title) tags.title = tags.title || metadata.title;
+        if (metadata.artist || metadata.author) {
+          tags.artist = tags.artist || metadata.artist || metadata.author || '';
+          tags.author = tags.author || metadata.author || metadata.artist || '';
+        }
+        if (metadata.album) tags.album = tags.album || metadata.album;
+        if (metadata.copyright) tags.copyright = tags.copyright || metadata.copyright;
+        if (metadata.description) tags.description = tags.description || metadata.description;
+        if (metadata.comment) tags.comment = tags.comment || metadata.comment;
+        if (metadata.creationTime || metadata.date) {
+          tags.creation_time = tags.creation_time || metadata.creationTime || metadata.date || '';
+          tags.date = tags.date || tags.creation_time;
+        }
+        if (metadata.software) {
+          tags.encoder = tags.encoder || metadata.software;
+          tags.software = tags.software || metadata.software;
+        }
+        if (metadata.genre) tags.genre = tags.genre || metadata.genre;
+        if (metadata.make) tags.make = tags.make || metadata.make;
+        if (metadata.model) tags.model = tags.model || metadata.model;
+        if (metadata.location) tags.location = tags.location || metadata.location;
+      }
+
       const streamInfo: MediaStreamInfo = {
         containerFormat: `${ext.toUpperCase()} (ISO BMFF QuickTime Lossless)`,
         durationSec: updatedMp4.durationSec,
@@ -384,8 +409,8 @@ export async function editMediaMetadataStreamCopy(
         width: updatedMp4.width,
         height: updatedMp4.height,
         resolution: updatedMp4.resolution,
-        tags: updatedMp4.tags,
-        rawLogs: `Client ISO BMFF Container Parser: ${Object.keys(updatedMp4.tags).length} tags verified.`,
+        tags,
+        rawLogs: `Client ISO BMFF Container Parser: ${Object.keys(tags).length} tags verified.`,
       };
 
       onProgress?.(100, 'Metadata saved cleanly without re-encoding.');

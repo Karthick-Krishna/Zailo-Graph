@@ -941,18 +941,38 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
               <thead className="bg-neutral-50 text-neutral-600">
                 <tr>
                   <th className="p-2.5 font-semibold">Field</th>
-                  <th className="p-2.5 font-semibold">Original</th>
-                  <th className="p-2.5 font-semibold">Saved Output</th>
+                  <th className="p-2.5 font-semibold">Original in File</th>
+                  <th className="p-2.5 font-semibold">Verified Saved Output</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {(result.reportData.diff as Array<{ field: string; before: string; after: string; changed: boolean }>).map((row, i) => (
-                  <tr key={i} className={row.changed ? 'bg-blue-50/50 font-medium' : ''}>
-                    <td className="p-2.5 text-neutral-700">{row.field}</td>
-                    <td className="p-2.5 text-neutral-500 font-mono">{row.before}</td>
-                    <td className="p-2.5 text-neutral-900 font-mono">{row.after}</td>
-                  </tr>
-                ))}
+                {(() => {
+                  const rows = (result.reportData.diff as Array<{ field: string; before: string; after: string; changed: boolean }>);
+                  const visible = rows.filter(r => r.changed || r.after !== '—' || r.before !== '—');
+                  if (visible.length === 0) {
+                    return (
+                      <tr>
+                        <td colSpan={3} className="p-4 text-center text-neutral-500 italic">
+                          File container stripped cleanly of all metadata tags (-map_metadata -1).
+                        </td>
+                      </tr>
+                    );
+                  }
+                  return visible.map((row, i) => (
+                    <tr key={i} className={row.changed ? 'bg-emerald-50/60 font-medium' : ''}>
+                      <td className="p-2.5 text-neutral-800 font-semibold flex items-center gap-1.5">
+                        {row.field}
+                        {row.changed && (
+                          <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 font-bold">
+                            ✓ Saved
+                          </span>
+                        )}
+                      </td>
+                      <td className="p-2.5 text-neutral-500 font-mono">{row.before}</td>
+                      <td className="p-2.5 text-emerald-950 font-mono font-semibold">{row.after}</td>
+                    </tr>
+                  ));
+                })()}
               </tbody>
             </table>
           </div>

@@ -81,8 +81,85 @@ function readUint32(bytes: Uint8Array, offset: number): number {
 }
 
 /**
+ * Locates the moov atom bytes anywhere in the file.
+ * Handles both faststart MP4 (moov at beginning) and live captures (OBS, BlueStacks, camera recording where moov is at tail).
+ */
+async function locateMoovBytes(file: Blob | File): Promise<Uint8Array | null> {
+  const fileSize = file.size;
+
+  // 1. Scan head (first 2MB or full file if smaller)
+  const headSize = Math.min(fileSize, 2 * 1024 * 1024);
+  const headBuf = await file.slice(0, headSize).arrayBuffer();
+  const headBytes = new Uint8Array(headBuf);
+
+  let offset = 0;
+  while (offset + 8 <= headBytes.length) {
+    let atomSize = readUint32(headBytes, offset);
+    const atomType = readFourCC(headBytes, offset + 4);
+
+    if (atomType === 'moov') {
+      const actualSize = atomSize > 0 ? atomSize : headBytes.length - offset;
+      if (offset + actualSize <= headBytes.length) {
+        return headBytes.subarray(offset, offset + actualSize);
+      } else {
+        const fullMoovBuf = await file.slice(offset, offset + actualSize).arrayBuffer();
+        return new Uint8Array(fullMoovBuf);
+      }
+    }
+
+    if (atomSize === 0 || atomSize === 1) break;
+    offset += atomSize;
+    if (atomSize <= 0) break;
+  }
+
+  // 2. If moov was not found linearly in head, search backwards in headBytes
+  for (let i = headBytes.length - 16; i >= 0; i--) {
+    if (headBytes[i + 4] === 0x6d && headBytes[i + 5] === 0x6f && headBytes[i + 6] === 0x6f && headBytes[i + 7] === 0x76) {
+      let size = readUint32(headBytes, i);
+      if (size === 0) size = headBytes.length - i;
+      if (size >= 16 && i + 16 <= headBytes.length) {
+        const childType = readFourCC(headBytes, i + 8 + 4);
+        if (childType === 'mvhd' || childType === 'trak' || childType === 'udta') {
+          return headBytes.subarray(i, i + size);
+        }
+      }
+    }
+  }
+
+  // 3. Scan from tail (last 8MB) for 'moov' with 'mvhd' signature if file > headSize
+  if (fileSize > headSize) {
+    const tailReadSize = Math.min(fileSize, 8 * 1024 * 1024);
+    const tailOffset = fileSize - tailReadSize;
+    const tailBuf = await file.slice(tailOffset, fileSize).arrayBuffer();
+    const tailBytes = new Uint8Array(tailBuf);
+
+    for (let i = tailBytes.length - 16; i >= 0; i--) {
+      // Look for 'moov' (0x6d, 0x6f, 0x6f, 0x76)
+      if (tailBytes[i + 4] === 0x6d && tailBytes[i + 5] === 0x6f && tailBytes[i + 6] === 0x6f && tailBytes[i + 7] === 0x76) {
+        let size = readUint32(tailBytes, i);
+        if (size === 0) size = tailBytes.length - i;
+        if (size >= 16 && i + 16 <= tailBytes.length) {
+          const childType = readFourCC(tailBytes, i + 8 + 4);
+          if (childType === 'mvhd' || childType === 'trak' || childType === 'udta') {
+            if (i + size <= tailBytes.length) {
+              return tailBytes.subarray(i, i + size);
+            } else {
+              const absMoovStart = tailOffset + i;
+              const fullMoovBuf = await file.slice(absMoovStart, absMoovStart + size).arrayBuffer();
+              return new Uint8Array(fullMoovBuf);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
  * Parses MP4/MOV container tags from a Blob or File.
- * Reads the first slice (up to 1MB or full file if smaller) to locate moov and udta atoms.
+ * Reads atoms across faststart and live-captured video files.
  */
 export async function parseMp4Metadata(file: Blob | File): Promise<ParsedMp4Metadata> {
   const result: ParsedMp4Metadata = {
@@ -90,58 +167,7 @@ export async function parseMp4Metadata(file: Blob | File): Promise<ParsedMp4Meta
   };
 
   try {
-    // Read up to 2MB to find the moov atom
-    const sliceSize = Math.min(file.size, 2 * 1024 * 1024);
-    const arrayBuffer = await file.slice(0, sliceSize).arrayBuffer();
-    const bytes = new Uint8Array(arrayBuffer);
-
-    let offset = 0;
-    let moovBytes: Uint8Array | null = null;
-
-    // Scan top-level atoms
-    while (offset + 8 <= bytes.length) {
-      let atomSize = readUint32(bytes, offset);
-      const atomType = readFourCC(bytes, offset + 4);
-
-      if (atomSize === 0) {
-        atomSize = bytes.length - offset;
-      } else if (atomSize === 1) {
-        // 64-bit large size
-        if (offset + 16 > bytes.length) break;
-        atomSize = Number((BigInt(readUint32(bytes, offset + 8)) << 32n) | BigInt(readUint32(bytes, offset + 12)));
-        if (!isFinite(atomSize) || atomSize < 16) break;
-      }
-
-      if (atomType === 'moov') {
-        const moovEnd = Math.min(offset + atomSize, bytes.length);
-        moovBytes = bytes.subarray(offset, moovEnd);
-        break;
-      }
-
-      offset += atomSize;
-      if (atomSize <= 0) break;
-    }
-
-    // If moov was not in first 2MB (e.g. placed at the end of the file), read the end of the file
-    if (!moovBytes && file.size > sliceSize) {
-      const tailSize = Math.min(file.size, 2 * 1024 * 1024);
-      const tailOffset = file.size - tailSize;
-      const tailBuffer = await file.slice(tailOffset, file.size).arrayBuffer();
-      const tailBytes = new Uint8Array(tailBuffer);
-
-      let tOffset = 0;
-      while (tOffset + 8 <= tailBytes.length) {
-        const atomSize = readUint32(tailBytes, tOffset);
-        const atomType = readFourCC(tailBytes, tOffset + 4);
-
-        if (atomType === 'moov') {
-          moovBytes = tailBytes.subarray(tOffset, Math.min(tOffset + (atomSize || tailBytes.length), tailBytes.length));
-          break;
-        }
-        tOffset += (atomSize > 0 ? atomSize : 8);
-      }
-    }
-
+    const moovBytes = await locateMoovBytes(file);
     if (moovBytes) {
       parseMoovAtom(moovBytes, result);
     }
@@ -149,8 +175,9 @@ export async function parseMp4Metadata(file: Blob | File): Promise<ParsedMp4Meta
     console.warn('Fast MP4 atom parser warning:', err);
   }
 
-  // Fallback to HTML5 video element probe for duration and dimensions if available
-  if (typeof window !== 'undefined' && (!result.durationSec || !result.width)) {
+  // Fallback to HTML5 video element probe for duration and dimensions if available in a real browser (skip in Node/JSDOM)
+  const isRealBrowser = typeof window !== 'undefined' && typeof document !== 'undefined' && !navigator?.userAgent?.includes('jsdom');
+  if (isRealBrowser && (!result.durationSec || !result.width)) {
     try {
       const videoInfo = await probeHtml5Video(file);
       if (videoInfo.durationSec && !result.durationSec) {
@@ -269,6 +296,34 @@ function parseMoovAtom(moov: Uint8Array, result: ParsedMp4Metadata) {
       }
 
       cur += itemSize;
+    }
+  }
+
+  // Also scan for direct 3GPP / QuickTime udta text atoms if ilst didn't populate them
+  const udtaIdx = findSubAtom(moov, 'udta');
+  if (udtaIdx !== -1) {
+    const udtaSize = readUint32(moov, udtaIdx);
+    const udtaEnd = Math.min(udtaIdx + (udtaSize || moov.length - udtaIdx), moov.length);
+    let uCur = udtaIdx + 8;
+    while (uCur + 8 < udtaEnd) {
+      const uSize = readUint32(moov, uCur);
+      if (uSize < 8 || uCur + uSize > udtaEnd) break;
+      const uType = readFourCC(moov, uCur + 4);
+
+      // 3GPP text atoms: size(4), type(4), language(2), text
+      if (['titl', 'auth', 'cprt', 'dscp', 'yrrc', 'gnre'].includes(uType) && uSize > 10) {
+        const textBytes = moov.subarray(uCur + 10, uCur + uSize);
+        const textVal = new TextDecoder('utf-8', { fatal: false }).decode(textBytes).replace(/\0+$/, '').trim();
+        if (textVal) {
+          if (uType === 'titl' && !result.title) { result.title = textVal; result.tags.title = textVal; }
+          if (uType === 'auth' && !result.artist) { result.artist = textVal; result.author = textVal; result.tags.artist = textVal; result.tags.author = textVal; }
+          if (uType === 'cprt' && !result.copyright) { result.copyright = textVal; result.tags.copyright = textVal; }
+          if (uType === 'dscp' && !result.description) { result.description = textVal; result.tags.description = textVal; }
+          if (uType === 'yrrc' && !result.date) { result.date = textVal; result.creationTime = textVal; result.tags.date = textVal; }
+          if (uType === 'gnre' && !result.genre) { result.genre = textVal; result.tags.genre = textVal; }
+        }
+      }
+      uCur += uSize;
     }
   }
 }
@@ -466,27 +521,51 @@ export async function writeMp4MetadataFast(
   let moovOffset = -1;
   let moovSize = 0;
   let mdatOffset = -1;
+  let mdatSize = 0;
 
+  // 1. Forward linear scan
   while (offset + 8 <= fileBytes.length) {
     let atomSize = readUint32(fileBytes, offset);
     const atomType = readFourCC(fileBytes, offset + 4);
 
+    if (atomType === 'moov') {
+      moovOffset = offset;
+      moovSize = atomSize > 0 ? atomSize : fileBytes.length - offset;
+      break;
+    } else if (atomType === 'mdat' && mdatOffset === -1) {
+      mdatOffset = offset;
+      mdatSize = atomSize;
+    }
+
     if (atomSize === 0) {
-      atomSize = fileBytes.length - offset;
+      // In live screen captures (OBS, BlueStacks), mdat size is 0 until recorded
+      // Stop forward linear scan to avoid jumping past tail moov
+      break;
     } else if (atomSize === 1) {
       if (offset + 16 > fileBytes.length) break;
       atomSize = Number((BigInt(readUint32(fileBytes, offset + 8)) << 32n) | BigInt(readUint32(fileBytes, offset + 12)));
     }
 
-    if (atomType === 'moov') {
-      moovOffset = offset;
-      moovSize = atomSize;
-    } else if (atomType === 'mdat' && mdatOffset === -1) {
-      mdatOffset = offset;
-    }
-
     offset += atomSize;
     if (atomSize <= 0) break;
+  }
+
+  // 2. Backward signature search if moov was not found during forward scan
+  if (moovOffset === -1) {
+    for (let i = fileBytes.length - 16; i >= 0; i--) {
+      if (fileBytes[i + 4] === 0x6d && fileBytes[i + 5] === 0x6f && fileBytes[i + 6] === 0x6f && fileBytes[i + 7] === 0x76) {
+        let size = readUint32(fileBytes, i);
+        if (size === 0) size = fileBytes.length - i;
+        if (size >= 16 && i + 16 <= fileBytes.length) {
+          const childType = readFourCC(fileBytes, i + 8 + 4);
+          if (childType === 'mvhd' || childType === 'trak' || childType === 'udta') {
+            moovOffset = i;
+            moovSize = size;
+            break;
+          }
+        }
+      }
+    }
   }
 
   if (moovOffset === -1 || moovSize < 8) {
@@ -560,12 +639,24 @@ export async function writeMp4MetadataFast(
   let newMoovBytes = makeBox('moov', concatUint8Arrays(otherMoovBoxes));
 
   // Determine container placement and handle chunk offsets
-  const beforeMoov = fileBytes.subarray(0, moovOffset);
+  const beforeMoov = new Uint8Array(fileBytes.subarray(0, moovOffset));
   const afterMoov = fileBytes.subarray(moovOffset + moovSize);
 
   let outputParts: Uint8Array[];
 
-  if (mdatOffset !== -1 && moovOffset < mdatOffset) {
+  if (mdatOffset !== -1 && moovOffset > mdatOffset) {
+    // moov is placed AFTER mdat (BlueStacks, OBS, camera recordings)
+    // If mdat had size 0, fix mdat box size to exact byte length preceding moov
+    if (mdatSize === 0) {
+      const realMdatSize = moovOffset - mdatOffset;
+      beforeMoov[mdatOffset] = (realMdatSize >>> 24) & 0xff;
+      beforeMoov[mdatOffset + 1] = (realMdatSize >>> 16) & 0xff;
+      beforeMoov[mdatOffset + 2] = (realMdatSize >>> 8) & 0xff;
+      beforeMoov[mdatOffset + 3] = realMdatSize & 0xff;
+    }
+    // Since moov is after mdat, zero chunk offsets shift!
+    outputParts = [beforeMoov, newMoovBytes, afterMoov];
+  } else if (mdatOffset !== -1 && moovOffset < mdatOffset) {
     // Faststart MP4 (moov is before mdat). Changing moov size shifts mdat offset!
     const delta = newMoovBytes.length - moovSize;
 
@@ -580,7 +671,7 @@ export async function writeMp4MetadataFast(
       outputParts = [beforeMoov, newMoovBytes, afterMoov];
     }
   } else {
-    // moov is placed after mdat: changing moov does NOT shift mdat chunk offsets at all!
+    // Default fallback
     outputParts = [beforeMoov, newMoovBytes, afterMoov];
   }
 
