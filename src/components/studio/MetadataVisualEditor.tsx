@@ -160,7 +160,20 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
     setCameraMake(t.make || t['com.apple.quicktime.make'] || '');
     setCameraModel(t.model || t['com.apple.quicktime.model'] || '');
     setDateCreated(t.creation_time || t.date || '');
-    setLocationName(t.location || t['com.apple.quicktime.location.iso6709'] || '');
+    const locStr = t.location || t['com.apple.quicktime.location.iso6709'] || '';
+    setLocationName(locStr);
+    if (locStr) {
+      const match = locStr.match(/([+-]\d+(?:\.\d+)?)([+-]\d+(?:\.\d+)?)(?:([+-]\d+(?:\.\d+)?))?/);
+      if (match) {
+        setLat(match[1]);
+        setLon(match[2]);
+        if (match[3]) setAlt(match[3]);
+      }
+    } else {
+      setLat('');
+      setLon('');
+      setAlt('');
+    }
     setLanguage(info.language || t.language || '');
     setClearCats([]);
   };
@@ -369,6 +382,18 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
         clearCategories: clearCats.length > 0 ? clearCats : undefined,
       });
     } else {
+      let finalLocation = locationName.trim();
+      if (lat.trim() && lon.trim() && (!finalLocation || finalLocation.includes('/'))) {
+        const fLat = parseFloat(lat);
+        const fLon = parseFloat(lon);
+        if (!isNaN(fLat) && !isNaN(fLon)) {
+          const sLat = (fLat >= 0 ? '+' : '') + fLat.toFixed(4);
+          const sLon = (fLon >= 0 ? '+' : '') + fLon.toFixed(4);
+          const sAlt = alt.trim() && !isNaN(parseFloat(alt)) ? (parseFloat(alt) >= 0 ? '+' : '') + parseFloat(alt).toFixed(1) : '';
+          finalLocation = `${sLat}${sLon}${sAlt}/`;
+        }
+      }
+
       onSaveVideo({
         title: title.trim() || undefined,
         description: description.trim() || undefined,
@@ -381,7 +406,7 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
         make: cameraMake.trim() || undefined,
         model: cameraModel.trim() || undefined,
         creationTime: dateCreated.trim() || undefined,
-        location: locationName.trim() || undefined,
+        location: finalLocation || undefined,
         language: language.trim() || undefined,
       });
     }
@@ -761,7 +786,7 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
                 {mode === 'photo' ? 'Date Taken (Original)' : 'Creation Date / Time'} {detectedBadge(Boolean(dateCreated), isPhotoWritable)}
               </label>
               <input value={dateCreated} disabled={!isPhotoWritable} onChange={e => setDateCreated(e.target.value)} placeholder="2026-11-28T10:30:00" className={inputCls + ' font-mono'} />
-              {fieldHelper(dateCreated, mode === 'photo' ? origPhoto.dateCreated : origVideo.creation_time, () => setDateCreated(mode === 'photo' ? origPhoto.dateCreated || '' : origVideo.creation_time || ''))}
+              {fieldHelper(dateCreated, mode === 'photo' ? origPhoto.dateCreated : (origVideo.creation_time || origVideo.date), () => setDateCreated(mode === 'photo' ? origPhoto.dateCreated || '' : (origVideo.creation_time || origVideo.date || '')))}
             </div>
             {mode === 'photo' && (
               <div>
@@ -777,40 +802,41 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
 
         {activeTab === 'location' && (
           <div className="space-y-4">
+            {mode === 'video' && !origVideo.location && !lat && !lon && (
+              <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200/90 text-xs text-blue-900 leading-relaxed">
+                💡 <strong>Original File Note:</strong> Screen recordings and PC game captures (e.g. BlueStacks, OBS) do not contain physical GPS hardware and have no embedded coordinates in the original file. You can enter Latitude and Longitude below to geotag this video.
+              </div>
+            )}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {mode === 'photo' ? (
-                <>
-                  <div>
-                    <label className="text-xs font-semibold block mb-1">
-                      Latitude {detectedBadge(Boolean(lat), canEditGps)}
-                    </label>
-                    <input type="number" step="any" value={lat} disabled={!canEditGps} onChange={e => setLat(e.target.value)} placeholder="37.7749" className={inputCls + ' font-mono'} />
-                    {fieldHelper(lat, origPhoto.gps?.latitude !== undefined ? String(origPhoto.gps.latitude.toFixed(6)) : '', () => setLat(origPhoto.gps?.latitude !== undefined ? String(origPhoto.gps.latitude.toFixed(6)) : ''))}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold block mb-1">
-                      Longitude {detectedBadge(Boolean(lon), canEditGps)}
-                    </label>
-                    <input type="number" step="any" value={lon} disabled={!canEditGps} onChange={e => setLon(e.target.value)} placeholder="-122.4194" className={inputCls + ' font-mono'} />
-                    {fieldHelper(lon, origPhoto.gps?.longitude !== undefined ? String(origPhoto.gps.longitude.toFixed(6)) : '', () => setLon(origPhoto.gps?.longitude !== undefined ? String(origPhoto.gps.longitude.toFixed(6)) : ''))}
-                  </div>
-                  <div>
-                    <label className="text-xs font-semibold block mb-1">
-                      Altitude (meters) {detectedBadge(Boolean(alt), canEditGps)}
-                    </label>
-                    <input type="number" step="1" value={alt} disabled={!canEditGps} onChange={e => setAlt(e.target.value)} placeholder="15" className={inputCls + ' font-mono'} />
-                  </div>
-                </>
-              ) : null}
+              <div>
+                <label className="text-xs font-semibold block mb-1">
+                  Latitude {detectedBadge(Boolean(lat), canEditGps)}
+                </label>
+                <input type="number" step="any" value={lat} disabled={!canEditGps} onChange={e => setLat(e.target.value)} placeholder="37.7749" className={inputCls + ' font-mono'} />
+                {fieldHelper(lat, mode === 'photo' ? (origPhoto.gps?.latitude !== undefined ? String(origPhoto.gps.latitude.toFixed(6)) : '') : '', () => setLat(mode === 'photo' && origPhoto.gps?.latitude !== undefined ? String(origPhoto.gps.latitude.toFixed(6)) : ''))}
+              </div>
+              <div>
+                <label className="text-xs font-semibold block mb-1">
+                  Longitude {detectedBadge(Boolean(lon), canEditGps)}
+                </label>
+                <input type="number" step="any" value={lon} disabled={!canEditGps} onChange={e => setLon(e.target.value)} placeholder="-122.4194" className={inputCls + ' font-mono'} />
+                {fieldHelper(lon, mode === 'photo' ? (origPhoto.gps?.longitude !== undefined ? String(origPhoto.gps.longitude.toFixed(6)) : '') : '', () => setLon(mode === 'photo' && origPhoto.gps?.longitude !== undefined ? String(origPhoto.gps.longitude.toFixed(6)) : ''))}
+              </div>
+              <div>
+                <label className="text-xs font-semibold block mb-1">
+                  Altitude (meters) {detectedBadge(Boolean(alt), canEditGps)}
+                </label>
+                <input type="number" step="1" value={alt} disabled={!canEditGps} onChange={e => setAlt(e.target.value)} placeholder="15" className={inputCls + ' font-mono'} />
+              </div>
               <div className="sm:col-span-3">
                 <label className="text-xs font-semibold block mb-1">
-                  {mode === 'photo' ? 'City / Location Name (XMP)' : 'Location / GPS (ISO 6709)'} {detectedBadge(Boolean(locationName), isPhotoWritable)}
+                  {mode === 'photo' ? 'City / Location Name (XMP)' : 'Location / GPS (ISO 6709 string or Name)'} {detectedBadge(Boolean(locationName), isPhotoWritable)}
                 </label>
                 <input
                   value={locationName}
                   disabled={!isPhotoWritable || (mode === 'video' && !canEditGps)}
                   onChange={e => setLocationName(e.target.value)}
-                  placeholder={mode === 'video' ? '+37.7749-122.4194/' : 'San Francisco, CA'}
+                  placeholder={mode === 'video' ? '+37.7749-122.4194/ or City Name' : 'San Francisco, CA'}
                   className={inputCls}
                 />
                 {fieldHelper(locationName, mode === 'photo' ? origPhoto.location : origVideo.location, () => setLocationName(mode === 'photo' ? origPhoto.location || '' : origVideo.location || ''))}

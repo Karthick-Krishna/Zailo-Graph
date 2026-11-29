@@ -264,5 +264,38 @@ describe('Real Binary File Engine Verification (No Fake Mocks)', () => {
       expect(recheck.software).toBe('BlueStacks App Player');
       expect(recheck.durationSec).toBe(5);
     });
+
+    it('correctly calculates aspect ratio, bitrate, and filename date for BlueStacks recordings', async () => {
+      const bluestacksPath = path.join(FIXTURES_DIR, 'bluestacks_sim.mp4');
+      const bluestacksBytes = fs.readFileSync(bluestacksPath);
+      // Simulate a real File object named BlueStacks 2026.08.01 - 22.01.50.01.mp4
+      const file = new File([bluestacksBytes], 'BlueStacks 2026.08.01 - 22.01.50.01.mp4', { type: 'video/mp4' });
+
+      const meta = await parseMp4Metadata(file);
+      expect(meta.durationSec).toBe(5);
+      expect(meta.creationTime).toContain('2026-08-01');
+      expect(meta.tags.creation_time).toBe('2026-08-01T22:01:50');
+      expect(meta.tags.date).toBe('2026-08-01');
+      expect(meta.bitrateKbps).toBeGreaterThan(0);
+      expect(meta.aspectRatio).toBe('16:9');
+    });
+
+    it('correctly writes and parses GPS ISO 6709 coordinates in MP4', async () => {
+      const bluestacksPath = path.join(FIXTURES_DIR, 'bluestacks_sim.mp4');
+      const bluestacksBytes = fs.readFileSync(bluestacksPath);
+      const file = new File([bluestacksBytes], 'test_geo.mp4', { type: 'video/mp4' });
+
+      const updated = await writeMp4MetadataFast(file, {
+        title: 'Geotagged Video',
+        location: '+37.7749-122.4194+015.0/',
+      });
+
+      const recheck = await parseMp4Metadata(updated);
+      expect(recheck.title).toBe('Geotagged Video');
+      expect(recheck.location).toBe('+37.7749-122.4194+015.0/');
+      expect(recheck.latitude).toBeCloseTo(37.7749, 4);
+      expect(recheck.longitude).toBeCloseTo(-122.4194, 4);
+      expect(recheck.altitude).toBeCloseTo(15.0, 1);
+    });
   });
 });

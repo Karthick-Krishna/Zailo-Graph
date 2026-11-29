@@ -100,6 +100,17 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
     const location = locationParts.length > 0 ? locationParts.join(', ') : (pngTextTags.Location || undefined);
 
     const dateCreatedRaw = rawDate || iptcSeg?.DateCreated || pngTextTags['Creation Time'];
+    let finalDateCreated = dateCreatedRaw ? formatDateValue(dateCreatedRaw) : undefined;
+    if (!finalDateCreated && 'name' in file && typeof (file as File).name === 'string') {
+      const m = (file as File).name.match(/(\d{4})[._-](\d{2})[._-](\d{2})(?:[._\s-]+(\d{2})[._-](\d{2})[._-](\d{2}))?/);
+      if (m) {
+        const [, y, mo, d, h, mi, s] = m;
+        finalDateCreated = h !== undefined ? `${y}-${mo}-${d}T${h}:${mi}:${s}` : `${y}-${mo}-${d}`;
+      }
+    }
+    if (!finalDateCreated && 'lastModified' in file && (file as File).lastModified > 0) {
+      finalDateCreated = new Date((file as File).lastModified).toISOString().replace(/\.\d+Z$/, '');
+    }
     const dateDigitizedRaw = raw.DateTimeDigitized || exifIfd[piexif.ExifIFD.DateTimeDigitized] || raw.CreateDate;
     const dateModRaw = raw.ModifyDate || raw.DateTime || zeroth[piexif.ImageIFD.DateTime];
     const ratingVal = typeof raw.Rating === 'number' ? raw.Rating : typeof xmpSeg?.Rating === 'number' ? xmpSeg.Rating : undefined;
@@ -131,7 +142,7 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
       keywords: keywords.length > 0 ? keywords : undefined,
       rating: ratingVal,
       software,
-      dateCreated: dateCreatedRaw ? formatDateValue(dateCreatedRaw) : undefined,
+      dateCreated: finalDateCreated,
       dateDigitized: dateDigitizedRaw ? formatDateValue(dateDigitizedRaw) : undefined,
       dateModified: dateModRaw ? formatDateValue(dateModRaw) : undefined,
       location,
