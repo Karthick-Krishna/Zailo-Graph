@@ -138,8 +138,9 @@ const CATEGORY_NOTES = {
 };
 
 function renderToolPageHtml(tool, related, bundleTags) {
+  const isImageConverter = tool.id === 'image-converter';
   const catMeta = CATEGORIES.find(c => c.id === tool.category) || { id: tool.category, label: 'Zailo Studio' };
-  const canonicalUrl = `${SITE_ORIGIN}/${tool.id}`;
+  const canonicalUrl = isImageConverter ? `${SITE_ORIGIN}/` : `${SITE_ORIGIN}/${tool.id}`;
   const title = `${tool.name} Online – Free ${tool.outputLabel} Tool | Zailo Graph`;
   const desc = `${tool.shortDesc} Accepts ${tool.accepts} and outputs ${tool.outputLabel}. ${CATEGORY_NOTES[tool.category] || ''}`.trim();
   const keywords = `${tool.name}, ${tool.id.replace(/-/g, ' ')}, ${tool.subcategory}, ${catMeta.label}, ${tool.accepts}, ${tool.outputLabel}, Zailo Graph, Coralgenz Global`;
@@ -224,15 +225,21 @@ function renderToolPageHtml(tool, related, bundleTags) {
     .map(item => `<dt><strong>${escapeHtml(item.q)}</strong></dt><dd>${escapeHtml(item.a)}</dd>`)
     .join('\n          ');
 
+  const redirectTag = isImageConverter
+    ? `    <meta http-equiv="refresh" content="0; url=/" />
+    <script>if (window.location.pathname.replace(/^\\/+|(\\.html)$/g, '') === 'image-converter') { window.location.replace('/'); }</script>`
+    : '';
+
   return `<!doctype html>
 <html lang="en">
   <head>
 ${buildSharedHeadMeta({ title, desc, canonicalUrl, keywords })}
+    ${redirectTag}
     <script type="application/ld+json">${JSON.stringify(jsonLdGraph)}</script>
     ${bundleTags.headAssets}
   </head>
   <body class="bg-[#FAFAFA] text-[#09090B] antialiased">
-    <div id="root" data-tool="${escapeHtml(tool.id)}"></div>
+    <div id="root"${isImageConverter ? '' : ` data-tool="${escapeHtml(tool.id)}"`}></div>
     ${bundleTags.moduleScript}
     <noscript>
       <main style="max-width:860px;margin:2rem auto;padding:1.5rem;font-family:system-ui,sans-serif;line-height:1.6;">
@@ -553,7 +560,9 @@ function renderHelpPageHtml(tools, bundleTags) {
   for (const tool of tools) {
     const related = tools.filter(t => t.category === tool.category && t.id !== tool.id).slice(0, 6);
     fs.writeFileSync(path.join(DIST_DIR, `${tool.id}.html`), renderToolPageHtml(tool, related, bundleTags), 'utf-8');
-    toolUrls.push(`${SITE_ORIGIN}/${tool.id}`);
+    if (tool.id !== 'image-converter') {
+      toolUrls.push(`${SITE_ORIGIN}/${tool.id}`);
+    }
   }
 
   // Generate static clean entry points for individual feature aliases pointing canonical -> grouped suite
@@ -562,9 +571,10 @@ function renderHelpPageHtml(tools, bundleTags) {
     const targetTool = tools.find(t => t.id === al.targetId);
     if (!targetTool) continue;
     const related = tools.filter(t => t.category === targetTool.category && t.id !== targetTool.id).slice(0, 6);
+    const targetUrl = targetTool.id === 'image-converter' ? `${SITE_ORIGIN}/${al.id}` : `${SITE_ORIGIN}/${targetTool.id}`;
     const aliasHtml = renderToolPageHtml({ ...targetTool, id: al.id }, related, bundleTags)
-      .replace(`href="${SITE_ORIGIN}/${al.id}"`, `href="${SITE_ORIGIN}/${targetTool.id}"`)
-      .replace(`"url":"${SITE_ORIGIN}/${al.id}"`, `"url":"${SITE_ORIGIN}/${targetTool.id}"`);
+      .replace(`href="${SITE_ORIGIN}/${al.id}"`, `href="${targetUrl}"`)
+      .replace(`"url":"${SITE_ORIGIN}/${al.id}"`, `"url":"${targetUrl}"`);
     fs.writeFileSync(path.join(DIST_DIR, `${al.id}.html`), aliasHtml, 'utf-8');
   }
 
