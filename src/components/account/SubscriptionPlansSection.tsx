@@ -47,7 +47,7 @@ export const SubscriptionPlansSection: React.FC<SubscriptionPlansSectionProps> =
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5 items-stretch">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5 items-stretch">
         {SUBSCRIPTION_PLAN_LIST.map(plan => {
           const allPlanTools = getToolsForPlan(plan.id);
           const isExpanded = Boolean(expandedPlans[plan.id]);
@@ -60,7 +60,7 @@ export const SubscriptionPlansSection: React.FC<SubscriptionPlansSectionProps> =
           return (
             <article
               key={plan.id}
-              className={`relative z-10 rounded-3xl border bg-white p-5 sm:p-6 flex flex-col justify-between gap-5 transition ${
+              className={`relative z-10 rounded-2xl sm:rounded-3xl border bg-white p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 transition ${
                 isFullAccess
                   ? 'border-blue-600 shadow-xl shadow-blue-900/5 ring-2 ring-blue-500/15'
                   : isFree
@@ -98,7 +98,7 @@ export const SubscriptionPlansSection: React.FC<SubscriptionPlansSectionProps> =
 
                 <div className="pb-3 border-b border-neutral-100">
                   <div className="flex items-baseline gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-neutral-900 font-mono tracking-tight">
+                    <span className="text-2xl sm:text-4xl font-extrabold text-neutral-900 font-mono tracking-tight">
                       &#8377;{plan.monthlyPriceInr}
                     </span>
                     <span className="text-xs sm:text-sm font-medium text-neutral-500">

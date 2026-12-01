@@ -20,14 +20,14 @@ export const ZailoGraphLogo: React.FC<ZailoGraphLogoProps> = ({
   hideTextOnMobile = false,
 }) => {
   const sizeMap = {
-    xs: { iconH: 22, text: 'text-xs', tagline: 'text-[8px]', gap: 'gap-1.5' },
-    sm: { iconH: 28, text: 'text-sm', tagline: 'text-[9px]', gap: 'gap-2' },
-    md: { iconH: 36, text: 'text-lg', tagline: 'text-[10px]', gap: 'gap-2.5' },
-    lg: { iconH: 52, text: 'text-2xl', tagline: 'text-xs', gap: 'gap-3' },
-    xl: { iconH: 72, text: 'text-4xl', tagline: 'text-sm', gap: 'gap-4' },
+    xs: { iconH: 20, iconCls: 'h-5', text: 'text-[11px]', tagline: 'text-[8px]', gap: 'gap-1.5' },
+    sm: { iconH: 28, iconCls: 'h-6 min-[380px]:h-7', text: 'text-[11px] min-[380px]:text-sm tracking-normal min-[380px]:tracking-widest', tagline: 'text-[9px]', gap: 'gap-1.5 min-[380px]:gap-2' },
+    md: { iconH: 36, iconCls: 'h-9', text: 'text-lg tracking-widest', tagline: 'text-[10px]', gap: 'gap-2.5' },
+    lg: { iconH: 52, iconCls: 'h-13', text: 'text-2xl tracking-widest', tagline: 'text-xs', gap: 'gap-3' },
+    xl: { iconH: 72, iconCls: 'h-18', text: 'text-4xl tracking-widest', tagline: 'text-sm', gap: 'gap-4' },
   };
 
-  const { iconH, text, tagline, gap } = sizeMap[size];
+  const { iconCls, text, tagline, gap } = sizeMap[size];
 
   // Full Logo Banner Mode
   if (variant === 'banner') {
@@ -48,17 +48,16 @@ export const ZailoGraphLogo: React.FC<ZailoGraphLogoProps> = ({
       <img
         src="/zailograph-symbol.png"
         alt="Zailo Graph Emblem"
-        style={{ height: `${iconH}px`, width: 'auto' }}
-        className="shrink-0 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105"
+        className={`${iconCls} w-auto shrink-0 object-contain drop-shadow-sm transition-transform duration-300 hover:scale-105`}
         loading="eager"
       />
 
       {/* Brand Wordmark matching exact geometric extended typography */}
       {showText && (
         <div className={`flex flex-col justify-center overflow-visible ${hideTextOnMobile ? 'hidden min-[480px]:flex' : ''}`}>
-          <div className={`font-brand font-black flex items-baseline tracking-widest uppercase leading-none overflow-visible ${text}`}>
+          <div className={`font-brand font-black flex items-baseline uppercase leading-none overflow-visible ${text}`}>
             {/* 'ZAILO' in Obsidian / Dark Navy (Light Mode) or Crisp White (Dark Mode) */}
-            <span className={`inline-block mr-1.5 ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>
+            <span className={`inline-block mr-1 min-[380px]:mr-1.5 ${theme === 'dark' ? 'text-white' : 'text-slate-950'}`}>
               ZAILO
             </span>
 

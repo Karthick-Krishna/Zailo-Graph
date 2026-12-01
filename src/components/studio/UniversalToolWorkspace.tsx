@@ -761,13 +761,13 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
 
         {/* Plan Access Notice if Locked / Unauthenticated */}
         {!hasToolAccess && !isAuthInitializing && (
-          <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 text-blue-950 border border-blue-200 shadow-sm space-y-3.5">
+          <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 text-blue-950 border border-blue-200 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base sm:text-lg font-extrabold flex items-center gap-2 text-blue-950">
+              <h2 className="text-sm sm:text-lg font-extrabold flex items-center gap-2 text-blue-950">
                 <Lock className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Included in {SUBSCRIPTION_PLANS[toolRequiredTier].name} Plan ({SUBSCRIPTION_PLANS[toolRequiredTier].priceLabel})</span>
               </h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] sm:text-xs font-extrabold">
                 ₹0 payable now &middot; No payment collected
               </span>
             </div>
@@ -775,19 +775,19 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
               <strong>Login with Google to continue for free</strong> — enter your real name and mobile phone number, and confirm the{' '}
               <strong>{SUBSCRIPTION_PLANS[toolRequiredTier].name}</strong> plan to use <strong>{tool.name}</strong>.
             </p>
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2 sm:gap-2.5 pt-1">
               <button
                 type="button"
                 onClick={() => startPlanSelection(toolRequiredTier)}
-                className="px-5 py-2.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold cursor-pointer min-h-[42px] inline-flex items-center gap-2 shadow-xs transition"
+                className="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold cursor-pointer min-h-[42px] inline-flex items-center gap-2 shadow-xs transition"
               >
                 <GoogleLogoSvg className="w-4 h-4" />
-                <span>Login with Google to continue for free &middot; Choose {SUBSCRIPTION_PLANS[toolRequiredTier].name}</span>
+                <span>Login with Google &middot; {SUBSCRIPTION_PLANS[toolRequiredTier].name}</span>
               </button>
               <button
                 type="button"
                 onClick={onBackToStudio}
-                className="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-xs font-semibold text-neutral-700 cursor-pointer min-h-[42px] transition"
+                className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-xs font-semibold text-neutral-700 cursor-pointer min-h-[40px] inline-flex items-center transition"
               >
                 Back to Home
               </button>
@@ -819,24 +819,24 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
             tabIndex={0}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
             aria-label={`Choose files for ${tool.name}`}
-            className={`rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center cursor-pointer transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${isDragOver
+            className={`rounded-2xl border-2 border-dashed p-5 sm:p-10 text-center cursor-pointer transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${isDragOver
               ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40'
               : 'border-neutral-300 dark:border-neutral-700 hover:border-blue-500 bg-neutral-50/50 dark:bg-neutral-950/50'
               }`}
           >
-            <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
-              <UploadCloud className="w-7 h-7" />
+            <div className="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-3 sm:mb-4 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+              <UploadCloud className="w-6 h-6 sm:w-7 sm:h-7" />
             </div>
             <h2 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100">
               Choose your files
             </h2>
-            <p className="text-sm text-neutral-600 dark:text-neutral-400 mt-1 mb-5">
+            <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 mt-1 mb-4 sm:mb-5">
               Drag and drop your {tool.multiple ? 'files' : 'file'} here, or browse your device.
             </p>
             <button
               type="button"
               onClick={(e) => { e.stopPropagation(); inputRef.current?.click(); }}
-              className="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm cursor-pointer min-h-[44px]"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-sm cursor-pointer min-h-[44px]"
             >
               Browse Files
             </button>
@@ -923,7 +923,7 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
 
         {/* Grouped Sub-Feature Mode Switcher */}
         {!isInteractiveMetadataSuite && groupedModeTabs.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+          <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap mobile-scroll-rail items-center gap-1.5 p-2 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
             {groupedModeTabs.map(tab => {
               const active = activeActionId === tab.id;
               return (
@@ -935,7 +935,7 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
                     setResult(null);
                     setFriendlyError(null);
                   }}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer min-h-[38px] transition ${active
+                  className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer min-h-[38px] shrink-0 whitespace-nowrap transition ${active
                     ? 'bg-blue-600 text-white shadow-xs'
                     : 'text-neutral-700 dark:text-neutral-300 hover:bg-white dark:hover:bg-neutral-800'
                     }`}

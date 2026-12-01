@@ -156,12 +156,12 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
     <section
       id="image-compressor-home"
       aria-labelledby="home-image-compressor-heading"
-      className="w-full bg-white rounded-3xl border border-blue-200/80 shadow-sm p-4 sm:p-7 space-y-5 scroll-mt-16"
+      className="w-full bg-white rounded-2xl sm:rounded-3xl border border-blue-200/80 shadow-sm p-3.5 sm:p-7 space-y-4 sm:space-y-5 scroll-mt-16"
     >
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1.5">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-bold">
+        <div className="space-y-1">
+          <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] sm:text-[11px] font-bold">
             {!canCompress && !isAuthInitializing ? (
               <Lock className="w-3 h-3 shrink-0" />
             ) : (
@@ -171,22 +171,22 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
           </div>
           <h2
             id="home-image-compressor-heading"
-            className="text-xl sm:text-3xl font-bold text-neutral-900 font-display"
+            className="text-lg min-[360px]:text-xl sm:text-3xl font-bold text-neutral-900 font-display leading-snug"
           >
             Compress Images &mdash; Right Here
           </h2>
-          <p className="text-xs sm:text-sm text-neutral-600 max-w-2xl">
+          <p className="text-xs sm:text-sm text-neutral-600 max-w-2xl leading-relaxed">
             Shrink JPG, PNG, WebP, and AVIF file sizes directly in your browser while keeping photos crisp &mdash; 100% Free Forever.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
           {(!isAuthInitializing || canCompress) && (
             <button
               type="button"
               onClick={handleTryDemo}
               disabled={isWorking}
-              className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 min-h-[42px] transition ${
+              className={`w-full sm:w-auto px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 min-h-[40px] sm:min-h-[42px] transition ${
                 canCompress
                   ? 'bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700'
                   : 'bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-800 shadow-xs'
@@ -233,11 +233,11 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
           <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
         </div>
       ) : !canCompress ? (
-        <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 text-blue-950 p-6 sm:p-8 text-center space-y-3.5 shadow-sm">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-white border border-blue-200 text-blue-600 flex items-center justify-center shadow-xs">
-            <GoogleLogoSvg className="w-6 h-6" />
+        <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 text-blue-950 p-4 sm:p-8 text-center space-y-3 shadow-sm">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto rounded-2xl bg-white border border-blue-200 text-blue-600 flex items-center justify-center shadow-xs">
+            <GoogleLogoSvg className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[11px] font-extrabold uppercase tracking-wide">
+          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide">
             <CheckCircle2 className="w-3 h-3" />
             <span>Free Forever Plan &middot; ₹0</span>
           </div>
@@ -251,7 +251,7 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
             <button
               type="button"
               onClick={() => startPlanSelection('free')}
-              className="px-5 py-3 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold cursor-pointer min-h-[44px] inline-flex items-center gap-2 shadow-xs transition"
+              className="w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold cursor-pointer min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 shadow-xs transition"
             >
               <GoogleLogoSvg className="w-4 h-4" />
               <span>Login with Google &middot; ₹0 Free</span>

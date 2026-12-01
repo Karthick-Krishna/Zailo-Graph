@@ -95,7 +95,7 @@ export const LandingWorkspace: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto py-6 sm:py-10 flex flex-col items-center">
+    <div className="w-full max-w-full flex-1 overflow-x-hidden overflow-y-auto pt-4 pb-20 sm:py-10 flex flex-col items-center">
       {/* Hidden File Inputs */}
       <input
         ref={fileInputRef}
@@ -114,7 +114,7 @@ export const LandingWorkspace: React.FC = () => {
         className="hidden"
       />
 
-      <PageContainer maxWidth="xl" className="space-y-8 sm:space-y-12 flex flex-col items-center">
+      <PageContainer maxWidth="xl" className="space-y-6 sm:space-y-12 flex flex-col items-center">
         {/* Session Recovery Banner */}
         {savedSessionCount > 0 && (
           <div className="w-full max-w-2xl p-4 rounded-2xl bg-neutral-900 border border-blue-500/40 text-white flex flex-wrap items-center justify-between gap-4 shadow-md">
@@ -236,22 +236,22 @@ export const LandingWorkspace: React.FC = () => {
           <>
             {/* SECTION 1: EXPLORE ALL FEATURES HEADER & SEARCH, FREE IMAGE COMPRESSOR, AND CATEGORY FILTER */}
             <section id="explore-features" aria-labelledby="explorer-heading" className="w-full space-y-5 pt-1 scroll-mt-16">
-              <div className="text-center max-w-3xl mx-auto space-y-3">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+              <div className="text-center max-w-3xl mx-auto space-y-2.5 sm:space-y-3">
+                <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[11px] sm:text-xs font-semibold">
                   <Sparkles className="w-3.5 h-3.5 shrink-0" />
                   <span>Your All-in-One Digital Workspace &middot; 100% Ad-Free Experience</span>
                 </div>
-                <h1 id="explorer-heading" className="text-[28px] min-[360px]:text-[34px] sm:text-5xl font-bold text-neutral-900 tracking-tight leading-[1.12] font-display">
+                <h1 id="explorer-heading" className="text-[24px] min-[360px]:text-[28px] sm:text-5xl font-bold text-neutral-900 tracking-tight leading-[1.14] font-display">
                   Explore All Features
                 </h1>
-                <p className="text-sm sm:text-base text-neutral-600 max-w-2xl mx-auto leading-relaxed">
+                <p className="text-xs sm:text-base text-neutral-600 max-w-2xl mx-auto leading-relaxed">
                   Discover everything you can do with Zailo Graph. Find the right editor, converter, or utility for your task.
                 </p>
 
-                <div className="pt-1">
+                <div className="pt-0.5 sm:pt-1">
                   <UniversalSearchBar
                     onSelectTool={(t) => selectPlatformTool(t)}
-                    placeholder='Search all features (e.g. "PDF to Word", "add text to PDF", "compress PDF")...'
+                    placeholder='Search tools (e.g. "PDF to Word", "compress")...'
                   />
                 </div>
               </div>

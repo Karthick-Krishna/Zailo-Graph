@@ -109,7 +109,7 @@ export const Workspace: React.FC = () => {
               </Suspense>
             </div>
           ) : isDirectoryOpen || activeCategoryView ? (
-            <div className="w-full h-full flex-1 overflow-y-auto py-2 px-1 sm:px-4">
+            <div className="w-full h-full flex-1 overflow-y-auto pt-2 pb-20 sm:py-2 px-1 sm:px-4">
               <Suspense fallback={LazyFallback}>
                 <PlatformDirectoryView
                   key={activeCategoryView || 'all'}
@@ -121,7 +121,7 @@ export const Workspace: React.FC = () => {
               </Suspense>
             </div>
           ) : activePlatformTool ? (
-            <div className="w-full h-full flex-1 overflow-y-auto py-2 px-1 sm:px-4">
+            <div className="w-full h-full flex-1 overflow-y-auto pt-2 pb-20 sm:py-2 px-1 sm:px-4">
               <Suspense fallback={LazyFallback}>
                 <UniversalToolWorkspace
                   tool={activePlatformTool}
@@ -135,7 +135,7 @@ export const Workspace: React.FC = () => {
               </Suspense>
             </div>
           ) : activeUtilityId === 'document-converter' ? (
-            <div className="w-full h-full flex-1 overflow-y-auto py-3 sm:py-6 px-2 sm:px-6 flex flex-col items-center justify-start">
+            <div className="w-full h-full flex-1 overflow-y-auto pt-3 pb-20 sm:py-6 px-2 sm:px-6 flex flex-col items-center justify-start">
               <div className="w-full max-w-5xl">
                 {!isUnlocked ? (
                   <GatedFeatureCard utility={activeUtility} />

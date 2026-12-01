@@ -170,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
   return (
     <>
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200 select-none">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 lg:gap-3">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-2 lg:gap-3">
           {/* Left: Logo */}
           <a
             href="/"
@@ -279,7 +279,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
           </nav>
 
           {/* Right: Search, Undo (when active), Auth & Mobile Menu */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -289,7 +289,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                   setShowSearchModal(true);
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[40px] min-h-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px]"
               aria-label="Search tools"
               title="Search tools (⌘K)"
             >
@@ -301,7 +301,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
             <button
               type="button"
               onClick={() => openHelpGuide(activePlatformToolId || undefined)}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-sm font-medium transition cursor-pointer min-w-[40px] min-h-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-sm font-medium transition cursor-pointer min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px]"
               aria-label="Open Help and User Guide"
               title="Help & User Guide for All Features"
             >
@@ -315,7 +315,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                 className="hidden sm:inline-flex w-32 h-9 rounded-xl bg-blue-50/80 border border-blue-100 animate-pulse shrink-0"
               />
             ) : (
-              <GoogleFreeLoginCallout variant="pill" className="hidden sm:inline-flex" />
+              <GoogleFreeLoginCallout variant="pill" hideOnMobile={true} />
             )}
 
             {images.length > 0 && (
@@ -468,11 +468,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
               </div>
             )}
 
-            {/* Mobile Hamburger Button (44px accessible touch target) */}
+            {/* Mobile Hamburger Button (Accessible touch target) */}
             <button
               type="button"
               onClick={() => setShowMobileMenu(true)}
-              className="lg:hidden inline-flex items-center justify-center p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-100 cursor-pointer min-w-[44px] min-h-[44px]"
+              className="lg:hidden inline-flex items-center justify-center p-1.5 sm:p-2 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-100 cursor-pointer min-w-[40px] min-h-[40px] sm:min-w-[44px] sm:min-h-[44px] shrink-0"
               aria-label="Open navigation menu"
               aria-expanded={showMobileMenu}
             >

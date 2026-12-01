@@ -63,6 +63,15 @@
   }
 }
 
+/* Hide scrollbars cleanly on horizontal swipeable mobile filter rails */
+.mobile-scroll-rail {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.mobile-scroll-rail::-webkit-scrollbar {
+  display: none;
+}
+
 /* Custom scrollbars for tool racks & queue drawers */
 ::-webkit-scrollbar {
   width: 6px;

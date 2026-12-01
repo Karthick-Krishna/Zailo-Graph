@@ -128,7 +128,7 @@ export const PlatformDirectoryView: React.FC<PlatformDirectoryViewProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search for a tool... Try PDF to Word"
+                placeholder="Search tools (e.g. PDF to Word)..."
                 aria-label="Filter tools directory"
                 className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 text-sm text-neutral-900 dark:text-neutral-100 focus:bg-white dark:focus:bg-neutral-900 focus:border-blue-500 focus:outline-none min-h-[44px]"
               />
@@ -157,14 +157,14 @@ export const PlatformDirectoryView: React.FC<PlatformDirectoryViewProps> = ({
 
           <GoogleFreeLoginCallout variant="compact" />
 
-          {/* Unified Category Tabs (Desktop + Mobile) */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-neutral-100" role="tablist" aria-label="Filter tools by category">
+          {/* Unified Category Tabs (Horizontal swipe rail on mobile, wrap on desktop) */}
+          <div className="flex flex-nowrap overflow-x-auto lg:flex-wrap mobile-scroll-rail items-center gap-1.5 sm:gap-2 pt-2 border-t border-neutral-100 pb-1 lg:pb-0" role="tablist" aria-label="Filter tools by category">
             <button
               type="button"
               role="tab"
               aria-selected={selectedCat === 'all'}
               onClick={() => chooseCat('all')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer min-h-[40px] flex items-center gap-1.5 transition ${
+              className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer min-h-[38px] sm:min-h-[40px] flex items-center gap-1.5 shrink-0 transition ${
                 selectedCat === 'all'
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
@@ -185,7 +185,7 @@ export const PlatformDirectoryView: React.FC<PlatformDirectoryViewProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => chooseCat(cat.id)}
-                  className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer min-h-[40px] flex items-center gap-1.5 transition ${
+                  className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer min-h-[38px] sm:min-h-[40px] flex items-center gap-1.5 shrink-0 transition ${
                     active
                       ? 'bg-blue-600 text-white shadow-xs'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700'
@@ -204,7 +204,7 @@ export const PlatformDirectoryView: React.FC<PlatformDirectoryViewProps> = ({
               role="tab"
               aria-selected={selectedCat === 'blog'}
               onClick={() => chooseCat('blog')}
-              className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer min-h-[40px] flex items-center gap-1.5 transition ${
+              className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap cursor-pointer min-h-[38px] sm:min-h-[40px] flex items-center gap-1.5 shrink-0 transition ${
                 selectedCat === 'blog'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
