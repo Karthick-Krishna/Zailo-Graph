@@ -13,6 +13,7 @@ import {
 import { extractEmbeddedRawPreview } from '../utils/rawExtractor';
 import { convertHeicToRaster } from '../utils/heic';
 import { saveToOPFS, readFromOPFS, deleteFromOPFS, clearOPFSWorkspace } from '../utils/opfs';
+import { syncDocumentSeo } from '../utils/seoManager';
 
 const OPFS_SESSION_MANIFEST_KEY = 'zailograph_recent_session_manifest';
 const LEGACY_OPFS_MANIFEST_KEY = 'imazora_recent_session_manifest';
@@ -73,11 +74,11 @@ interface SessionContextType {
   helpTab: 'overview' | 'features' | 'formats' | 'faq';
   openHelpGuide: (toolId?: string, tab?: 'overview' | 'features' | 'formats' | 'faq') => void;
   closeHelpGuide: () => void;
-  activeView: 'studio' | 'feedback';
-  setActiveView: (view: 'studio' | 'feedback') => void;
+  activeView: 'studio' | 'feedback' | 'profile' | 'settings' | 'admin' | 'subscriptions';
+  setActiveView: (view: 'studio' | 'feedback' | 'profile' | 'settings' | 'admin' | 'subscriptions') => void;
   isFeedbackModalOpen: boolean;
   setIsFeedbackModalOpen: (open: boolean) => void;
-  
+
   // Multi-step History Stack
   canUndo: boolean;
   canRedo: boolean;
@@ -85,7 +86,7 @@ interface SessionContextType {
   redo: () => void;
   activeHistory: HistoryStep[];
   activeHistoryIndex: number;
-  
+
   // Actions
   addImages: (files: File[]) => Promise<void>;
   addBase64Image: (base64String: string, name?: string) => Promise<boolean>;
@@ -324,17 +325,22 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const rootDir = document.getElementById('root')?.dataset?.directory;
       if (rootDir === 'true') return true;
       const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
-      if (pathSlug === 'tools') return true;
+      if (pathSlug === 'tools' || pathSlug === 'features') return true;
     }
     return false;
   });
   const [isAboutOpen, setIsAboutOpen] = useState<boolean>(false);
-  const [activeView, setActiveView] = useState<'studio' | 'feedback'>(() => {
+  const [activeView, setActiveView] = useState<'studio' | 'feedback' | 'profile' | 'settings' | 'admin' | 'subscriptions'>(() => {
     if (typeof window !== 'undefined') {
       const rootEl = document.getElementById('root');
       if (rootEl?.dataset?.view === 'feedback') return 'feedback';
+      if (rootEl?.dataset?.view === 'subscriptions') return 'subscriptions';
       const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
       if (pathSlug === 'feedback') return 'feedback';
+      if (pathSlug === 'profile') return 'profile';
+      if (pathSlug === 'settings') return 'settings';
+      if (pathSlug === 'admin') return 'admin';
+      if (pathSlug === 'subscriptions' || pathSlug === 'pricing') return 'subscriptions';
     }
     return 'studio';
   });
@@ -343,16 +349,20 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     const syncFromLocation = () => {
       const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
-      if (pathSlug === 'feedback') {
+      if (pathSlug === 'feedback' || pathSlug === 'profile' || pathSlug === 'settings' || pathSlug === 'admin' || pathSlug === 'subscriptions' || pathSlug === 'pricing') {
         setActivePlatformToolId(null);
         setActiveCategoryView(null);
         setIsDirectoryOpen(false);
         setIsAboutOpen(false);
-        setActiveView('feedback');
+        setActiveView(
+          pathSlug === 'pricing'
+            ? 'subscriptions'
+            : (pathSlug as 'feedback' | 'profile' | 'settings' | 'admin' | 'subscriptions')
+        );
         return;
       }
       setActiveView('studio');
-      if (!pathSlug || pathSlug === 'index') {
+      if (!pathSlug || pathSlug === 'index' || pathSlug === 'free-features') {
         setActivePlatformToolId(null);
         setActiveCategoryView(null);
         setIsDirectoryOpen(false);
@@ -360,21 +370,27 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const match = window.location.hash.match(/tool=([a-z0-9-]+)/i);
         const qTool = new URLSearchParams(window.location.search).get('tool');
         setIsHomeLanding(!(match?.[1] || qTool));
+        if (pathSlug === 'free-features') {
+          setTimeout(() => {
+            document.getElementById('free-features')?.scrollIntoView({ behavior: 'smooth' });
+          }, 80);
+        }
         return;
       }
-      if (pathSlug === 'tools') {
+      if (pathSlug === 'tools' || pathSlug === 'features') {
         setActivePlatformToolId(null);
         setActiveCategoryView(null);
         setIsDirectoryOpen(true);
         setIsAboutOpen(false);
         return;
       }
-      if (pathSlug === 'help') {
+      if (pathSlug === 'help' || pathSlug === 'help/user-guides') {
         setActivePlatformToolId(null);
         setActiveCategoryView(null);
         setIsDirectoryOpen(false);
         setIsAboutOpen(false);
         setIsHomeLanding(true);
+        setHelpTab(pathSlug === 'help/user-guides' ? 'features' : 'overview');
         setIsHelpOpen(true);
         return;
       }
@@ -412,12 +428,18 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isHelpOpen, setIsHelpOpen] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
-      return pathSlug === 'help';
+      return pathSlug === 'help' || pathSlug === 'help/user-guides';
     }
     return false;
   });
   const [helpToolId, setHelpToolId] = useState<string | null>(null);
-  const [helpTab, setHelpTab] = useState<'overview' | 'features' | 'formats' | 'faq'>('overview');
+  const [helpTab, setHelpTab] = useState<'overview' | 'features' | 'formats' | 'faq'>(() => {
+    if (typeof window !== 'undefined') {
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug === 'help/user-guides') return 'features';
+    }
+    return 'overview';
+  });
   const openHelpGuide = useCallback((toolId?: string, tab?: 'overview' | 'features' | 'formats' | 'faq') => {
     setHelpToolId(toolId || null);
     setHelpTab(tab || (toolId ? 'features' : 'overview'));
@@ -425,10 +447,36 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
   const closeHelpGuide = useCallback(() => {
     setIsHelpOpen(false);
-    if (typeof window !== 'undefined' && window.location.pathname.replace(/^\/+|(\.html)$/g, '') === 'help') {
-      try { window.history.pushState(null, '', '/'); } catch {}
+    if (typeof window !== 'undefined') {
+      const slug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (slug === 'help' || slug === 'help/user-guides') {
+        try { window.history.pushState(null, '', '/'); } catch { }
+      }
     }
   }, []);
+
+  // Dynamically sync title, meta description, canonical, robots, and JSON-LD across all 88 SPA routes
+  useEffect(() => {
+    syncDocumentSeo({
+      activeView,
+      activePlatformToolId,
+      activeCategoryView,
+      isDirectoryOpen,
+      isAboutOpen,
+      isHelpOpen,
+      isHomeLanding,
+      activeUtilityId,
+    });
+  }, [
+    activeView,
+    activePlatformToolId,
+    activeCategoryView,
+    isDirectoryOpen,
+    isAboutOpen,
+    isHelpOpen,
+    isHomeLanding,
+    activeUtilityId,
+  ]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [worker, setWorker] = useState<Worker | null>(null);
 
@@ -452,7 +500,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const parsed = JSON.parse(stored);
         return Array.isArray(parsed) ? parsed.length : 0;
       }
-    } catch {}
+    } catch { }
     return 0;
   });
 
@@ -483,7 +531,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         localStorage.setItem(OPFS_SESSION_MANIFEST_KEY, JSON.stringify(manifest));
         setSavedSessionCount(manifest.length);
-      } catch {}
+      } catch { }
     }
   }, [images]);
 
@@ -493,7 +541,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       localStorage.removeItem(LEGACY_OPFS_MANIFEST_KEY);
       setSavedSessionCount(0);
       clearOPFSWorkspace();
-    } catch {}
+    } catch { }
   }, []);
 
   const restoreSavedSession = useCallback(async () => {
@@ -705,7 +753,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     if (newItems.length > 0) {
       setImages(prev => [...prev, ...newItems]);
-      
+
       // Initialize history stack for every image
       setHistoryMap(hPrev => {
         const nextH = { ...hPrev };
@@ -765,7 +813,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const steps = hPrev[id] || [];
       steps.forEach(step => {
         if (step.url) {
-          try { URL.revokeObjectURL(step.url); } catch {}
+          try { URL.revokeObjectURL(step.url); } catch { }
         }
       });
       const nextH = { ...hPrev };
@@ -816,7 +864,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       Object.values(hPrev).forEach(steps => {
         steps.forEach(step => {
           if (step.url) {
-            try { URL.revokeObjectURL(step.url); } catch {}
+            try { URL.revokeObjectURL(step.url); } catch { }
           }
         });
       });
@@ -895,7 +943,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         sW = b.width;
         sH = b.height;
         b.close();
-      } catch {}
+      } catch { }
       const updatedMeta = await parseImageMetadata(strippedBlob);
       return { blob: strippedBlob, size: strippedBlob.size, width: sW, height: sH, extraData: { afterMetadata: updatedMeta } };
     }
@@ -937,7 +985,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         pW = b.width;
         pH = b.height;
         b.close();
-      } catch {}
+      } catch { }
       return { blob: converted, size: converted.size, width: pW, height: pH };
     }
 
@@ -953,7 +1001,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         pW = b.width;
         pH = b.height;
         b.close();
-      } catch {}
+      } catch { }
       return { blob: rasterBlob, size: rasterBlob.size, width: pW, height: pH };
     }
 
@@ -988,7 +1036,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
           const bmp = await createImageBitmap(other.blob);
           extraBitmaps.push(bmp);
           transferables.push(bmp);
-        } catch {}
+        } catch { }
       }
     }
 
@@ -998,7 +1046,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         logoBmp = await createImageBitmap(effectiveParams.logoBlob);
         transferables.push(logoBmp);
-      } catch {}
+      } catch { }
     }
 
     const taskId = 'task_' + Math.random().toString(36).substring(2, 9);
@@ -1046,7 +1094,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       pWidth = resBitmap.width;
       pHeight = resBitmap.height;
       resBitmap.close();
-    } catch {}
+    } catch { }
 
     return {
       blob: result.blob,
@@ -1100,7 +1148,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setImages(prev => prev.map(img => {
       if (img.id === targetId && img.processedBlob) {
         const nextUrl = URL.createObjectURL(img.processedBlob);
-        
+
         // Push step onto multi-step history stack
         const stepName = UTILITIES.find(u => u.id === activeUtilityId)?.name || activeUtilityId;
         const newStep: HistoryStep = {
@@ -1118,12 +1166,12 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         setHistoryMap(hPrev => {
           const currentList = hPrev[targetId] || [];
           const currentIdx = historyIndexMap[targetId] !== undefined ? historyIndexMap[targetId] : currentList.length - 1;
-          
+
           // Revoke any redone steps that are being overwritten
           const discarded = currentList.slice(currentIdx + 1);
           discarded.forEach(step => {
             if (step.url && step.url !== img.url) {
-              try { URL.revokeObjectURL(step.url); } catch {}
+              try { URL.revokeObjectURL(step.url); } catch { }
             }
           });
 
@@ -1467,7 +1515,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setIsDirectoryOpen(false);
     setIsAboutOpen(false);
     if (typeof window !== 'undefined' && window.history?.pushState) {
-      try { window.history.pushState(null, '', '/'); } catch {}
+      try { window.history.pushState(null, '', '/'); } catch { }
     }
   }, []);
 
@@ -1478,7 +1526,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setIsAboutOpen(false);
     setActiveCategoryView(catId);
     if (catId && typeof window !== 'undefined' && window.history?.pushState) {
-      try { window.history.pushState(null, '', `/${catId}`); } catch {}
+      try { window.history.pushState(null, '', `/${catId}`); } catch { }
     }
   }, []);
 
@@ -1501,7 +1549,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setActivePlatformToolId(null);
       selectUtility(resolved.legacyUtilityId);
       if (typeof window !== 'undefined' && window.history?.pushState) {
-        try { window.history.pushState(null, '', `/${slugId}`); } catch {}
+        try { window.history.pushState(null, '', `/${slugId}`); } catch { }
       }
       return;
     }
@@ -1509,7 +1557,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (typeof window !== 'undefined' && window.history?.pushState) {
       try {
         window.history.pushState(null, '', `/${slugId}`);
-      } catch {}
+      } catch { }
     }
   }, [selectUtility]);
 

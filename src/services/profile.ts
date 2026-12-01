@@ -1,217 +1,296 @@
-import { UserProfile, User } from '../types/auth';
 import { User as FirebaseUser } from 'firebase/auth';
+import { PlanHistoryRecord, User, UserProfile } from '../types/auth';
+import type { SubscriptionPlanId } from '../data/subscriptionPlans';
+import {
+  buildCancellationTransition,
+  buildPlanActivationTransition,
+} from '../../server/subscriptionEngine';
 
-const PROFILE_PREFIX = 'zailograph_profile_';
-const LEGACY_PROFILE_PREFIX = 'imazora_profile_';
-const ACTIVE_SESSION_KEY = 'zailograph_user_session';
-const LEGACY_ACTIVE_SESSION_KEY = 'imazora_user_session';
+const LEGACY_KEYS_TO_CLEAR = [
+  'zailograph_user_session',
+  'imazora_user_session',
+  'zailo_graph_user_session',
+];
 
-/**
- * Sanitizes and validates a display name string.
- * - Trims whitespace
- * - Strips unsafe HTML/script tags
- * - Validates length 1..50 characters
- * - Preserves Unicode characters (e.g. international names, accents, emojis)
- */
+export const clearLegacyLocalAccountStorage = (uid?: string): void => {
+  try {
+    for (const k of LEGACY_KEYS_TO_CLEAR) {
+      localStorage.removeItem(k);
+    }
+    if (uid) {
+      localStorage.removeItem(`zailograph_profile_${uid}`);
+      localStorage.removeItem(`imazora_profile_${uid}`);
+      localStorage.removeItem(`zailograph_plan_history_${uid}`);
+    }
+    const keysToRemove: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (
+        key &&
+        (key.startsWith('zailograph_profile_') ||
+          key.startsWith('imazora_profile_') ||
+          key.startsWith('zailograph_plan_history_'))
+      ) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(k => localStorage.removeItem(k));
+  } catch {}
+};
+
 export const sanitizeDisplayName = (name: string): { isValid: boolean; sanitized: string; error?: string } => {
   const trimmed = name.trim();
   if (!trimmed) {
-    return { isValid: false, sanitized: '', error: 'Display name cannot be empty.' };
+    return { isValid: false, sanitized: '', error: 'Full real name cannot be empty.' };
+  }
+  if (trimmed.length < 2) {
+    return { isValid: false, sanitized: trimmed, error: 'Please enter your full real name (at least 2 characters).' };
   }
   if (trimmed.length > 50) {
     return { isValid: false, sanitized: trimmed.slice(0, 50), error: 'Display name cannot exceed 50 characters.' };
   }
-  // Strip dangerous HTML/script characters
   const sanitized = trimmed.replace(/[<>]/g, '');
   if (!sanitized) {
-    return { isValid: false, sanitized: '', error: 'Display name contains invalid characters.' };
+    return { isValid: false, sanitized: '', error: 'Name contains invalid characters.' };
   }
   return { isValid: true, sanitized };
 };
 
-/**
- * Retrieve saved profile for a given Firebase User UID
- */
-export const getUserProfile = (uid: string): UserProfile | null => {
-  try {
-    const raw = localStorage.getItem(`${PROFILE_PREFIX}${uid}`) || localStorage.getItem(`${LEGACY_PROFILE_PREFIX}${uid}`);
-    if (!raw) return null;
-    return JSON.parse(raw) as UserProfile;
-  } catch (err) {
-    console.warn('Failed to parse user profile from localStorage:', err);
-    return null;
-  }
-};
-
-/**
- * Save user profile to persistent localStorage
- */
-export const saveUserProfile = (profile: UserProfile): void => {
-  try {
-    localStorage.setItem(`${PROFILE_PREFIX}${profile.id}`, JSON.stringify(profile));
-    // Also update current active session
-    localStorage.setItem(ACTIVE_SESSION_KEY, JSON.stringify(mapProfileToUser(profile)));
-  } catch (err) {
-    console.warn('Failed to save user profile to localStorage:', err);
-  }
-};
-
-/**
- * Map a UserProfile object to the runtime User type
- */
 export const mapProfileToUser = (profile: UserProfile): User => {
+  const effectiveStatus = profile.currentPlanStatus || 'none';
+  const effectivePlanId = profile.currentPlanId || null;
+  const activeTier =
+    effectiveStatus === 'active' && effectivePlanId
+      ? effectivePlanId
+      : 'free';
+
   return {
     id: profile.id,
-    email: profile.email,
-    name: profile.display_name,
-    display_name: profile.display_name,
+    email: profile.email || profile.googleEmail || '',
+    name: profile.realName || profile.display_name || profile.google_name || '',
+    realName: profile.realName || '',
+    display_name: profile.display_name || profile.realName || profile.google_name || '',
     google_name: profile.google_name,
     avatarUrl: profile.avatar_url,
-    onboarding_completed: profile.onboarding_completed,
+    phoneNumber: profile.phoneNumber || '',
+    phoneVerified: Boolean(profile.phoneVerified),
+    profileCompleted: Boolean(profile.profileCompleted && profile.realName?.trim() && profile.phoneNumber?.trim()),
+    onboarding_completed: Boolean(profile.onboarding_completed && profile.realName?.trim() && profile.phoneNumber?.trim()),
     createdAt: profile.created_at,
     updatedAt: profile.updated_at,
-    tier: 'free_registered',
+    lastLoginAt: profile.lastLoginAt,
+    tier: activeTier,
+    currentPlanId: effectivePlanId,
+    currentPlanName: profile.currentPlanName || 'Free Plan (10 Permanent Tools)',
+    currentPlanPrice: profile.currentPlanPrice || 0,
+    currentPlanStatus: effectiveStatus,
+    currentPlanStartedAt: profile.currentPlanStartedAt || null,
+    currentPlanExpiresAt: profile.currentPlanExpiresAt || null,
+    currentPlanMonthNumber: profile.currentPlanMonthNumber || 0,
+    cancellationMode: profile.cancellationMode || 'none',
+    cancellationRequestedAt: profile.cancellationRequestedAt || null,
+    cancellationReason: profile.cancellationReason || null,
+    totalPlanSelections: profile.totalPlanSelections || 0,
+    totalAccountMonths: profile.totalAccountMonths || 0,
+    isAdmin: Boolean(profile.isAdmin),
   };
 };
 
 /**
- * Synchronize Firebase authenticated user with local profile.
- * - If profile exists: preserves existing display_name, updates email and avatar.
- * - If profile does not exist: creates new profile with onboarding_completed: false.
+ * Builds or merges a complete UserProfile solely from Firebase Auth + remote Firebase DB record.
  */
-export const createOrSyncProfile = (fbUser: FirebaseUser): { profile: UserProfile; isNewUser: boolean } => {
-  const existing = getUserProfile(fbUser.uid);
+export const mergeFirebaseAuthAndRemoteProfile = (
+  fbUser: FirebaseUser,
+  remoteProfile: UserProfile | null
+): { profile: UserProfile; isNewAccount: boolean } => {
   const now = new Date().toISOString();
-
   const googleName = fbUser.displayName || fbUser.email?.split('@')[0] || 'Google User';
-  const realEmail = fbUser.email || '';
-  const photoUrl = fbUser.photoURL || undefined;
+  const realEmail = fbUser.email || remoteProfile?.email || '';
+  const photoUrl = fbUser.photoURL || remoteProfile?.avatar_url || '';
 
-  // Determine if this user already signed up previously:
-  // 1. Existing local profile already completed onboarding
-  // 2. Existing local profile has a saved display name
-  // 3. Firebase account metadata creation time is earlier than the last sign-in time by >10s
-  const isPreviouslyRegistered = !!(
-    existing?.onboarding_completed ||
-    (existing?.display_name && existing.display_name.trim().length > 0 && existing.display_name !== googleName) ||
-    (fbUser.metadata?.creationTime &&
-      fbUser.metadata?.lastSignInTime &&
-      new Date(fbUser.metadata.creationTime).getTime() < new Date(fbUser.metadata.lastSignInTime).getTime() - 10000)
-  );
+  if (remoteProfile) {
+    const resolvedPhone = fbUser.phoneNumber || remoteProfile.phoneNumber || '';
+    const resolvedRealName = (remoteProfile.realName || '').trim();
+    const isCompleted = Boolean(resolvedRealName && resolvedPhone.trim());
 
-  if (existing) {
-    // Returning user: update latest Google credentials while strictly preserving custom display name
-    const updated: UserProfile = {
-      ...existing,
-      email: realEmail || existing.email,
+    const merged: UserProfile = {
+      ...remoteProfile,
+      id: fbUser.uid,
+      uid: fbUser.uid,
+      email: realEmail,
+      googleEmail: realEmail || remoteProfile.googleEmail || '',
       google_name: googleName,
-      avatar_url: photoUrl || existing.avatar_url,
-      onboarding_completed: isPreviouslyRegistered ? true : existing.onboarding_completed,
+      avatar_url: photoUrl,
+      realName: resolvedRealName,
+      display_name: resolvedRealName || remoteProfile.display_name || googleName,
+      phoneNumber: resolvedPhone,
+      phoneVerified: Boolean(fbUser.phoneNumber || remoteProfile.phoneVerified),
+      profileCompleted: isCompleted,
+      onboarding_completed: isCompleted,
+      created_at: remoteProfile.created_at || fbUser.metadata?.creationTime || now,
+      lastLoginAt: now,
       updated_at: now,
+      currentPlanId: remoteProfile.currentPlanId || null,
+      currentPlanName: remoteProfile.currentPlanName || 'Free Plan (10 Permanent Tools)',
+      currentPlanPrice: remoteProfile.currentPlanPrice || 0,
+      currentPlanStatus: remoteProfile.currentPlanStatus || 'none',
+      currentPlanStartedAt: remoteProfile.currentPlanStartedAt || null,
+      currentPlanExpiresAt: remoteProfile.currentPlanExpiresAt || null,
+      currentPlanMonthNumber: remoteProfile.currentPlanMonthNumber || 0,
+      cancellationMode: remoteProfile.cancellationMode || 'none',
+      cancellationRequestedAt: remoteProfile.cancellationRequestedAt || null,
+      cancellationReason: remoteProfile.cancellationReason || null,
+      totalPlanSelections: remoteProfile.totalPlanSelections || 0,
+      totalAccountMonths: remoteProfile.totalAccountMonths || 0,
     };
-    saveUserProfile(updated);
-    return {
-      profile: updated,
-      isNewUser: !isPreviouslyRegistered,
-    };
+    return { profile: merged, isNewAccount: false };
   }
 
-  // User profile not found in current localStorage:
-  // If they previously registered (e.g. established Firebase account), mark onboarding completed
-  const newProfile: UserProfile = {
+  const initialProfile: UserProfile = {
     id: fbUser.uid,
+    uid: fbUser.uid,
     email: realEmail,
+    googleEmail: realEmail,
     google_name: googleName,
     avatar_url: photoUrl,
     display_name: googleName,
-    onboarding_completed: isPreviouslyRegistered,
+    realName: '',
+    phoneNumber: fbUser.phoneNumber || '',
+    phoneVerified: Boolean(fbUser.phoneNumber),
+    profileCompleted: false,
+    onboarding_completed: false,
     created_at: fbUser.metadata?.creationTime || now,
     updated_at: now,
+    lastLoginAt: now,
+    currentPlanId: null,
+    currentPlanName: 'Free Plan (10 Permanent Tools)',
+    currentPlanPrice: 0,
+    currentPlanStatus: 'none',
+    currentPlanStartedAt: null,
+    currentPlanExpiresAt: null,
+    currentPlanMonthNumber: 0,
+    cancellationMode: 'none',
+    cancellationRequestedAt: null,
+    cancellationReason: null,
+    totalPlanSelections: 0,
+    totalAccountMonths: 0,
   };
 
-  saveUserProfile(newProfile);
+  return { profile: initialProfile, isNewAccount: true };
+};
+
+export const applyIdentityToProfile = (
+  base: UserProfile,
+  params: {
+    email?: string;
+    googleName?: string;
+    avatarUrl?: string;
+    realName: string;
+    phoneNumber: string;
+  }
+): UserProfile => {
+  const now = new Date().toISOString();
   return {
-    profile: newProfile,
-    isNewUser: !isPreviouslyRegistered,
+    ...base,
+    email: params.email || base.email,
+    googleEmail: params.email || base.googleEmail || base.email,
+    google_name: params.googleName || base.google_name,
+    avatar_url: params.avatarUrl ?? base.avatar_url,
+    realName: params.realName,
+    display_name: params.realName,
+    phoneNumber: params.phoneNumber,
+    profileCompleted: Boolean(params.realName.trim() && params.phoneNumber.trim()),
+    onboarding_completed: Boolean(params.realName.trim() && params.phoneNumber.trim()),
+    lastLoginAt: now,
+    updated_at: now,
   };
 };
 
-/**
- * Complete onboarding by setting a custom display name or adopting the Google fallback.
- */
-export const completeOnboarding = (uid: string, customName?: string): UserProfile | null => {
-  const profile = getUserProfile(uid);
-  if (!profile) return null;
+export const computePlanActivationState = (
+  existingProfile: UserProfile,
+  existingHistory: PlanHistoryRecord[],
+  planId: SubscriptionPlanId
+): {
+  profile: UserProfile;
+  history: PlanHistoryRecord[];
+  newHistoryRecord: PlanHistoryRecord;
+  supersededPreviousRecordId?: string;
+} => {
+  const activeRec =
+    existingHistory.find(h => h.status === 'active' || h.status === 'scheduled_cancel') || null;
+  const newRecordId = `rec_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 
-  let effectiveName = profile.google_name || profile.email.split('@')[0] || 'Zailo Graph Creator';
-  if (customName && customName.trim()) {
-    const { isValid, sanitized } = sanitizeDisplayName(customName);
-    if (isValid && sanitized) {
-      effectiveName = sanitized;
-    }
-  }
+  const transition = buildPlanActivationTransition({
+    userProfile: existingProfile,
+    planId,
+    now: new Date(),
+    activeHistoryRecord: activeRec,
+    newRecordId,
+  });
 
-  const updated: UserProfile = {
-    ...profile,
-    display_name: effectiveName,
-    onboarding_completed: true,
-    updated_at: new Date().toISOString(),
+  const nextProfile: UserProfile = {
+    ...existingProfile,
+    ...transition.updatedUserFields,
   };
 
-  saveUserProfile(updated);
-  return updated;
-};
+  const nextHistory: PlanHistoryRecord[] = [
+    transition.newHistoryRecord,
+    ...existingHistory.map(item =>
+      item.id === transition.supersededPreviousRecordId
+        ? {
+            ...item,
+            status: 'superseded' as const,
+            cancellationDate: transition.newHistoryRecord.activationDate,
+            cancellationReason: `Switched immediately to ${transition.newHistoryRecord.planName}`,
+          }
+        : item
+    ),
+  ];
 
-/**
- * Update display name for an existing user
- */
-export const updateProfileDisplayName = (uid: string, newName: string): UserProfile | null => {
-  const profile = getUserProfile(uid);
-  if (!profile) return null;
-
-  const { isValid, sanitized, error } = sanitizeDisplayName(newName);
-  if (!isValid || !sanitized) {
-    throw new Error(error || 'Invalid display name.');
-  }
-
-  const updated: UserProfile = {
-    ...profile,
-    display_name: sanitized,
-    updated_at: new Date().toISOString(),
+  return {
+    profile: nextProfile,
+    history: nextHistory,
+    newHistoryRecord: transition.newHistoryRecord,
+    supersededPreviousRecordId: transition.supersededPreviousRecordId,
   };
-
-  saveUserProfile(updated);
-  return updated;
 };
 
-/**
- * Delete profile data when an account is deleted
- */
-export const deleteStoredUserProfile = (uid: string): void => {
-  try {
-    localStorage.removeItem(`${PROFILE_PREFIX}${uid}`);
-    localStorage.removeItem(`${LEGACY_PROFILE_PREFIX}${uid}`);
-    localStorage.removeItem(ACTIVE_SESSION_KEY);
-    localStorage.removeItem(LEGACY_ACTIVE_SESSION_KEY);
-    localStorage.removeItem('zailo_graph_user_session');
-  } catch (err) {
-    console.warn('Failed to delete user profile from localStorage:', err);
-  }
-};
+export const computePlanCancellationState = (
+  existingProfile: UserProfile,
+  existingHistory: PlanHistoryRecord[],
+  mode: 'immediate' | 'at_expiry',
+  reason?: string
+): {
+  profile: UserProfile;
+  history: PlanHistoryRecord[];
+  recordIdToUpdate?: string;
+  updatedHistoryPatch?: Partial<PlanHistoryRecord>;
+} => {
+  const activeRec =
+    existingHistory.find(h => h.status === 'active' || h.status === 'scheduled_cancel') || null;
 
-/**
- * Retrieve cached active session on app startup
- */
-export const getActiveSession = (): User | null => {
-  try {
-    const raw = 
-      localStorage.getItem(ACTIVE_SESSION_KEY) || 
-      localStorage.getItem(LEGACY_ACTIVE_SESSION_KEY) || 
-      localStorage.getItem('zailo_graph_user_session');
-    if (!raw) return null;
-    return JSON.parse(raw) as User;
-  } catch {
-    return null;
-  }
-};
+  const cancelTx = buildCancellationTransition({
+    userProfile: existingProfile,
+    mode,
+    reason,
+    now: new Date(),
+    activeHistoryRecord: activeRec,
+  });
 
+  const nextProfile: UserProfile = {
+    ...existingProfile,
+    ...cancelTx.updatedUserFields,
+  };
+  const nextHistory: PlanHistoryRecord[] = existingHistory.map(item =>
+    item.id === cancelTx.recordIdToUpdate
+      ? { ...item, ...cancelTx.updatedHistoryPatch }
+      : item
+  );
+
+  return {
+    profile: nextProfile,
+    history: nextHistory,
+    recordIdToUpdate: cancelTx.recordIdToUpdate,
+    updatedHistoryPatch: cancelTx.updatedHistoryPatch,
+  };
+};

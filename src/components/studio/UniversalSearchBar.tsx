@@ -4,10 +4,11 @@ import {
   POPULAR_PLATFORM_TOOLS,
   getPlatformCategoryById,
   getPlatformToolById,
-  isUnifiedStudioTool,
   searchPlatformTools,
 } from '../../data/platformTools';
-import { ToolCategoryIcon } from '../ui/DesignSystem';
+import { getRequiredPlanForTool } from '../../data/subscriptionPlans';
+import { useAuth } from '../../context/AuthContext';
+import { FeaturePlanBadge, ToolCategoryIcon } from '../ui/DesignSystem';
 import { Search, X, ArrowRight, CornerDownLeft, Clock } from 'lucide-react';
 
 const RECENT_TOOLS_KEY = 'zailograph_recent_searched_tools_v1';
@@ -25,6 +26,7 @@ export const UniversalSearchBar: React.FC<UniversalSearchBarProps> = ({
   autoFocus = false,
   className = '',
 }) => {
+  const { isUtilityUnlocked, startPlanSelection } = useAuth();
   const [query, setQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -88,6 +90,10 @@ export const UniversalSearchBar: React.FC<UniversalSearchBarProps> = ({
     try { localStorage.setItem(RECENT_TOOLS_KEY, JSON.stringify(updated)); } catch {}
     setQuery('');
     setIsOpen(false);
+    if (!isUtilityUnlocked(tool.id)) {
+      startPlanSelection(getRequiredPlanForTool(tool.id));
+      return;
+    }
     onSelectTool(tool);
   };
 
@@ -211,11 +217,7 @@ export const UniversalSearchBar: React.FC<UniversalSearchBarProps> = ({
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        {isUnifiedStudioTool(tool) && (
-                          <span className="hidden md:inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-950/70 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
-                            Unified Studio
-                          </span>
-                        )}
+                        <FeaturePlanBadge toolId={tool.id} />
                         <span className="hidden sm:inline-block text-xs font-mono px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300">
                           {tool.outputLabel}
                         </span>

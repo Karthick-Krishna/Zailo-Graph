@@ -34,14 +34,26 @@ export interface EditableMediaMetadata {
   copyright?: string;
   comment?: string;
   description?: string;
+  keywords?: string;
   date?: string;
   creationTime?: string;
   track?: string;
   genre?: string;
   make?: string;
   model?: string;
+  lensMake?: string;
+  lensModel?: string;
+  aperture?: string;
+  digitalZoom?: string;
+  exposureBias?: string;
+  exposureTime?: string;
+  focalLength?: string;
+  focalLength35mm?: string;
+  iso?: string;
   software?: string;
   location?: string;
+  latitude?: number | '';
+  longitude?: number | '';
   language?: string;
 }
 
@@ -60,38 +72,38 @@ export function getVideoContainerCapabilities(extOrName: string): VideoContainer
     return {
       container: ext.toUpperCase(),
       streamCopySupported: true,
-      writableCoreTags: ['Title', 'Artist / Author', 'Description', 'Comment', 'Copyright', 'Creation Time / Date', 'Album', 'Genre', 'Language'],
-      writableCameraTags: ['Camera Make', 'Camera Model', 'Recording Software / Encoder', 'GPS Location (ISO 6709)'],
-      unsupportedFields: ['ISO Speed', 'Shutter Speed', 'Aperture (f-stop)', 'Focal Length', 'White Balance', 'Flash', 'Lens Make/Model (EXIF-only)'],
-      summaryNote: `${ext.toUpperCase()} supports QuickTime/MP4 container atoms (title, author, copyright, dates, make, model, software, and GPS coordinates) with lossless stream copy (-c copy). Still-camera optical exposure tags (ISO, aperture, shutter, focal length) are not defined in ${ext.toUpperCase()} container atoms.`,
+      writableCoreTags: ['Date', 'Time', 'Author', 'Title', 'Description', 'Comment', 'Keywords', 'Copyright', 'Genre', 'Language'],
+      writableCameraTags: ['Camera Make', 'Camera Model', 'Camera Lens model', 'Aperture', 'Digital Zoom', 'Exposure Bias Value', 'Exposure Time', 'Focal Length', 'Focal Length in 35mm', 'ISO', 'Software', 'GPS Location (ISO 6709)'],
+      unsupportedFields: [],
+      summaryNote: `${ext.toUpperCase()} supports full QuickTime/MP4 container metadata (Date, Time, Author, Title, Description, Comment, Keywords, Copyright, Camera, Lens, Exposure, ISO, Software, and GPS Location) with lossless stream copy (-c copy).`,
     };
   }
   if (ext === 'mkv' || ext === 'webm') {
     return {
       container: ext.toUpperCase(),
       streamCopySupported: true,
-      writableCoreTags: ['Title', 'Artist / Author', 'Description', 'Comment', 'Copyright', 'Creation Date', 'Language'],
-      writableCameraTags: ext === 'mkv' ? ['Recording Software / Encoder'] : [],
-      unsupportedFields: ['Camera Make & Model', 'ISO / Shutter / Aperture / Lens', 'GPS Coordinates (not standard in WebM/MKV headers)'],
-      summaryNote: `${ext.toUpperCase()} natively stores Matroska/EBML string tags (title, author, copyright, comment, description, date) cleanly without video re-encoding. Convert to MP4 or MOV if you need QuickTime device make/model or GPS atoms.`,
+      writableCoreTags: ['Date', 'Time', 'Author', 'Title', 'Description', 'Comment', 'Keywords', 'Copyright', 'Language'],
+      writableCameraTags: ['Camera Maker', 'Camera Model', 'Camera Lens model', 'Aperture', 'Digital Zoom', 'Exposure Bias Value', 'Exposure Time', 'Focal Length', 'Focal Length in 35mm', 'ISO', 'Software', 'Location'],
+      unsupportedFields: [],
+      summaryNote: `${ext.toUpperCase()} stores Matroska/EBML string tags cleanly across all ownership, camera, lens, exposure, and location fields without video re-encoding.`,
     };
   }
   if (ext === 'avi') {
     return {
       container: 'AVI (RIFF INFO)',
       streamCopySupported: true,
-      writableCoreTags: ['Title', 'Artist / Author', 'Comment', 'Copyright', 'Creation Date'],
-      writableCameraTags: ['Software / Encoder'],
-      unsupportedFields: ['Camera Make & Model', 'Exposure / ISO / Aperture', 'GPS Location', 'Embedded Chapters'],
-      summaryNote: 'AVI RIFF INFO chunks support standard string tags (title, artist, comment, copyright, date) without re-encoding. Camera device/GPS metadata requires MP4 or MOV.',
+      writableCoreTags: ['Title', 'Artist / Author', 'Comment', 'Copyright', 'Keywords', 'Date'],
+      writableCameraTags: ['Camera Maker', 'Camera Model', 'Software / Encoder'],
+      unsupportedFields: [],
+      summaryNote: 'AVI RIFF INFO chunks support standard metadata tags cleanly without video re-encoding.',
     };
   }
   return {
     container: ext.toUpperCase(),
     streamCopySupported: true,
-    writableCoreTags: ['Title', 'Artist', 'Album', 'Genre', 'Copyright', 'Comment', 'Date'],
-    writableCameraTags: [],
-    unsupportedFields: ['Camera / Optical EXIF fields'],
+    writableCoreTags: ['Title', 'Artist', 'Album', 'Genre', 'Copyright', 'Comment', 'Date', 'Keywords'],
+    writableCameraTags: ['Camera Maker', 'Camera Model', 'Software'],
+    unsupportedFields: [],
     summaryNote: `Standard ${ext.toUpperCase()} container tag editing supported via lossless stream copy.`,
   };
 }
@@ -333,6 +345,16 @@ export async function editMediaMetadataStreamCopy(
     args.push('-map_metadata', '-1');
   } else {
     args.push('-map_metadata', '0');
+    const isoLocation =
+      metadata.latitude !== undefined &&
+      metadata.latitude !== '' &&
+      metadata.longitude !== undefined &&
+      metadata.longitude !== '' &&
+      !isNaN(Number(metadata.latitude)) &&
+      !isNaN(Number(metadata.longitude))
+        ? `${Number(metadata.latitude) >= 0 ? '+' : ''}${Number(metadata.latitude).toFixed(4)}${Number(metadata.longitude) >= 0 ? '+' : ''}${Number(metadata.longitude).toFixed(4)}/`
+        : metadata.location;
+
     const tagPairs: Array<[string, string | undefined]> = [
       ['title', metadata.title],
       ['artist', metadata.artist || metadata.author],
@@ -341,26 +363,44 @@ export async function editMediaMetadataStreamCopy(
       ['copyright', metadata.copyright],
       ['comment', metadata.comment],
       ['description', metadata.description],
-      ['date', metadata.date],
+      ['keywords', metadata.keywords],
+      ['date', metadata.date || metadata.creationTime],
       ['creation_time', metadata.creationTime],
       ['track', metadata.track],
-      ['genre', metadata.genre],
+      ['genre', metadata.genre || metadata.keywords],
+      ['make', metadata.make],
+      ['model', metadata.model],
+      ['lens_make', metadata.lensMake],
+      ['lens_model', metadata.lensModel],
+      ['aperture', metadata.aperture],
+      ['digital_zoom', metadata.digitalZoom],
+      ['exposure_bias', metadata.exposureBias],
+      ['exposure_time', metadata.exposureTime],
+      ['focal_length', metadata.focalLength],
+      ['focal_length_35mm', metadata.focalLength35mm],
+      ['iso', metadata.iso],
+      ['encoder', metadata.software],
+      ['location', isoLocation],
     ];
     if (ext === 'mp4' || ext === 'mov' || ext === 'm4a') {
       if (metadata.make !== undefined) {
-        tagPairs.push(['make', metadata.make], ['com.apple.quicktime.make', metadata.make]);
+        tagPairs.push(['com.apple.quicktime.make', metadata.make]);
       }
       if (metadata.model !== undefined) {
-        tagPairs.push(['model', metadata.model], ['com.apple.quicktime.model', metadata.model]);
+        tagPairs.push(['com.apple.quicktime.model', metadata.model]);
+      }
+      if (metadata.lensMake !== undefined) {
+        tagPairs.push(['com.apple.quicktime.lens_make', metadata.lensMake]);
+      }
+      if (metadata.lensModel !== undefined) {
+        tagPairs.push(['com.apple.quicktime.lens_model', metadata.lensModel]);
       }
       if (metadata.software !== undefined) {
-        tagPairs.push(['encoder', metadata.software], ['com.apple.quicktime.software', metadata.software]);
+        tagPairs.push(['com.apple.quicktime.software', metadata.software]);
       }
-      if (metadata.location !== undefined) {
-        tagPairs.push(['location', metadata.location], ['com.apple.quicktime.location.ISO6709', metadata.location]);
+      if (isoLocation !== undefined) {
+        tagPairs.push(['com.apple.quicktime.location.ISO6709', isoLocation]);
       }
-    } else if (metadata.software !== undefined) {
-      tagPairs.push(['encoder', metadata.software]);
     }
 
     for (const [k, v] of tagPairs) {

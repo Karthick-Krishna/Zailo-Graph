@@ -117,7 +117,30 @@ export const Footer: React.FC<FooterProps> = ({
                 }}
                 className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
               >
-                Explore All Features
+                All Features
+              </a>
+            </li>
+            <li>
+              <a
+                href="/free-features"
+                onClick={(e) => {
+                  const el = document.getElementById('free-features');
+                  if (el) {
+                    e.preventDefault();
+                    el.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
+              >
+                Free Features (10 Tools)
+              </a>
+            </li>
+            <li>
+              <a
+                href="/subscriptions"
+                className="hover:text-blue-600 dark:hover:text-blue-400 transition block py-0.5"
+              >
+                Subscriptions (Zailo Plus / Premium / Pro)
               </a>
             </li>
             <li>
@@ -194,7 +217,11 @@ export const Footer: React.FC<FooterProps> = ({
 
       <div className="pt-6 border-t border-neutral-200/70 dark:border-neutral-800 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-neutral-500 dark:text-neutral-400">
         <span>&copy; {new Date().getFullYear()} Zailo Graph &middot; by Coralgenz and Zorquelz</span>
-        <span>All tools work privately in your browser without storing files on remote servers.</span>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <span>All tools work privately in your browser without storing files on remote servers.</span>
+          <a href="/sitemap.xml" className="hover:text-blue-600 dark:hover:text-blue-400 underline-offset-2 hover:underline">Sitemap</a>
+          <a href="/llms.txt" className="hover:text-blue-600 dark:hover:text-blue-400 underline-offset-2 hover:underline">LLMs.txt</a>
+        </div>
       </div>
 
       {/* Accessible Modal */}

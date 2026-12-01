@@ -57,16 +57,24 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
     const exifIfd = piexifData?.Exif || {};
     const gpsIfd = piexifData?.GPS || {};
 
-    const rawMake = raw.Make || zeroth[piexif.ImageIFD.Make];
-    const rawModel = raw.Model || zeroth[piexif.ImageIFD.Model];
+    const rawMake = raw.Make || zeroth[piexif.ImageIFD.Make] || xmpSeg?.Make || pngTextTags['Camera Make'];
+    const rawModel = raw.Model || zeroth[piexif.ImageIFD.Model] || xmpSeg?.Model || pngTextTags['Camera Model'];
     const rawArtist = raw.Artist || zeroth[piexif.ImageIFD.Artist];
     const rawCopyright = raw.Copyright || zeroth[piexif.ImageIFD.Copyright];
     const rawImageDesc = raw.ImageDescription || zeroth[piexif.ImageIFD.ImageDescription];
     const rawSoftware = raw.Software || zeroth[piexif.ImageIFD.Software];
     const rawDate = raw.DateTimeOriginal || raw.CreateDate || exifIfd[piexif.ExifIFD.DateTimeOriginal] || zeroth[piexif.ImageIFD.DateTime];
 
-    let gpsLat = typeof raw.latitude === 'number' ? raw.latitude : undefined;
-    let gpsLon = typeof raw.longitude === 'number' ? raw.longitude : undefined;
+    const decodeRational = (r: any): number | undefined => {
+      if (typeof r === 'number' && !isNaN(r)) return r;
+      if (Array.isArray(r) && r.length === 2 && Number(r[1]) !== 0) return Number(r[0]) / Number(r[1]);
+      return undefined;
+    };
+
+    let gpsLat = typeof raw.latitude === 'number' ? raw.latitude : pngTextTags.Latitude ? Number(pngTextTags.Latitude) : undefined;
+    let gpsLon = typeof raw.longitude === 'number' ? raw.longitude : pngTextTags.Longitude ? Number(pngTextTags.Longitude) : undefined;
+    if (gpsLat !== undefined && isNaN(gpsLat)) gpsLat = undefined;
+    if (gpsLon !== undefined && isNaN(gpsLon)) gpsLon = undefined;
     if ((gpsLat === undefined || gpsLon === undefined) && gpsIfd[piexif.GPSIFD.GPSLatitude]) {
       try {
         const latArr = gpsIfd[piexif.GPSIFD.GPSLatitude];
@@ -138,13 +146,48 @@ export async function parseImageMetadata(file: Blob | File): Promise<ImageMetada
       camera: {
         make: rawMake ? String(rawMake).trim() : undefined,
         model: rawModel ? String(rawModel).trim() : undefined,
-        lensMake: raw.LensMake ? String(raw.LensMake).trim() : undefined,
-        lens: raw.LensModel || raw.Lens ? String(raw.LensModel || raw.Lens).trim() : undefined,
-        focalLength: raw.FocalLength ? `${Number(raw.FocalLength).toFixed(raw.FocalLength % 1 === 0 ? 0 : 1)}mm` : undefined,
-        iso: typeof raw.ISO === 'number' ? raw.ISO : typeof exifIfd[piexif.ExifIFD.ISOSpeedRatings] === 'number' ? exifIfd[piexif.ExifIFD.ISOSpeedRatings] : undefined,
-        aperture: raw.FNumber ? `ƒ/${raw.FNumber}` : undefined,
-        shutterSpeed: typeof raw.ExposureTime === 'number' ? formatExposureTime(raw.ExposureTime) : undefined,
-        exposureCompensation: typeof raw.ExposureCompensation === 'number' ? `${raw.ExposureCompensation >= 0 ? '+' : ''}${raw.ExposureCompensation.toFixed(1)} EV` : undefined,
+        lensMake: raw.LensMake || exifIfd[0xa433] ? String(raw.LensMake || exifIfd[0xa433]).trim() : undefined,
+        lens: pickString(raw.LensModel, raw.Lens, exifIfd[piexif.ExifIFD.LensModel], xmpSeg?.Lens, pngTextTags['Lens Model']) || undefined,
+        focalLength: (() => {
+          const fl = raw.FocalLength ?? decodeRational(exifIfd[piexif.ExifIFD.FocalLength]) ?? (pngTextTags['Focal Length'] ? Number(pngTextTags['Focal Length']) : undefined);
+          return fl !== undefined && !isNaN(Number(fl)) && Number(fl) > 0
+            ? `${Number(fl).toFixed(Number(fl) % 1 === 0 ? 0 : 1)}mm`
+            : undefined;
+        })(),
+        focalLength35mm: (() => {
+          const fl35 = raw.FocalLengthIn35mmFormat ?? raw.FocalLengthIn35mmFilm ?? exifIfd[0xa405] ?? xmpSeg?.FocalLengthIn35mmFilm ?? pngTextTags['Focal Length 35mm'];
+          const n = Number(fl35);
+          return !isNaN(n) && n > 0 ? Math.round(n) : undefined;
+        })(),
+        digitalZoom: (() => {
+          const dz = raw.DigitalZoomRatio ?? decodeRational(exifIfd[0xa404]) ?? xmpSeg?.DigitalZoomRatio ?? pngTextTags['Digital Zoom'];
+          const n = Number(dz);
+          return dz !== undefined && dz !== '' && !isNaN(n) && n > 0 ? `${Number(n.toFixed(2))}x` : undefined;
+        })(),
+        iso: (() => {
+          const isoRaw = raw.ISO ?? exifIfd[piexif.ExifIFD.ISOSpeedRatings] ?? xmpSeg?.ISOSpeedRatings ?? pngTextTags.ISO;
+          const n = Number(isoRaw);
+          return !isNaN(n) && n > 0 ? Math.round(n) : undefined;
+        })(),
+        aperture: (() => {
+          const fn = raw.FNumber ?? decodeRational(exifIfd[piexif.ExifIFD.FNumber]) ?? xmpSeg?.FNumber ?? pngTextTags.Aperture;
+          const n = Number(String(fn ?? '').replace(/[^\d.]/g, ''));
+          return fn !== undefined && fn !== '' && !isNaN(n) && n > 0 ? `ƒ/${n}` : undefined;
+        })(),
+        shutterSpeed: (() => {
+          if (typeof raw.ExposureTime === 'number') return formatExposureTime(raw.ExposureTime);
+          const et = decodeRational(exifIfd[piexif.ExifIFD.ExposureTime]);
+          if (et !== undefined) return formatExposureTime(et);
+          if (pngTextTags['Exposure Time']) return pngTextTags['Exposure Time'];
+          if (xmpSeg?.ExposureTime) return String(xmpSeg.ExposureTime);
+          return undefined;
+        })(),
+        exposureCompensation: (() => {
+          const ev = raw.ExposureCompensation ?? decodeRational(exifIfd[piexif.ExifIFD.ExposureBiasValue]) ?? xmpSeg?.ExposureBiasValue ?? pngTextTags['Exposure Bias'];
+          if (ev === undefined || ev === '') return undefined;
+          const n = Number(String(ev).replace(/[^-\d.]/g, ''));
+          return !isNaN(n) ? `${n >= 0 ? '+' : ''}${n.toFixed(1)} EV` : undefined;
+        })(),
         exposureMode: exposureModeLabel,
         meteringMode: meteringLabel,
         flash: flashLabel,
@@ -189,7 +232,8 @@ function normalizeKeywords(val: any): string[] {
 
 function formatDateValue(val: any): string {
   if (val instanceof Date && !isNaN(val.getTime())) {
-    return val.toISOString();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${val.getFullYear()}-${pad(val.getMonth() + 1)}-${pad(val.getDate())}T${pad(val.getHours())}:${pad(val.getMinutes())}:${pad(val.getSeconds())}`;
   }
   return String(val);
 }

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useSession } from '../../context/SessionContext';
 import { PLATFORM_CATEGORIES, PLATFORM_TOOLS } from '../../data/platformTools';
-import { ToolCategoryIcon } from '../ui/DesignSystem';
+import { GoogleFreeLoginCallout, ToolCategoryIcon } from '../ui/DesignSystem';
 import { ZailoGraphLogo } from '../common/ZailoGraphLogo';
 import { UniversalSearchBar } from '../studio/UniversalSearchBar';
 import {
@@ -27,7 +27,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPalette }) => {
-  const { user, logout, openAuthModal, openSettings } = useAuth();
+  const { user, isAuthInitializing, logout, openAuthModal, openSettings } = useAuth();
   const {
     images,
     clearWorkspace,
@@ -85,7 +85,12 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
     };
   }, []);
 
-  const isHomeActive = !isDirectoryOpen && !activeCategoryView && !isAboutOpen && !activePlatformToolId && activeView !== 'feedback';
+  const isHomeActive =
+    activeView === 'studio' &&
+    !isDirectoryOpen &&
+    !activeCategoryView &&
+    !isAboutOpen &&
+    !activePlatformToolId;
 
   const navItems: Array<{ label: string; href: string; active: boolean; onClick: () => void }> = [
     {
@@ -108,22 +113,31 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
       },
     },
     {
-      label: 'PDF Tools',
-      href: '/pdf-tools',
-      active: activeCategoryView === 'pdf-tools' && activeView !== 'feedback',
-      onClick: () => { selectPlatformCategory('pdf-tools'); setShowMobileMenu(false); },
+      label: 'Free Features',
+      href: '/free-features',
+      active: false,
+      onClick: () => {
+        goHome();
+        setShowMobileMenu(false);
+        try { window.history.pushState(null, '', '/free-features'); } catch {}
+        setTimeout(() => {
+          document.getElementById('free-features')?.scrollIntoView({ behavior: 'smooth' });
+        }, 60);
+      },
     },
     {
-      label: 'Image Tools',
-      href: '/image-tools',
-      active: activeCategoryView === 'image-tools' && activeView !== 'feedback',
-      onClick: () => { selectPlatformCategory('image-tools'); setShowMobileMenu(false); },
-    },
-    {
-      label: 'Video Tools',
-      href: '/video-tools',
-      active: activeCategoryView === 'video-tools' && activeView !== 'feedback',
-      onClick: () => { selectPlatformCategory('video-tools'); setShowMobileMenu(false); },
+      label: 'Subscriptions',
+      href: '/subscriptions',
+      active: activeView === 'subscriptions',
+      onClick: () => {
+        selectPlatformCategory(null);
+        selectPlatformTool(null);
+        setIsDirectoryOpen(false);
+        setIsAboutOpen(false);
+        setActiveView('subscriptions');
+        setShowMobileMenu(false);
+        try { window.history.pushState(null, '', '/subscriptions'); } catch {}
+      },
     },
     {
       label: 'Reviews',
@@ -156,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
   return (
     <>
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200 select-none">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 lg:gap-3">
           {/* Left: Logo */}
           <a
             href="/"
@@ -171,7 +185,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
           </a>
 
           {/* Center: Clean Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-0.5 min-w-0">
             {navItems.slice(0, 2).map(item => (
               <a
                 key={item.label}
@@ -181,7 +195,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                   item.onClick();
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`px-3 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`px-2 xl:px-2.5 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   item.active
                     ? 'bg-blue-50 text-blue-700 font-semibold'
                     : 'text-neutral-700 hover:bg-neutral-100'
@@ -198,7 +212,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                 onClick={() => setShowCategoriesMenu(v => !v)}
                 aria-expanded={showCategoriesMenu}
                 aria-haspopup="menu"
-                className={`px-3 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap inline-flex items-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`px-2 xl:px-2.5 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap inline-flex items-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   activeCategoryView
                     ? 'bg-blue-50 text-blue-700 font-semibold'
                     : 'text-neutral-700 hover:bg-neutral-100'
@@ -253,7 +267,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                   item.onClick();
                 }}
                 aria-current={item.active ? 'page' : undefined}
-                className={`px-3 py-2 rounded-xl text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`px-2 xl:px-2.5 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   item.active
                     ? 'bg-blue-50 text-blue-700 font-semibold'
                     : 'text-neutral-700 hover:bg-neutral-100'
@@ -275,25 +289,34 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                   setShowSearchModal(true);
                 }
               }}
-              className="inline-flex items-center justify-center gap-2 px-2.5 sm:px-3 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[44px] min-h-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[40px] min-h-[40px]"
               aria-label="Search tools"
               title="Search tools (⌘K)"
             >
               <Search className="w-4 h-4 text-blue-600 shrink-0" />
-              <span className="hidden sm:inline text-xs font-semibold">Search</span>
-              <kbd className="hidden md:inline font-mono text-[9px] bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded text-neutral-500">⌘K</kbd>
+              <span className="hidden xl:inline text-xs font-semibold">Search</span>
+              <kbd className="hidden 2xl:inline font-mono text-[9px] bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded text-neutral-500">⌘K</kbd>
             </button>
 
             <button
               type="button"
               onClick={() => openHelpGuide(activePlatformToolId || undefined)}
-              className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-sm font-medium transition cursor-pointer min-w-[44px] min-h-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-sm font-medium transition cursor-pointer min-w-[40px] min-h-[40px]"
               aria-label="Open Help and User Guide"
               title="Help & User Guide for All Features"
             >
               <HelpCircle className="w-4 h-4 shrink-0" />
-              <span className="hidden sm:inline text-xs font-semibold">Help</span>
+              <span className="hidden xl:inline text-xs font-semibold">Help</span>
             </button>
+
+            {!user && isAuthInitializing ? (
+              <span
+                aria-hidden="true"
+                className="hidden sm:inline-flex w-32 h-9 rounded-xl bg-blue-50/80 border border-blue-100 animate-pulse shrink-0"
+              />
+            ) : (
+              <GoogleFreeLoginCallout variant="pill" className="hidden sm:inline-flex" />
+            )}
 
             {images.length > 0 && (
               <div className="hidden sm:flex items-center gap-0.5 px-1 py-0.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
@@ -334,25 +357,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
               </div>
             )}
 
-            {/* Desktop Account Controls */}
-            {!user ? (
-              <div className="hidden md:flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('manual', undefined, undefined, 'sign_in')}
-                  className="px-3.5 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-semibold transition cursor-pointer min-h-[40px]"
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('manual', undefined, undefined, 'sign_up')}
-                  className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition cursor-pointer min-h-[40px]"
-                >
-                  Sign Up
-                </button>
-              </div>
-            ) : (
+            {/* Authenticated Subscription Account Menu (Sign In/Up happens exclusively via Subscription Plans) */}
+            {user && (
               <div className="relative" ref={userMenuRef}>
                 <button
                   type="button"
@@ -382,12 +388,46 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                     <div className="p-2 space-y-1">
                       <button
                         type="button"
+                        onClick={() => {
+                          selectPlatformCategory(null);
+                          selectPlatformTool(null);
+                          setIsDirectoryOpen(false);
+                          setIsAboutOpen(false);
+                          setActiveView('profile');
+                          setShowUserMenu(false);
+                          try { window.history.pushState(null, '', '/profile'); } catch {}
+                        }}
+                        className="w-full px-3 py-2 text-left text-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px]"
+                      >
+                        <FolderTree className="w-4 h-4 text-blue-600" />
+                        <span>Profile &amp; Plan History</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => { openSettings(); setShowUserMenu(false); }}
                         className="w-full px-3 py-2 text-left text-sm text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px]"
                       >
                         <Settings className="w-4 h-4 text-neutral-500" />
                         <span>Account Settings</span>
                       </button>
+                      {user.isAdmin && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            selectPlatformCategory(null);
+                            selectPlatformTool(null);
+                            setIsDirectoryOpen(false);
+                            setIsAboutOpen(false);
+                            setActiveView('admin');
+                            setShowUserMenu(false);
+                            try { window.history.pushState(null, '', '/admin'); } catch {}
+                          }}
+                          className="w-full px-3 py-2 text-left text-sm text-blue-700 hover:bg-blue-50 rounded-xl flex items-center gap-2.5 cursor-pointer min-h-[40px] font-semibold"
+                        >
+                          <Settings className="w-4 h-4 text-blue-600" />
+                          <span>Admin Console</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => {
@@ -552,22 +592,22 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
 
             <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
               {!user && (
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <>
+                  <GoogleFreeLoginCallout variant="compact" />
                   <button
                     type="button"
-                    onClick={() => { setShowMobileMenu(false); openAuthModal('manual', undefined, undefined, 'sign_in'); }}
-                    className="px-3 py-3 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm font-semibold text-neutral-800 dark:text-neutral-200 cursor-pointer min-h-[44px]"
+                    onClick={() => {
+                      goHome();
+                      setShowMobileMenu(false);
+                      setTimeout(() => {
+                        document.getElementById('pricing')?.scrollIntoView({ behavior: 'smooth' });
+                      }, 60);
+                    }}
+                    className="w-full px-3 py-3 rounded-xl bg-neutral-900 text-white text-sm font-semibold cursor-pointer min-h-[44px]"
                   >
-                    Sign In
+                    View Subscription Plans
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => { setShowMobileMenu(false); openAuthModal('manual', undefined, undefined, 'sign_up'); }}
-                    className="px-3 py-3 rounded-xl bg-blue-600 text-white text-sm font-semibold cursor-pointer min-h-[44px]"
-                  >
-                    Sign Up
-                  </button>
-                </div>
+                </>
               )}
             </div>
           </div>

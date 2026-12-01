@@ -26,6 +26,8 @@ export interface ImageMetadata {
     lensMake?: string;
     lens?: string;
     focalLength?: string;
+    focalLength35mm?: number;
+    digitalZoom?: string;
     iso?: number;
     aperture?: string;
     shutterSpeed?: string;
@@ -63,6 +65,8 @@ export interface EditablePhotoMetadata {
   shutterSpeed?: string; // e.g. "1/125" or "0.5"
   aperture?: number | ''; // e.g. 2.8
   focalLength?: number | ''; // mm e.g. 35
+  focalLength35mm?: number | ''; // 35mm equivalent e.g. 50
+  digitalZoom?: number | ''; // e.g. 1.0 or 2.0
   exposureCompensation?: number | ''; // EV e.g. -0.3
   whiteBalance?: 'auto' | 'manual' | '';
   flash?: 'fired' | 'off' | '';

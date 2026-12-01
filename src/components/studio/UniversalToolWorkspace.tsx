@@ -6,6 +6,8 @@ import {
 } from '../../data/platformTools';
 import { executePlatformTool, UnifiedJobOutput, UnifiedJobOptions } from '../../services/platformDispatcher';
 import { useSession } from '../../context/SessionContext';
+import { useAuth } from '../../context/AuthContext';
+import { SUBSCRIPTION_PLANS, getRequiredPlanForTool, isFreeFeature } from '../../data/subscriptionPlans';
 import type { PdfEditorPlan } from '../../services/pdf/pdfEngine';
 import { PdfVisualEditor, PdfEditorMode } from './PdfVisualEditor';
 import { MediaVisualEditor } from './MediaVisualEditor';
@@ -18,6 +20,8 @@ import {
   PageContainer,
   BreadcrumbNav,
   ToolCategoryIcon,
+  FeaturePlanBadge,
+  GoogleLogoSvg,
   ProcessingBanner,
   SuccessResultBanner,
   FriendlyErrorBanner,
@@ -37,6 +41,7 @@ import {
   ChevronRight,
   SlidersHorizontal,
   HelpCircle,
+  Lock,
 } from 'lucide-react';
 
 interface UniversalToolWorkspaceProps {
@@ -54,6 +59,7 @@ function getDefaultSubTool(toolId: string, preset?: string): string {
     if (toolId === 'photo-metadata-editor' && preset === 'view') return 'image-exif-viewer';
     if (toolId === 'photo-metadata-editor' && preset === 'gps') return 'edit-image-gps';
     if (toolId === 'video-metadata-editor' && preset === 'view') return 'video-metadata-viewer';
+    if (toolId === 'video-metadata-editor' && preset === 'camera') return 'edit-video-camera';
     if (toolId === 'video-metadata-editor' && preset === 'remove') return 'video-metadata-remover';
     if (toolId === 'audio-metadata-editor' && preset === 'view') return 'audio-metadata-viewer';
     if (toolId === 'audio-metadata-editor' && preset === 'remove') return 'audio-metadata-remover';
@@ -77,6 +83,7 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
   onBackToStudio,
 }) => {
   const { openHelpGuide } = useSession();
+  const { isAuthInitializing, isUtilityUnlocked, getToolRequiredPlan, startPlanSelection } = useAuth();
   const [files, setFiles] = useState<File[]>([]);
   const [fileThumbUrls, setFileThumbUrls] = useState<Record<string, string>>({});
   const [isDragOver, setIsDragOver] = useState(false);
@@ -565,7 +572,9 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
   const isInteractiveMetadataSuite = (isPhotoMetaTool || isVideoMetaTool) && files.length > 0;
   const isInteractiveConverterCenter = tool.id === 'file-converter' && files.length > 0;
   const isTextUtility = ['json-formatter', 'xml-formatter', 'csv-formatter', 'srt-to-vtt', 'vtt-to-srt'].includes(activeActionId);
-  const canStartAction = !isRunning && (isTextUtility ? textInput.trim().length > 0 || files.length > 0 : files.length > 0);
+  const hasToolAccess = isUtilityUnlocked(tool.id);
+  const toolRequiredTier = getToolRequiredPlan(tool.id);
+  const canStartAction = hasToolAccess && !isRunning && (isTextUtility ? textInput.trim().length > 0 || files.length > 0 : files.length > 0);
   const showStickyMobileAction = canStartAction && !result && !isInteractivePdfSuite && !isInteractiveMediaSuite && !isInteractiveMetadataSuite && !isInteractiveConverterCenter;
 
   const hasAdvancedSection =
@@ -612,6 +621,7 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
                 : tool.id === 'video-metadata-editor'
                   ? [
                     { id: 'video-metadata-editor', label: 'Edit Video Tags' },
+                    { id: 'edit-video-camera', label: 'Edit Camera Details' },
                     { id: 'video-metadata-viewer', label: 'View Streams & Tags' },
                     { id: 'video-metadata-remover', label: 'Remove Video Info' },
                   ]
@@ -701,9 +711,22 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
                 {tool.name}
               </h1>
             </div>
-            <span className="px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-xs font-mono font-medium">
-              Saves as {tool.outputLabel}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-semibold ${toolRequiredTier === 'free'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                  : 'bg-blue-50 border-blue-200 text-blue-700'
+                  }`}
+              >
+                {!hasToolAccess && <Lock className="w-3.5 h-3.5 shrink-0" />}
+                <span>
+                  Included in {SUBSCRIPTION_PLANS[toolRequiredTier].name} Plan ({SUBSCRIPTION_PLANS[toolRequiredTier].priceLabel})
+                </span>
+              </span>
+              <span className="px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-200 text-xs font-mono font-medium">
+                Saves as {tool.outputLabel}
+              </span>
+            </div>
           </div>
           <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed max-w-3xl">
             {tool.shortDesc}
@@ -736,6 +759,42 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
           </div>
         </header>
 
+        {/* Plan Access Notice if Locked / Unauthenticated */}
+        {!hasToolAccess && !isAuthInitializing && (
+          <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 text-blue-950 border border-blue-200 shadow-sm space-y-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-extrabold flex items-center gap-2 text-blue-950">
+                <Lock className="w-4 h-4 text-blue-600 shrink-0" />
+                <span>Included in {SUBSCRIPTION_PLANS[toolRequiredTier].name} Plan ({SUBSCRIPTION_PLANS[toolRequiredTier].priceLabel})</span>
+              </h2>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold">
+                ₹0 payable now &middot; No payment collected
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-blue-800 leading-relaxed">
+              <strong>Login with Google to continue for free</strong> — enter your real name and mobile phone number, and confirm the{' '}
+              <strong>{SUBSCRIPTION_PLANS[toolRequiredTier].name}</strong> plan to use <strong>{tool.name}</strong>.
+            </p>
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => startPlanSelection(toolRequiredTier)}
+                className="px-5 py-2.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold cursor-pointer min-h-[42px] inline-flex items-center gap-2 shadow-xs transition"
+              >
+                <GoogleLogoSvg className="w-4 h-4" />
+                <span>Login with Google to continue for free &middot; Choose {SUBSCRIPTION_PLANS[toolRequiredTier].name}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onBackToStudio}
+                className="px-4 py-2.5 rounded-xl bg-white hover:bg-neutral-100 border border-neutral-200 text-xs font-semibold text-neutral-700 cursor-pointer min-h-[42px] transition"
+              >
+                Back to Home
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Hidden Primary Input */}
         <input
           ref={inputRef}
@@ -749,8 +808,8 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
           className="hidden"
         />
 
-        {/* 5.3 Upload Area (Shown initially) OR 5.4 Uploaded File List (Replaces dropzone after upload) */}
-        {files.length === 0 ? (
+        {/* 5.3 Upload Area (Shown when user is authenticated & unlocked) */}
+        {!hasToolAccess ? null : files.length === 0 ? (
           <div
             onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
             onDragLeave={(e) => { e.preventDefault(); setIsDragOver(false); }}
@@ -942,14 +1001,32 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
           <MetadataVisualEditor
             mode={isPhotoMetaTool ? 'photo' : 'video'}
             file={files[0]}
-            initialTab={preset === 'gps' ? 'location' : preset === 'view' ? 'all' : 'ownership'}
+            initialTab={
+              preset === 'gps' || activeActionId === 'edit-image-gps'
+                ? 'location'
+                : preset === 'camera' || activeActionId === 'edit-video-camera'
+                ? 'camera'
+                : preset === 'view' || activeActionId === 'image-exif-viewer' || activeActionId === 'video-metadata-viewer'
+                ? 'all'
+                : 'all-fields'
+            }
             isRunning={isRunning}
             result={result}
             onSavePhoto={(fields, overrideId) =>
-              executeWithToolAndPlan(overrideId || 'photo-metadata-editor', undefined, undefined, { photoMeta: fields })
+              executeWithToolAndPlan(
+                overrideId || (tool.id === 'batch-photo-metadata-editor' ? 'batch-photo-metadata-editor' : 'photo-metadata-editor'),
+                undefined,
+                undefined,
+                { photoMeta: fields }
+              )
             }
             onSaveVideo={(fields, stripAll) =>
-              executeWithToolAndPlan(stripAll ? 'video-metadata-remover' : 'video-metadata-editor', undefined, undefined, { mediaMeta: fields })
+              executeWithToolAndPlan(
+                stripAll ? 'video-metadata-remover' : tool.id === 'batch-video-metadata' ? 'batch-video-metadata' : 'video-metadata-editor',
+                undefined,
+                undefined,
+                { mediaMeta: fields }
+              )
             }
             onDownload={triggerDownload}
           />
@@ -1626,7 +1703,19 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
         </div>
 
         <div className="bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 sm:p-6 space-y-3">
-          <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100">Related Tools</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-neutral-900 dark:text-neutral-100">Related Tools</h2>
+            <div className="flex items-center gap-3 text-xs font-semibold text-blue-600 dark:text-blue-400">
+              {categoryMeta && (
+                <a href={categoryMeta.url} className="hover:underline">
+                  All {categoryMeta.label}
+                </a>
+              )}
+              <a href="/tools" className="hover:underline">
+                All Tools
+              </a>
+            </div>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {related.map(rel => (
               <a
@@ -1634,12 +1723,19 @@ export const UniversalToolWorkspace: React.FC<UniversalToolWorkspaceProps> = ({
                 href={`/${rel.id}`}
                 onClick={(e) => {
                   e.preventDefault();
+                  if (!isUtilityUnlocked(rel.id)) {
+                    startPlanSelection(getRequiredPlanForTool(rel.id));
+                    return;
+                  }
                   onSelectTool(rel.id);
                 }}
-                className="px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 hover:bg-blue-50 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 hover:border-blue-400 text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200 transition flex items-center gap-2 min-h-[44px]"
+                className="px-3 py-2.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 hover:bg-blue-50 dark:hover:bg-neutral-800 border border-neutral-200 dark:border-neutral-800 hover:border-blue-400 text-xs sm:text-sm font-medium text-neutral-800 dark:text-neutral-200 transition flex items-center justify-between gap-2 min-h-[44px]"
               >
-                <ToolCategoryIcon toolOrCat={rel} className="w-4 h-4 text-blue-600 shrink-0" />
-                <span className="truncate">{rel.name}</span>
+                <span className="flex items-center gap-2 min-w-0">
+                  <ToolCategoryIcon toolOrCat={rel} className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span className="truncate">{rel.name}</span>
+                </span>
+                <FeaturePlanBadge toolId={rel.id} compact />
               </a>
             ))}
           </div>

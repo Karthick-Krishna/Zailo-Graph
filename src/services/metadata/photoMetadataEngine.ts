@@ -130,7 +130,10 @@ function buildXmpPacket(fields: EditablePhotoMetadata): string {
     <rdf:Description rdf:about=""
       xmlns:dc="http://purl.org/dc/elements/1.1/"
       xmlns:xmp="http://ns.adobe.com/xap/1.0/"
-      xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/">
+      xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/"
+      xmlns:tiff="http://ns.adobe.com/tiff/1.0/"
+      xmlns:exif="http://ns.adobe.com/exif/1.0/"
+      xmlns:aux="http://ns.adobe.com/exif/1.0/aux/">
       ${fields.title ? `<dc:title><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(fields.title)}</rdf:li></rdf:Alt></dc:title>` : ''}
       ${fields.description ? `<dc:description><rdf:Alt><rdf:li xml:lang="x-default">${escapeXml(fields.description)}</rdf:li></rdf:Alt></dc:description>` : ''}
       ${fields.author ? `<dc:creator><rdf:Seq><rdf:li>${escapeXml(fields.author)}</rdf:li></rdf:Seq></dc:creator>` : ''}
@@ -140,6 +143,16 @@ function buildXmpPacket(fields: EditablePhotoMetadata): string {
       ${fields.dateCreated ? `<xmp:CreateDate>${escapeXml(fields.dateCreated)}</xmp:CreateDate>` : ''}
       ${fields.location ? `<photoshop:City>${escapeXml(fields.location)}</photoshop:City>` : ''}
       ${fields.rating !== undefined && fields.rating !== '' ? `<xmp:Rating>${Number(fields.rating)}</xmp:Rating>` : ''}
+      ${fields.cameraMake ? `<tiff:Make>${escapeXml(fields.cameraMake)}</tiff:Make>` : ''}
+      ${fields.cameraModel ? `<tiff:Model>${escapeXml(fields.cameraModel)}</tiff:Model>` : ''}
+      ${fields.lensModel ? `<aux:Lens>${escapeXml(fields.lensModel)}</aux:Lens>` : ''}
+      ${fields.aperture !== undefined && fields.aperture !== '' ? `<exif:FNumber>${Number(fields.aperture)}</exif:FNumber>` : ''}
+      ${fields.digitalZoom !== undefined && fields.digitalZoom !== '' ? `<exif:DigitalZoomRatio>${Number(fields.digitalZoom)}</exif:DigitalZoomRatio>` : ''}
+      ${fields.exposureCompensation !== undefined && fields.exposureCompensation !== '' ? `<exif:ExposureBiasValue>${Number(fields.exposureCompensation)}</exif:ExposureBiasValue>` : ''}
+      ${fields.shutterSpeed ? `<exif:ExposureTime>${escapeXml(fields.shutterSpeed)}</exif:ExposureTime>` : ''}
+      ${fields.focalLength !== undefined && fields.focalLength !== '' ? `<exif:FocalLength>${Number(fields.focalLength)}</exif:FocalLength>` : ''}
+      ${fields.focalLength35mm !== undefined && fields.focalLength35mm !== '' ? `<exif:FocalLengthIn35mmFilm>${Math.round(Number(fields.focalLength35mm))}</exif:FocalLengthIn35mmFilm>` : ''}
+      ${fields.iso !== undefined && fields.iso !== '' ? `<exif:ISOSpeedRatings><rdf:Seq><rdf:li>${Math.round(Number(fields.iso))}</rdf:li></rdf:Seq></exif:ISOSpeedRatings>` : ''}
     </rdf:Description>
   </rdf:RDF>
 </x:xmpmeta>
@@ -317,6 +330,8 @@ export async function editPhotoMetadata(
       delete exif[piexif.ExifIFD.ExposureTime];
       delete exif[piexif.ExifIFD.FNumber];
       delete exif[piexif.ExifIFD.FocalLength];
+      delete exif[0xa405]; // FocalLengthIn35mmFilm
+      delete exif[0xa404]; // DigitalZoomRatio
       delete exif[piexif.ExifIFD.Flash];
       delete exif[piexif.ExifIFD.WhiteBalance];
       delete exif[piexif.ExifIFD.ExposureBiasValue];
@@ -418,6 +433,27 @@ export async function editPhotoMetadata(
         delete exif[piexif.ExifIFD.FocalLength];
       }
     }
+    if (fields.focalLength35mm !== undefined) {
+      if (fields.focalLength35mm !== '' && Number(fields.focalLength35mm) > 0) {
+        exif[0xa405] = Math.round(Number(fields.focalLength35mm));
+      } else {
+        delete exif[0xa405];
+      }
+    }
+    if (fields.digitalZoom !== undefined) {
+      if (fields.digitalZoom !== '' && Number(fields.digitalZoom) > 0) {
+        exif[0xa404] = [Math.round(Number(fields.digitalZoom) * 100), 100];
+      } else {
+        delete exif[0xa404];
+      }
+    }
+    if (fields.exposureCompensation !== undefined) {
+      if (fields.exposureCompensation !== '' && !isNaN(Number(fields.exposureCompensation))) {
+        exif[piexif.ExifIFD.ExposureBiasValue] = [Math.round(Number(fields.exposureCompensation) * 10), 10];
+      } else {
+        delete exif[piexif.ExifIFD.ExposureBiasValue];
+      }
+    }
     if (fields.shutterSpeed !== undefined) {
       const sRaw = String(fields.shutterSpeed).replace(/s$/i, '').trim();
       if (sRaw) {
@@ -492,7 +528,18 @@ export async function editPhotoMetadata(
     const withExifBytes = binaryStringToUint8Array(withExifStr);
 
     const hasXmpContent = Boolean(
-      fields.title || fields.description || fields.author || fields.copyright || fields.keywords || fields.location || fields.software
+      fields.title ||
+      fields.description ||
+      fields.author ||
+      fields.copyright ||
+      fields.keywords ||
+      fields.location ||
+      fields.software ||
+      fields.cameraMake ||
+      fields.cameraModel ||
+      fields.lensModel ||
+      fields.digitalZoom !== '' && fields.digitalZoom !== undefined ||
+      fields.focalLength35mm !== '' && fields.focalLength35mm !== undefined
     );
     const finalBytes = hasXmpContent
       ? injectJpegXmpSegment(withExifBytes, buildXmpPacket(fields))
@@ -514,11 +561,24 @@ export async function editPhotoMetadata(
     if (fields.title) metaChunks.push(buildPngITxtChunk('Title', fields.title));
     if (fields.author) metaChunks.push(buildPngITxtChunk('Author', fields.author));
     if (fields.description) metaChunks.push(buildPngITxtChunk('Description', fields.description));
+    if (fields.comment) metaChunks.push(buildPngITxtChunk('Comment', fields.comment));
     if (fields.copyright) metaChunks.push(buildPngITxtChunk('Copyright', fields.copyright));
     if (fields.software) metaChunks.push(buildPngITxtChunk('Software', fields.software));
     if (fields.keywords) metaChunks.push(buildPngITxtChunk('Keywords', fields.keywords));
     if (fields.location) metaChunks.push(buildPngITxtChunk('Location', fields.location));
     if (fields.dateCreated) metaChunks.push(buildPngITxtChunk('Creation Time', fields.dateCreated));
+    if (fields.cameraMake) metaChunks.push(buildPngITxtChunk('Camera Make', fields.cameraMake));
+    if (fields.cameraModel) metaChunks.push(buildPngITxtChunk('Camera Model', fields.cameraModel));
+    if (fields.lensModel) metaChunks.push(buildPngITxtChunk('Lens Model', fields.lensModel));
+    if (fields.aperture !== undefined && fields.aperture !== '') metaChunks.push(buildPngITxtChunk('Aperture', String(fields.aperture)));
+    if (fields.digitalZoom !== undefined && fields.digitalZoom !== '') metaChunks.push(buildPngITxtChunk('Digital Zoom', String(fields.digitalZoom)));
+    if (fields.exposureCompensation !== undefined && fields.exposureCompensation !== '') metaChunks.push(buildPngITxtChunk('Exposure Bias', String(fields.exposureCompensation)));
+    if (fields.shutterSpeed) metaChunks.push(buildPngITxtChunk('Exposure Time', fields.shutterSpeed));
+    if (fields.focalLength !== undefined && fields.focalLength !== '') metaChunks.push(buildPngITxtChunk('Focal Length', String(fields.focalLength)));
+    if (fields.focalLength35mm !== undefined && fields.focalLength35mm !== '') metaChunks.push(buildPngITxtChunk('Focal Length 35mm', String(fields.focalLength35mm)));
+    if (fields.iso !== undefined && fields.iso !== '') metaChunks.push(buildPngITxtChunk('ISO', String(fields.iso)));
+    if (fields.latitude !== undefined && fields.latitude !== '') metaChunks.push(buildPngITxtChunk('Latitude', String(fields.latitude)));
+    if (fields.longitude !== undefined && fields.longitude !== '') metaChunks.push(buildPngITxtChunk('Longitude', String(fields.longitude)));
     metaChunks.push(buildPngITxtChunk('XML:com.adobe.xmp', buildXmpPacket(fields)));
 
     const out = concatUint8([buf.subarray(0, afterIhdr), ...metaChunks, buf.subarray(afterIhdr)]);
@@ -585,8 +645,11 @@ export function diffPhotoMetadata(before: ImageMetadata, after: ImageMetadata): 
     ['Lens Model', before.camera?.lens, after.camera?.lens],
     ['ISO', before.camera?.iso ? String(before.camera.iso) : undefined, after.camera?.iso ? String(after.camera.iso) : undefined],
     ['Aperture', before.camera?.aperture, after.camera?.aperture],
-    ['Shutter Speed', before.camera?.shutterSpeed, after.camera?.shutterSpeed],
+    ['Digital Zoom', before.camera?.digitalZoom, after.camera?.digitalZoom],
+    ['Exposure Bias', before.camera?.exposureCompensation, after.camera?.exposureCompensation],
+    ['Exposure Time', before.camera?.shutterSpeed, after.camera?.shutterSpeed],
     ['Focal Length', before.camera?.focalLength, after.camera?.focalLength],
+    ['Focal Length 35mm', before.camera?.focalLength35mm ? `${before.camera.focalLength35mm}mm` : undefined, after.camera?.focalLength35mm ? `${after.camera.focalLength35mm}mm` : undefined],
     ['White Balance', before.camera?.whiteBalance, after.camera?.whiteBalance],
     ['Flash', before.camera?.flash, after.camera?.flash],
     ['Software', before.software, after.software],

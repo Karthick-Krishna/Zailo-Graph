@@ -57,6 +57,8 @@ export interface ConversionResult {
   zipFilename?: string;
   zipSize?: number;
   summary?: string;
+  scannedPagesCount?: number;
+  extractedCharCount?: number;
 }
 
 export interface ConversionProgressState {

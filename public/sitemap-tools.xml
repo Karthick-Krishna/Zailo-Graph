@@ -1,383 +1,971 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.zailograph.com/pdf-editor</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/add text to pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF Editor Studio (Text, Image, Sign &amp; Redact) — Free Online Edited PDF Tool | Zailo Graph</image:title>
+      <image:caption>Open any PDF to click &amp; add text, pictures, signatures, redactions, watermarks, page numbers, or resize pages in one view. (.pdf to Edited PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-organizer</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/rearrange pdf pages</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Visual PDF Page Organizer — Free Online Organized PDF Tool | Zailo Graph</image:title>
+      <image:caption>Open PDF pages visually to drag &amp; rearrange order, rotate, select &amp; extract, delete, duplicate, or append PDFs. (.pdf to Organized PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/merge-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Merge PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Combine multiple PDF documents into one single file. (.pdf to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/split-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Split PDF — Free Online ZIP / PDF Tool | Zailo Graph</image:title>
+      <image:caption>Split a multi-page PDF into separate single-page PDF files. (.pdf to ZIP / PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/compress-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Compress PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Make large PDF files smaller while keeping pages clear. (.pdf to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/flatten-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Flatten Forms &amp; Clean PDF Info — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Lock fillable PDF form fields permanently and strip hidden author/title properties. (.pdf to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/protect-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Protect PDF with Password — Free Online Encrypted PDF Tool | Zailo Graph</image:title>
+      <image:caption>Lock a PDF with a password and print/copy permissions. (.pdf to Encrypted PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/unlock-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Unlock PDF (With Password) — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Remove password protection when you enter the document password. (.pdf to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/extract-pdf-text</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Extract PDF Text — Free Online TXT Tool | Zailo Graph</image:title>
+      <image:caption>Copy all readable text from a PDF into a clean text file. (.pdf to TXT)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/extract-pdf-images</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Extract Images from PDF — Free Online ZIP / PNG Tool | Zailo Graph</image:title>
+      <image:caption>Pull embedded photos and graphics out of a PDF into a ZIP download. (.pdf to ZIP / PNG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-ocr</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Scanned PDF OCR Studio — Free Online TXT / Searchable PDF Tool | Zailo Graph</image:title>
+      <image:caption>Read text inside scanned PDFs cleanly and save as plain text or a searchable PDF. (.pdf to TXT / Searchable PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/word-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Word (DOCX) to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Turn Microsoft Word (.docx) documents into clean, printable PDF files. (.docx to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-to-word</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF to Word (DOCX) — Free Online DOCX Tool | Zailo Graph</image:title>
+      <image:caption>Convert PDF text, headings, and tables into an editable Word file. (.pdf to DOCX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/word-to-txt</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Word (DOCX) to TXT — Free Online TXT Tool | Zailo Graph</image:title>
+      <image:caption>Save plain text from a Microsoft Word (.docx) file. (.docx to TXT)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/txt-to-word</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>TXT to Word (DOCX) — Free Online DOCX Tool | Zailo Graph</image:title>
+      <image:caption>Convert a plain text file into a formatted Microsoft Word document. (.txt,.md,.log to DOCX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/docx-to-rtf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>DOCX to RTF — Free Online RTF Tool | Zailo Graph</image:title>
+      <image:caption>Convert Word DOCX documents into Rich Text Format (.rtf). (.docx to RTF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/rtf-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>RTF to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert Rich Text Format (.rtf) files into portable PDF documents. (.rtf to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/rtf-to-docx</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>RTF to DOCX — Free Online DOCX Tool | Zailo Graph</image:title>
+      <image:caption>Convert Rich Text Format (.rtf) into editable Microsoft Word DOCX. (.rtf to DOCX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/odt-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>ODT to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert OpenDocument Writer (.odt) files to PDF. (.odt to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/odt-to-docx</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>ODT to DOCX — Free Online DOCX Tool | Zailo Graph</image:title>
+      <image:caption>Convert OpenDocument Writer (.odt) files into Word DOCX. (.odt to DOCX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/html-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>HTML to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert web HTML pages into printable PDF documents. (.html,.htm to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/html-to-docx</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>HTML to DOCX — Free Online DOCX Tool | Zailo Graph</image:title>
+      <image:caption>Convert HTML documents into editable Word DOCX files. (.html,.htm to DOCX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/markdown-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Markdown to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert Markdown notes into clean PDF documents. (.md,.markdown to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/markdown-to-docx</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Markdown to DOCX — Free Online DOCX Tool | Zailo Graph</image:title>
+      <image:caption>Convert Markdown files into Microsoft Word DOCX. (.md,.markdown to DOCX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/epub-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>EPUB to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert EPUB eBooks into readable PDF files. (.epub to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/txt-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>TXT to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Turn plain text notes or logs into a clean PDF document. (.txt,.log,.md to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-to-txt</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF to TXT — Free Online TXT Tool | Zailo Graph</image:title>
+      <image:caption>Extract text from PDF pages into a simple text file. (.pdf to TXT)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-compressor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Compressor — Free Online JPG / PNG / WebP Tool | Zailo Graph</image:title>
+      <image:caption>Make image files smaller while keeping photos sharp. (image/* to JPG / PNG / WebP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-cropper</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Cropper &amp; Avatar Studio — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Crop square, circular avatars, or custom picture shapes. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-rotator</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Rotate &amp; Flip Image — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Rotate photos 90°, 180°, or mirror flip horizontally/vertically. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/sharpen-enhance</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Sharpen &amp; Filters — Free Online PNG / JPG / WebP Tool | Zailo Graph</image:title>
+      <image:caption>Adjust clarity, brightness, contrast, and color vibrancy. (image/* to PNG / JPG / WebP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/meme-generator</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Meme Text Generator — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Add bold top and bottom captions onto any picture. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-watermark</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Watermark Studio — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Add text or logo watermarks across your images. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/collage-maker</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Photo Collage Maker — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Combine up to 4 photos into a single clean collage grid. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/social-presets</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Social Media Canvas Presets — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Fit images to Instagram, YouTube Thumbnail, LinkedIn, and X sizes. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/passport-photo</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Passport &amp; ID Photo Maker — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Create print-ready passport photos on 4x6 and A4 sheets. (image/* to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-splitter</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Instagram Grid Splitter — Free Online ZIP / PNG Tool | Zailo Graph</image:title>
+      <image:caption>Slice one wide photo into 2x2 or 3x3 Instagram grid tiles. (image/* to ZIP / PNG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/favicon-studio</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Favicon Generator — Free Online ZIP / PNG / ICO Tool | Zailo Graph</image:title>
+      <image:caption>Create website favicon icons from any logo. (image/* to ZIP / PNG / ICO)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/privacy-redact</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Blur &amp; Hide Sensitive Info — Free Online Redacted Image Tool | Zailo Graph</image:title>
+      <image:caption>Blur, pixelate, or black out faces, license plates, and private text. (image/* to Redacted Image)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/camera-raw</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Camera RAW Preview Extractor — Free Online JPG / PNG Tool | Zailo Graph</image:title>
+      <image:caption>View and save JPG previews from Canon, Nikon, and Sony RAW photos. (.cr2,.cr3,.nef,.arw,.dng to JPG / PNG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/workflow-recipes</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>1-Click Photo Presets — Free Online WebP / JPG / PNG Tool | Zailo Graph</image:title>
+      <image:caption>Optimize product photos, YouTube thumbnails, or web images in one click. (image/* to WebP / JPG / PNG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/png-to-svg</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PNG to SVG Vectorizer — Free Online SVG Tool | Zailo Graph</image:title>
+      <image:caption>Convert clean PNG logos into scalable SVG paths. (image/png,image/jpeg to SVG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-palette-extractor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Color Palette Extractor — Free Online Hex / CSS Tool | Zailo Graph</image:title>
+      <image:caption>Pick dominant Hex colors from any photo. (image/* to Hex / CSS)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-to-base64</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image to Base64 — Free Online Base64 String Tool | Zailo Graph</image:title>
+      <image:caption>Turn an image file into an inline Base64 code string. (image/* to Base64 String)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/base64-to-image</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Base64 to Image — Free Online PNG / JPG Tool | Zailo Graph</image:title>
+      <image:caption>Turn a Base64 text string back into a downloadable image. (.txt to PNG / JPG)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-converter</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/convert picture</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Universal Image Converter (JPG/PNG/WebP/HEIC) — Free Online JPG / PNG / WebP Tool | Zailo Graph</image:title>
+      <image:caption>Change picture format between JPG, PNG, WebP, HEIC, GIF, BMP &amp; SVG in one tool. (image/*,.heic,.heif,.svg,.bmp,.gif to JPG / PNG / WebP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-resizer</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Resize, Aspect Ratio &amp; DPI Studio — Free Online JPG / PNG / WebP Tool | Zailo Graph</image:title>
+      <image:caption>Resize dimensions, crop/pad to 16:9 / 1:1 / 9:16 ratios, or update print DPI (72–600). (image/* to JPG / PNG / WebP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/jpg-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Images to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Turn one or multiple JPG, PNG, or WebP photos into a clean PDF document. (.jpg,.jpeg,.png,.webp,.bmp to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-to-jpg</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF to Images (JPG / PNG) — Free Online JPG / PNG / ZIP Tool | Zailo Graph</image:title>
+      <image:caption>Save every page of a PDF as clear JPG or PNG pictures. (.pdf to JPG / PNG / ZIP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/photo-metadata-editor</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/edit exif</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Photo Metadata &amp; GPS Studio — Free Online Modified Image / Info Tool | Zailo Graph</image:title>
+      <image:caption>Open any photo to view EXIF tags, edit title/author/camera/GPS location, or strip info cleanly. (image/*,.jpg,.jpeg,.png,.webp to Modified Image / Info)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/remove-image-metadata</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Remove Photo Location &amp; Info — Free Online Clean Image Tool | Zailo Graph</image:title>
+      <image:caption>Erase GPS location or all camera &amp; creator tags from photos without losing image quality. (.jpg,.jpeg,.png,.webp to Clean Image)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/batch-photo-metadata-editor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Batch Edit Photo Information — Free Online ZIP Bundle Tool | Zailo Graph</image:title>
+      <image:caption>Update author and copyright details across multiple photos at once. (.jpg,.jpeg,.png,.webp to ZIP Bundle)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-editor</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/trim video</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Interactive Video Studio (Trim, Rotate, Resize &amp; Speed) — Free Online MP4 / GIF Tool | Zailo Graph</image:title>
+      <image:caption>Open your video player to trim start/end clips, rotate sideways videos, resize resolution, adjust speed, or capture frames. (video/*,.mp4,.mov,.mkv,.avi,.webm to MP4 / GIF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-converter</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/convert video</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Universal Video Converter (MP4/MOV/MKV/AVI/WebM/GIF) — Free Online MP4 / MOV / WebM / GIF Tool | Zailo Graph</image:title>
+      <image:caption>Convert videos between MP4, MOV, WebM, MKV, AVI, and Animated GIF directly in your browser. (video/*,.mp4,.mov,.mkv,.avi,.webm to MP4 / MOV / WebM / GIF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-compressor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Compress Video Size — Free Online MP4 Tool | Zailo Graph</image:title>
+      <image:caption>Shrink large video files cleanly for easier sharing. (video/*,.mp4,.mov,.webm,.mkv to MP4)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-merger</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Merge Videos — Free Online MP4 Tool | Zailo Graph</image:title>
+      <image:caption>Join multiple same-format video clips into one video. (video/*,.mp4,.mov to MP4)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-to-mp3</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Extract Audio from Video (MP3 / WAV) — Free Online MP3 / WAV Tool | Zailo Graph</image:title>
+      <image:caption>Save clean MP3 or WAV sound from any video file. (video/*,.mp4,.mov,.mkv,.webm to MP3 / WAV)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-thumbnail</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Capture Video Frame / Snapshots — Free Online PNG / ZIP Tool | Zailo Graph</image:title>
+      <image:caption>Save crisp pictures at exact timestamps across any video. (video/*,.mp4,.mov,.webm to PNG / ZIP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/srt-to-vtt</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Subtitle Converter (SRT &lt;-&gt; VTT) — Free Online VTT / SRT Tool | Zailo Graph</image:title>
+      <image:caption>Convert subtitle caption files between .srt and web .vtt formats. (.srt,.vtt to VTT / SRT)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-metadata-editor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Video Metadata, Camera &amp; Tag Studio — Free Online Modified Video / Info Tool | Zailo Graph</image:title>
+      <image:caption>View video codec/streams, edit camera make/model/lens, exposure, title, artist, copyright, date, or strip metadata cleanly. (video/*,.mp4,.mov,.mkv,.avi,.webm to Modified Video / Info)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/batch-video-metadata</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Batch Edit Video Information — Free Online ZIP Bundle Tool | Zailo Graph</image:title>
+      <image:caption>Update camera, copyright and creator tags across multiple videos at once. (video/*,.mp4,.mov,.mkv to ZIP Bundle)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/audio-editor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Interactive Audio Studio (Trim, Volume, Speed &amp; Compress) — Free Online MP3 / WAV Tool | Zailo Graph</image:title>
+      <image:caption>Play your audio clip to set start/end trim timestamps, boost volume, change speed, or switch Mono/Stereo. (audio/*,.mp3,.wav,.aac,.flac,.m4a,.ogg to MP3 / WAV)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/audio-converter</loc>
-    <lastmod>2026-11-28</lastmod>
-  </url>
-  <url>
-    <loc>https://www.zailograph.com/audio to mp3</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Universal Audio Converter (MP3/WAV/AAC/FLAC/M4A/OGG) — Free Online MP3 / WAV / FLAC Tool | Zailo Graph</image:title>
+      <image:caption>Convert audio files cleanly between MP3, WAV, AAC, FLAC, M4A, and OGG. (audio/*,.mp3,.wav,.aac,.flac,.m4a,.ogg to MP3 / WAV / FLAC)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/audio-merger</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Merge Audio Tracks — Free Online Merged Audio Tool | Zailo Graph</image:title>
+      <image:caption>Combine multiple audio clips into one seamless track. (audio/*,.mp3,.wav to Merged Audio)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/audio-normalizer</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Balance Audio Loudness — Free Online Normalized Audio Tool | Zailo Graph</image:title>
+      <image:caption>Even out quiet or overly loud volume levels cleanly. (audio/*,.mp3,.wav,.m4a to Normalized Audio)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/audio-metadata-editor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Audio Info &amp; ID3 Tag Studio — Free Online Tagged Audio / Info Tool | Zailo Graph</image:title>
+      <image:caption>View, edit, or strip song title, artist, album, genre, and copyright ID3 tags. (audio/*,.mp3,.flac,.m4a,.ogg,.wav to Tagged Audio / Info)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/excel-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Excel (XLS / XLSX) to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert Excel spreadsheets (.xls and .xlsx) with charts and logos into clean PDF pages. (.xlsx,.xls to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/csv-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>CSV to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Format CSV data into neat, printable PDF tables. (.csv to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/xls-to-xlsx</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>XLS to XLSX — Free Online XLSX Tool | Zailo Graph</image:title>
+      <image:caption>Upgrade older Excel (.xls) workbooks to modern .xlsx format. (.xls to XLSX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/xlsx-to-xls</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>XLSX to XLS — Free Online XLS Tool | Zailo Graph</image:title>
+      <image:caption>Save modern Excel (.xlsx) spreadsheets for older Excel 97-2003 (.xls). (.xlsx to XLS)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/excel-to-ods</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Excel to ODS — Free Online ODS Tool | Zailo Graph</image:title>
+      <image:caption>Convert Excel files into LibreOffice Calc (.ods). (.xlsx,.xls to ODS)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/ods-to-excel</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>ODS to Excel — Free Online XLSX Tool | Zailo Graph</image:title>
+      <image:caption>Convert OpenDocument Calc (.ods) files to Excel (.xlsx). (.ods to XLSX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/csv-to-excel</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>CSV to Excel (XLSX) — Free Online XLSX Tool | Zailo Graph</image:title>
+      <image:caption>Turn comma-separated CSV tables into Excel workbooks. (.csv to XLSX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/csv-to-xls</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>CSV to XLS — Free Online XLS Tool | Zailo Graph</image:title>
+      <image:caption>Convert CSV spreadsheets into classic Excel (.xls) format. (.csv to XLS)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/excel-to-csv</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Excel to CSV — Free Online CSV Tool | Zailo Graph</image:title>
+      <image:caption>Export Excel sheets as plain CSV text. (.xlsx,.xls to CSV)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-to-excel</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF Tables to Excel (XLSX) — Free Online XLSX Tool | Zailo Graph</image:title>
+      <image:caption>Pull tables out of a PDF into an editable Excel workbook. (.pdf to XLSX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/extract-pdf-tables</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF Tables to CSV — Free Online CSV Tool | Zailo Graph</image:title>
+      <image:caption>Extract tabular data from a PDF into a CSV spreadsheet. (.pdf to CSV)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pptx-to-pdf</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PowerPoint PPTX to PDF — Free Online PDF Tool | Zailo Graph</image:title>
+      <image:caption>Convert PowerPoint (.pptx) slide decks into shareable PDFs. (.pptx to PDF)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pdf-to-powerpoint</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF to PowerPoint (PPTX) — Free Online PPTX Tool | Zailo Graph</image:title>
+      <image:caption>Turn PDF pages into editable PowerPoint slides. (.pdf to PPTX)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/pptx-to-images</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PowerPoint Slides to Images — Free Online PNG / ZIP Tool | Zailo Graph</image:title>
+      <image:caption>Save every PowerPoint slide as high-resolution PNG pictures. (.pptx to PNG / ZIP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/extract-pptx-images</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Extract Photos from PowerPoint — Free Online ZIP / Images Tool | Zailo Graph</image:title>
+      <image:caption>Pull embedded images out of a PowerPoint (.pptx) file. (.pptx to ZIP / Images)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/extract-pptx-text</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Extract Text from PowerPoint — Free Online TXT Tool | Zailo Graph</image:title>
+      <image:caption>Copy slide titles, bullets, and notes into a plain text file. (.pptx to TXT)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/file-converter</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Universal File Conversion Center — Free Online Any Format Tool | Zailo Graph</image:title>
+      <image:caption>Drop any PDF, Document, Spreadsheet, Presentation, Photo, Video, or Audio file to convert into compatible formats. (*/* to Any Format)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/zip-extractor</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Archive Manager (Unzip / Create ZIP / TAR) — Free Online ZIP / Extracted Files Tool | Zailo Graph</image:title>
+      <image:caption>Create a ZIP bundle or safely open ZIP, TAR, and TAR.GZ archives. (*/* to ZIP / Extracted Files)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/file-privacy-scanner</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Privacy &amp; Hidden Info Scanner — Free Online Privacy Report Tool | Zailo Graph</image:title>
+      <image:caption>Check photos, PDFs, or archives for hidden GPS, author names, and privacy risks. (*/* to Privacy Report)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/file-hash-generator</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>File Hash &amp; Checksum Verifier — Free Online Hashes / Match Tool | Zailo Graph</image:title>
+      <image:caption>Calculate SHA-256, SHA-512, and MD5 digests or verify against a checksum. (*/* to Hashes / Match)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/batch-file-renamer</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Bulk Rename Files — Free Online Renamed ZIP Tool | Zailo Graph</image:title>
+      <image:caption>Add prefixes, suffixes, or replace words across multiple filenames at once. (*/* to Renamed ZIP)</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/json-formatter</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>JSON / XML / CSV Data Formatter — Free Online Formatted Code / CSV Tool | Zailo Graph</image:title>
+      <image:caption>Format, validate, and clean JSON, XML, or CSV files cleanly. (.json,.xml,.svg,.csv,.tsv,.txt to Formatted Code / CSV)</image:caption>
+    </image:image>
   </url>
 </urlset>

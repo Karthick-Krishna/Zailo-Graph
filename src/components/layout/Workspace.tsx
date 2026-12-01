@@ -94,7 +94,7 @@ export const Workspace: React.FC = () => {
         )}
 
         <main
-          className={`flex-1 w-full max-w-full flex flex-col items-center justify-center overflow-x-hidden bg-transparent relative p-1.5 sm:p-4 ${
+          className={`flex-1 w-full max-w-full flex flex-col items-center justify-center overflow-x-hidden bg-transparent relative z-10 p-1.5 sm:p-4 ${
             images.length > 0 && !inOverlayView ? 'pb-20 sm:pb-4' : ''
           }`}
         >

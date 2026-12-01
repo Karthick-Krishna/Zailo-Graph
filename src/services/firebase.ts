@@ -1,10 +1,13 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { getFirestore, initializeFirestore, type Firestore } from 'firebase/firestore';
+import { getDatabase, type Database } from 'firebase/database';
 import { getAnalytics, isSupported } from 'firebase/analytics';
 
 export const firebaseConfig = {
   apiKey: "AIzaSyCFhUPxs5Akkg-2OQgWMcjJrKFLlPgt_Dg",
   authDomain: "zailograph.firebaseapp.com",
+  databaseURL: "https://zailograph-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "zailograph",
   storageBucket: "zailograph.firebasestorage.app",
   messagingSenderId: "137959145864",
@@ -12,34 +15,44 @@ export const firebaseConfig = {
   measurementId: "G-TXEYD5NJJZ"
 };
 
-// Initialize Firebase App singleton safely
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
-// Initialize Firebase Authentication
 export const auth = getAuth(app);
 
-// Explicitly guarantee persistence across sessions and reloads
+let firestoreInstance: Firestore;
+try {
+  firestoreInstance = initializeFirestore(app, {
+    experimentalAutoDetectLongPolling: true,
+  });
+} catch {
+  firestoreInstance = getFirestore(app);
+}
+export const db = firestoreInstance;
+
+let rtdbInstance: Database | null = null;
+try {
+  rtdbInstance = getDatabase(app);
+} catch {
+  rtdbInstance = null;
+}
+export const rtdb = rtdbInstance;
+
 if (typeof window !== 'undefined') {
   setPersistence(auth, browserLocalPersistence).catch((err) => {
     console.warn('Firebase persistence initialization warning:', err);
   });
 }
 
-// Configure Google Auth Provider
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({
   prompt: 'select_account'
 });
 
-// Initialize Firebase Analytics safely (only when supported in browser environment)
 export let analytics: ReturnType<typeof getAnalytics> | null = null;
 if (typeof window !== 'undefined') {
   isSupported().then((supported: boolean) => {
     if (supported) {
       analytics = getAnalytics(app);
     }
-  }).catch(() => {
-    // Non-blocking in environments where IndexedDB is unavailable
-  });
+  }).catch(() => {});
 }
-

@@ -6,7 +6,10 @@ import { Header } from './components/layout/Header';
 import { Workspace } from './components/layout/Workspace';
 import { AuthModal } from './components/auth/AuthModal';
 import { OnboardingModal } from './components/auth/OnboardingModal';
+import { PlanConfirmationModal } from './components/auth/PlanConfirmationModal';
 import { SettingsModal } from './components/settings/SettingsModal';
+import { ProfileDashboard } from './components/account/ProfileDashboard';
+import { SubscriptionsPage } from './components/account/SubscriptionsPage';
 import { ShortcutsModal } from './components/common/ShortcutsModal';
 import { ToastNotification } from './components/common/ToastNotification';
 import { ActiveAuroraBackground } from './components/common/ActiveAuroraBackground';
@@ -16,11 +19,25 @@ import { FloatingFeedbackTrigger } from './components/feedback/FloatingFeedbackT
 import { FeedbackPage } from './components/feedback/FeedbackPage';
 import { CommandPalette } from './components/common/CommandPalette';
 import { UserGuideModal } from './components/studio/UserGuideModal';
+import { GoogleFreeLoginCallout } from './components/ui/DesignSystem';
+import { SUBSCRIPTION_PLANS } from './data/subscriptionPlans';
 
 const AppContent: React.FC = () => {
   const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-  const { closeAuthModal, closeSettings } = useAuth();
+  const {
+    user,
+    pendingPlanId,
+    isOnboardingOpen,
+    isPlanConfirmOpen,
+    startPlanSelection,
+    closeAuthModal,
+    closeSettings,
+    sessionExpiredBanner,
+    clearSessionExpiredBanner,
+    firebaseSyncError,
+    clearFirebaseSyncError,
+  } = useAuth();
   const { 
     images, 
     activeImage, 
@@ -143,8 +160,55 @@ const AppContent: React.FC = () => {
         onOpenShortcuts={() => setIsShortcutsOpen(true)} 
         onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
       />
+      <GoogleFreeLoginCallout variant="strip" />
+      {firebaseSyncError && (
+        <div
+          role="alert"
+          className="relative z-20 w-full bg-red-50 border-b border-red-200 px-4 py-2.5 text-xs sm:text-sm text-red-900 flex items-center justify-between gap-3"
+        >
+          <span>{firebaseSyncError}</span>
+          <button
+            type="button"
+            onClick={clearFirebaseSyncError}
+            className="text-xs font-bold text-red-800 hover:underline shrink-0 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {sessionExpiredBanner && (
+        <div className="w-full bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-xs sm:text-sm text-amber-950 flex items-center justify-between gap-3">
+          <span>{sessionExpiredBanner}</span>
+          <button
+            type="button"
+            onClick={clearSessionExpiredBanner}
+            className="text-xs font-bold text-amber-800 hover:underline shrink-0 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+      {user &&
+        pendingPlanId &&
+        user.currentPlanId !== pendingPlanId &&
+        !isOnboardingOpen &&
+        !isPlanConfirmOpen &&
+        SUBSCRIPTION_PLANS[pendingPlanId] && (
+          <div className="relative z-20 w-full bg-blue-50 border-b border-blue-200 px-4 py-2 text-xs sm:text-sm text-blue-950 flex flex-wrap items-center justify-between gap-2">
+            <span>
+              Selected plan: <strong>{SUBSCRIPTION_PLANS[pendingPlanId].name}</strong> (₹0 payable now). Complete your profile and confirm to activate.
+            </span>
+            <button
+              type="button"
+              onClick={() => startPlanSelection(pendingPlanId)}
+              className="px-3 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer shrink-0"
+            >
+              Continue {SUBSCRIPTION_PLANS[pendingPlanId].name}
+            </button>
+          </div>
+        )}
       {activeView === 'feedback' ? (
-        <main className="flex-1 w-full py-4">
+        <main className="relative z-10 flex-1 w-full py-4">
           <FeedbackPage 
             onBackToStudio={() => {
               setActiveView('studio');
@@ -155,11 +219,38 @@ const AppContent: React.FC = () => {
             }}
           />
         </main>
+      ) : activeView === 'subscriptions' ? (
+        <main className="relative z-10 flex-1 w-full py-4 sm:py-6">
+          <SubscriptionsPage
+            onBackHome={() => {
+              setActiveView('studio');
+              try { window.history.pushState(null, '', '/'); } catch {}
+            }}
+            onExploreFreeTools={() => {
+              setActiveView('studio');
+              try { window.history.pushState(null, '', '/free-features'); } catch {}
+              setTimeout(() => {
+                document.getElementById('free-features')?.scrollIntoView({ behavior: 'smooth' });
+              }, 80);
+            }}
+          />
+        </main>
+      ) : activeView === 'profile' || activeView === 'settings' || activeView === 'admin' ? (
+        <main className="relative z-10 flex-1 w-full py-4">
+          <ProfileDashboard
+            initialTab={activeView === 'settings' ? 'settings' : activeView === 'admin' ? 'admin' : 'overview'}
+            onBackHome={() => {
+              setActiveView('studio');
+              try { window.history.pushState(null, '', '/'); } catch {}
+            }}
+          />
+        </main>
       ) : (
         <Workspace />
       )}
       <AuthModal />
       <OnboardingModal />
+      <PlanConfirmationModal />
       <SettingsModal />
       <ShortcutsModal isOpen={isShortcutsOpen} onClose={() => setIsShortcutsOpen(false)} />
       <CommandPalette 

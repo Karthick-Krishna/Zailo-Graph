@@ -267,8 +267,8 @@ const VIDEO_TOOLS = buildGroup('video-tools', 'video', [
 
 // 6. Video Metadata Studio
 const VIDEO_METADATA_TOOLS = buildGroup('video-metadata-tools', 'video-meta', [
-  ['video-metadata-editor', 'Video Metadata & Tag Studio', 'Metadata Suites', 'video/*,.mp4,.mov,.mkv,.avi,.webm', 'Modified Video / Info', 'View video codec/streams, edit title/artist/copyright/date, or strip metadata without re-encoding.', { isPopular: true, synonyms: ['mp4 tags', 'edit mp4 metadata', 'video metadata viewer', 'video tags', 'remove video metadata'] }],
-  ['batch-video-metadata', 'Batch Edit Video Information', 'Batch Processing', 'video/*,.mp4,.mov,.mkv', 'ZIP Bundle', 'Update copyright and creator tags across multiple videos at once.', { multiple: true }],
+  ['video-metadata-editor', 'Video Metadata, Camera & Tag Studio', 'Metadata Suites', 'video/*,.mp4,.mov,.mkv,.avi,.webm', 'Modified Video / Info', 'View video codec/streams, edit camera make/model/lens, exposure, title, artist, copyright, date, or strip metadata cleanly.', { isPopular: true, synonyms: ['mp4 tags', 'edit mp4 metadata', 'edit video camera details', 'video camera model', 'video lens', 'video metadata viewer', 'video tags', 'remove video metadata'] }],
+  ['batch-video-metadata', 'Batch Edit Video Information', 'Batch Processing', 'video/*,.mp4,.mov,.mkv', 'ZIP Bundle', 'Update camera, copyright and creator tags across multiple videos at once.', { multiple: true }],
 ]);
 
 // 7. Audio Studio
@@ -392,6 +392,7 @@ export const PLATFORM_TOOL_ALIASES: Record<string, { targetId: string; preset?: 
   'edit-image-gps': { targetId: 'photo-metadata-editor', preset: 'gps' },
   'remove-image-gps': { targetId: 'remove-image-metadata', preset: 'gps' },
   'video-metadata-viewer': { targetId: 'video-metadata-editor', preset: 'view' },
+  'edit-video-camera': { targetId: 'video-metadata-editor', preset: 'camera' },
   'video-metadata-remover': { targetId: 'video-metadata-editor', preset: 'remove' },
   // Video & Audio Studio Sets
   'video-trimmer': { targetId: 'video-editor', preset: 'video-trimmer' },

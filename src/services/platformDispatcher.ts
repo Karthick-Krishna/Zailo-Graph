@@ -30,6 +30,14 @@ export interface UnifiedJobOptions {
   borderPx?: number;
   borderColor?: string;
   renamePattern?: { prefix?: string; suffix?: string; replaceFrom?: string; replaceTo?: string };
+  qr?: {
+    content: string;
+    format?: 'png' | 'svg';
+    size?: number;
+    errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H';
+    darkColor?: string;
+    lightColor?: string;
+  };
 }
 
 /**
@@ -237,7 +245,7 @@ export async function executePlatformTool(
 
     let target: 'jpg' | 'png' | 'webp' = 'png';
     if (tool.id === 'image-converter') target = opts.targetFormat || 'jpg';
-    else if (tool.id.endsWith('-to-jpg') || tool.id === 'image-resolution-changer' || tool.id === 'image-aspect-ratio' || tool.id === 'image-border-generator') {
+    else if (tool.id.endsWith('-to-jpg') || tool.id === 'image-resizer' || tool.id === 'image-resolution-changer' || tool.id === 'image-aspect-ratio' || tool.id === 'image-border-generator') {
       target = opts.targetFormat || (primary.type.includes('png') ? 'png' : 'jpg');
     } else if (tool.id.endsWith('-to-webp')) {
       target = 'webp';
@@ -366,7 +374,30 @@ export async function executePlatformTool(
     const beforeInfo = await probeMediaFile(primary);
     const stripAll = tool.id === 'video-metadata-remover';
     const res = await editMediaMetadataStreamCopy(primary, opts.mediaMeta || {}, stripAll, (pct, msg) => onProgress?.(pct, msg || 'Updating video container...'));
-    const checkKeys = ['title', 'artist', 'author', 'copyright', 'description', 'comment', 'creation_time', 'make', 'model', 'encoder', 'location', 'genre'];
+    const checkKeys = [
+      'creation_time',
+      'author',
+      'artist',
+      'title',
+      'description',
+      'comment',
+      'keywords',
+      'genre',
+      'copyright',
+      'make',
+      'model',
+      'lens_make',
+      'lens_model',
+      'aperture',
+      'digital_zoom',
+      'exposure_bias',
+      'exposure_time',
+      'focal_length',
+      'focal_length_35mm',
+      'iso',
+      'encoder',
+      'location',
+    ];
     const diff = checkKeys.map(k => ({
       field: k,
       before: beforeInfo.tags[k] || '—',

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>Zailo Graph</ShortName>
+  <Description>Search all 88 private PDF, Document, Image Compressor, Photo/Video Metadata, Video &amp; Audio tools on Zailo Graph.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Url type="text/html" method="get" template="https://www.zailograph.com/tools?q={searchTerms}" />
+  <Image width="512" height="512" type="image/png">https://www.zailograph.com/zailograph-icon-512.png</Image>
+</OpenSearchDescription>

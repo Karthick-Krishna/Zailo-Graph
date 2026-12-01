@@ -1,9 +1,54 @@
+# Zailo Graph (https://www.zailograph.com) — Search Engine & AI Discovery Policy
+
 User-agent: *
 Allow: /
+Allow: /sitemap.xml
+Allow: /sitemap-core.xml
+Allow: /sitemap-categories.xml
+Allow: /sitemap-tools.xml
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /.well-known/llms.txt
+Disallow: /profile
+Disallow: /settings
+Disallow: /admin
 Disallow: /*?q=
 Disallow: /*?tool=
 
+# Primary Search Engine Crawlers
+User-agent: Googlebot
+Allow: /
+Disallow: /profile
+Disallow: /settings
+Disallow: /admin
+Disallow: /*?q=
+Disallow: /*?tool=
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+Disallow: /profile
+Disallow: /settings
+Disallow: /admin
+Disallow: /*?q=
+Disallow: /*?tool=
+
+User-agent: Applebot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+# Generative Engine & LLMO Crawlers (Full 88-Feature Indexing)
+User-agent: Google-Extended
+Allow: /
+
 User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
 Allow: /
 
 User-agent: ChatGPT-User
@@ -12,14 +57,26 @@ Allow: /
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
 User-agent: ClaudeBot
 Allow: /
 
-User-agent: Google-Extended
+User-agent: Claude-Web
 Allow: /
 
-# AI & Generative Engine Discovery
-# See https://www.zailograph.com/llms.txt
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+# Canonical Domain & Sitemaps
+Host: https://www.zailograph.com
 Sitemap: https://www.zailograph.com/sitemap.xml
 Sitemap: https://www.zailograph.com/sitemap-core.xml
 Sitemap: https://www.zailograph.com/sitemap-categories.xml

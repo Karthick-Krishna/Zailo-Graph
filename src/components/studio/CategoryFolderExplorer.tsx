@@ -6,7 +6,13 @@ import {
   getPlatformToolsByCategory,
   getSubcategoryFolders,
 } from '../../data/platformTools';
-import { ToolCategoryIcon } from '../ui/DesignSystem';
+import {
+  SubscriptionFilterOption,
+  doesToolMatchSubscriptionFilter,
+  getRequiredPlanForTool,
+} from '../../data/subscriptionPlans';
+import { useAuth } from '../../context/AuthContext';
+import { FeaturePlanBadge, ToolCategoryIcon } from '../ui/DesignSystem';
 import {
   Folder,
   FolderOpen,
@@ -21,6 +27,7 @@ interface CategoryFolderExplorerProps {
   onSelectTool: (tool: PlatformTool) => void;
   onSelectCategoryPage?: (catId: PlatformCategoryId) => void;
   filterCategory?: PlatformCategoryId | 'all';
+  subscriptionFilter?: SubscriptionFilterOption;
   compact?: boolean;
   defaultCollapsed?: boolean;
 }
@@ -29,9 +36,12 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
   onSelectTool,
   onSelectCategoryPage,
   filterCategory = 'all',
+  subscriptionFilter = 'all',
   compact = false,
   defaultCollapsed = false,
 }) => {
+  const { isUtilityUnlocked, startPlanSelection } = useAuth();
+
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(() => {
     if (defaultCollapsed && filterCategory === 'all') {
       return new Set();
@@ -96,17 +106,47 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
     });
   };
 
-  const visibleCategories =
+  const handleToolActivation = (tool: PlatformTool) => {
+    if (!isUtilityUnlocked(tool.id)) {
+      startPlanSelection(getRequiredPlanForTool(tool.id));
+      return;
+    }
+    onSelectTool(tool);
+  };
+
+  const isFilteringByPlan = subscriptionFilter !== 'all';
+
+  const visibleCategories = (
     filterCategory === 'all'
       ? PLATFORM_CATEGORIES
-      : PLATFORM_CATEGORIES.filter(c => c.id === filterCategory);
+      : PLATFORM_CATEGORIES.filter(c => c.id === filterCategory)
+  )
+    .map(cat => {
+      const catTools = getPlatformToolsByCategory(cat.id).filter(t =>
+        doesToolMatchSubscriptionFilter(t.id, subscriptionFilter)
+      );
+      const subfolders = getSubcategoryFolders(cat.id)
+        .map(folder => ({
+          ...folder,
+          tools: folder.tools.filter(t => doesToolMatchSubscriptionFilter(t.id, subscriptionFilter)),
+        }))
+        .filter(folder => folder.tools.length > 0);
+      return { cat, catTools, subfolders };
+    })
+    .filter(item => item.catTools.length > 0);
+
+  if (visibleCategories.length === 0) {
+    return (
+      <div className="p-6 rounded-2xl bg-white border border-neutral-200 text-center text-sm text-neutral-600">
+        No features match the selected subscription filter.
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
-      {visibleCategories.map(cat => {
-        const isCatOpen = expandedCategories.has(cat.id);
-        const catTools = getPlatformToolsByCategory(cat.id);
-        const subfolders = getSubcategoryFolders(cat.id);
+      {visibleCategories.map(({ cat, catTools, subfolders }) => {
+        const isCatOpen = isFilteringByPlan || expandedCategories.has(cat.id);
 
         return (
           <div
@@ -183,7 +223,7 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
               >
                 {subfolders.map(folder => {
                   const folderKey = `${cat.id}::${folder.name}`;
-                  const isFolderOpen = expandedFolders.has(folderKey) || filterCategory !== 'all';
+                  const isFolderOpen = isFilteringByPlan || expandedFolders.has(folderKey) || filterCategory !== 'all';
 
                   return (
                     <div
@@ -227,7 +267,7 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
                                 href={tool.url}
                                 onClick={(e) => {
                                   e.preventDefault();
-                                  onSelectTool(tool);
+                                  handleToolActivation(tool);
                                 }}
                                 className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm text-neutral-800 dark:text-neutral-100 hover:bg-blue-50 dark:hover:bg-blue-950/60 hover:text-blue-700 dark:hover:text-blue-300 transition min-h-[44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                               >
@@ -238,8 +278,8 @@ export const CategoryFolderExplorer: React.FC<CategoryFolderExplorerProps> = ({
                                   />
                                   <span className="font-medium truncate">{tool.name}</span>
                                 </span>
-                                <span className="text-xs font-mono text-neutral-400 dark:text-neutral-500 shrink-0">
-                                  {tool.outputLabel}
+                                <span className="flex items-center gap-1.5 shrink-0">
+                                  <FeaturePlanBadge toolId={tool.id} compact />
                                 </span>
                               </a>
                             </li>

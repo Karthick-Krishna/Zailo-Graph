@@ -1,160 +1,17 @@
 import { jsPDF } from 'jspdf';
-import { Document, Paragraph, TextRun, Packer, Table, TableRow, TableCell, WidthType, HeadingLevel } from 'docx';
+import { Document, Paragraph, TextRun, Packer } from 'docx';
 import mammoth from 'mammoth';
 import { getPdfJs } from '../../utils/pdfjsSetup';
 const pdfjsLib = getPdfJs();
 import JSZip from 'jszip';
 import { ConversionProgressState, ConversionResult } from '../../types/conversion';
+import { convertStructuredHtmlToDocxBlob, renderStructuredHtmlToPdf } from './htmlLayoutConverter';
+import { buildWordDocxFromPdf } from './pdfToWordBuilder';
 
 type ProgressCallback = (state: ConversionProgressState) => void;
 
-/**
- * Strips HTML tags and unescapes entities safely
- */
-function stripHtml(html: string): string {
-  const tmp = document.createElement('div');
-  tmp.innerHTML = html;
-  return tmp.textContent || tmp.innerText || '';
-}
-
-/**
- * Renders structured HTML into a professional multi-page vector PDF
- */
-function renderHtmlToPdf(html: string, title: string = 'Converted Document'): Blob {
-  const doc = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  const pageWidth = doc.internal.pageSize.getWidth();
-  const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 45;
-  const contentWidth = pageWidth - margin * 2;
-  let cursorY = margin;
-
-  // Header Title
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
-  doc.setTextColor(15, 23, 42); // slate-900
-  const titleLines = doc.splitTextToSize(title, contentWidth);
-  doc.text(titleLines, margin, cursorY);
-  cursorY += titleLines.length * 22 + 10;
-
-  // Divider line
-  doc.setDrawColor(226, 232, 240); // slate-200
-  doc.setLineWidth(1);
-  doc.line(margin, cursorY, pageWidth - margin, cursorY);
-  cursorY += 20;
-
-  // Temporary DOM parser
-  const parser = new DOMParser();
-  const parsedDoc = parser.parseFromString(html, 'text/html');
-  const elements = Array.from(parsedDoc.body.children);
-
-  const checkPageBreak = (neededHeight: number) => {
-    if (cursorY + neededHeight > pageHeight - margin - 30) {
-      doc.addPage();
-      cursorY = margin;
-    }
-  };
-
-  for (const el of elements) {
-    const tagName = el.tagName.toLowerCase();
-
-    if (tagName.startsWith('h')) {
-      const level = parseInt(tagName[1]) || 2;
-      const fontSize = Math.max(12, 18 - (level - 1) * 2);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(fontSize);
-      doc.setTextColor(30, 41, 59);
-
-      const text = el.textContent || '';
-      const lines = doc.splitTextToSize(text, contentWidth);
-      checkPageBreak(lines.length * (fontSize + 4) + 12);
-      cursorY += 6;
-      doc.text(lines, margin, cursorY);
-      cursorY += lines.length * (fontSize + 4) + 6;
-
-    } else if (tagName === 'table') {
-      const rows = Array.from(el.querySelectorAll('tr'));
-      if (rows.length === 0) continue;
-
-      const numCols = Math.max(...rows.map(r => r.children.length), 1);
-      const colWidth = contentWidth / numCols;
-      const rowHeight = 22;
-
-      checkPageBreak(rows.length * rowHeight + 20);
-
-      rows.forEach((row, rowIdx) => {
-        const isHeader = rowIdx === 0;
-        checkPageBreak(rowHeight);
-
-        // Row background
-        if (isHeader) {
-          doc.setFillColor(241, 245, 249); // slate-100
-          doc.rect(margin, cursorY, contentWidth, rowHeight, 'F');
-          doc.setFont('helvetica', 'bold');
-          doc.setFontSize(10);
-          doc.setTextColor(15, 23, 42);
-        } else {
-          doc.setFillColor(rowIdx % 2 === 0 ? 255 : 250, rowIdx % 2 === 0 ? 255 : 250, rowIdx % 2 === 0 ? 255 : 252);
-          doc.rect(margin, cursorY, contentWidth, rowHeight, 'F');
-          doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9);
-          doc.setTextColor(51, 65, 85);
-        }
-
-        // Row border
-        doc.setDrawColor(226, 232, 240);
-        doc.rect(margin, cursorY, contentWidth, rowHeight, 'S');
-
-        // Cells
-        Array.from(row.children).forEach((cell, colIdx) => {
-          const cellText = cell.textContent?.trim() || '';
-          const cellX = margin + colIdx * colWidth;
-          const truncated = doc.splitTextToSize(cellText, colWidth - 8)[0] || '';
-          doc.text(truncated, cellX + 4, cursorY + 15);
-        });
-
-        cursorY += rowHeight;
-      });
-      cursorY += 12;
-
-    } else if (tagName === 'img') {
-      const src = (el as HTMLImageElement).src;
-      if (src && src.startsWith('data:')) {
-        try {
-          const imgW = Math.min(contentWidth, 360);
-          const imgH = 200;
-          checkPageBreak(imgH + 15);
-          doc.addImage(src, 'JPEG', margin, cursorY, imgW, imgH);
-          cursorY += imgH + 15;
-        } catch {}
-      }
-
-    } else {
-      // Paragraph or generic text
-      const text = el.textContent?.trim();
-      if (!text) continue;
-
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(10.5);
-      doc.setTextColor(51, 65, 85); // slate-700
-
-      const lines = doc.splitTextToSize(text, contentWidth);
-      checkPageBreak(lines.length * 15 + 10);
-      doc.text(lines, margin, cursorY);
-      cursorY += lines.length * 15 + 8;
-    }
-  }
-
-  // Footer Page Numbers
-  const totalPages = doc.getNumberOfPages();
-  for (let i = 1; i <= totalPages; i++) {
-    doc.setPage(i);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.setTextColor(148, 163, 184); // slate-400
-    doc.text(`Page ${i} of ${totalPages} • Generated by Zailo Graph`, pageWidth / 2, pageHeight - 20, { align: 'center' });
-  }
-
-  return doc.output('blob');
+function toMammothInput(arrayBuffer: ArrayBuffer): any {
+  return typeof Buffer !== 'undefined' ? { buffer: Buffer.from(arrayBuffer) } : { arrayBuffer };
 }
 
 /**
@@ -171,13 +28,13 @@ export async function convertWordToPdf(
     throw new Error('Legacy binary Word (.doc) requires desktop Word/LibreOffice. Please save your document as .docx, .odt, .rtf, or .txt first.');
   }
 
-  onProgress?.({ status: 'processing', phase: 'Extracting formatting and content...', percent: 45 });
+  onProgress?.({ status: 'processing', phase: 'Extracting formatting, tables, and embedded images...', percent: 45 });
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const result = await mammoth.convertToHtml({ arrayBuffer });
+  const result = await mammoth.convertToHtml(toMammothInput(arrayBuffer));
   const html = result.value || `<p>${baseName}</p>`;
 
   onProgress?.({ status: 'generating', phase: 'Rendering vector PDF pages...', percent: 80 });
-  const pdfBlob = renderHtmlToPdf(html, baseName);
+  const pdfBlob = renderStructuredHtmlToPdf(html, baseName);
 
   onProgress?.({ status: 'done', phase: 'Word to PDF conversion complete!', percent: 100 });
   return {
@@ -191,173 +48,42 @@ export async function convertWordToPdf(
 
 /**
  * 2. PDF to Word (.pdf -> .docx)
- * User requirement: MUST produce genuine editable DOCX, not an image.
+ * Reconstructs exact page dimensions, borders, drawn boxes, fills, divider rules,
+ * multi-column tables, fonts, colors, and graphics into a genuine editable DOCX.
  */
 export async function convertPdfToWord(
   file: File,
   onProgress?: ProgressCallback
 ): Promise<ConversionResult> {
-  onProgress?.({ status: 'validating', phase: 'Opening PDF document...', percent: 15 });
+  onProgress?.({ status: 'validating', phase: 'Opening PDF document...', percent: 10 });
   const arrayBuffer = await file.arrayBuffer();
   const uint8 = new Uint8Array(arrayBuffer);
 
-  onProgress?.({ status: 'processing', phase: 'Extracting text and tables from pages...', percent: 35 });
+  onProgress?.({ status: 'processing', phase: 'Extracting PDF boxes, borders, typography & tables...', percent: 20 });
+  const pdfjsLib = getPdfJs();
   const loadingTask = pdfjsLib.getDocument({ data: uint8 });
   const pdf = await loadingTask.promise;
   const numPages = pdf.numPages;
-
-  const docxElements: any[] = [];
   const baseName = file.name.replace(/\.[^/.]+$/, '');
 
-  // Title heading in Word
-  docxElements.push(
-    new Paragraph({
-      heading: HeadingLevel.TITLE,
-      children: [
-        new TextRun({ text: baseName, bold: true, size: 36, color: '0F172A' })
-      ]
-    }),
-    new Paragraph({
-      children: [
-        new TextRun({ 
-          text: `Extracted from PDF (${numPages} pages) • Editable Zailo Graph Word Document`, 
-          italics: true, 
-          size: 18, 
-          color: '64748B' 
-        })
-      ]
-    }),
-    new Paragraph({ text: '' })
+  const { blob: docxBlob, scannedPagesCount, extractedCharCount } = await buildWordDocxFromPdf(
+    pdf,
+    pdfjsLib,
+    (pct, phase) => onProgress?.({ status: 'processing', phase, percent: pct })
   );
 
-  for (let p = 1; p <= numPages; p++) {
-    onProgress?.({
-      status: 'processing',
-      phase: `Analyzing page ${p} of ${numPages}...`,
-      percent: Math.min(85, Math.round(35 + (p / numPages) * 45))
-    });
-
-    const page = await pdf.getPage(p);
-    const content = await page.getTextContent();
-    const items = (content.items as any[]).filter(i => i.str && i.str.trim());
-
-    if (numPages > 1) {
-      docxElements.push(
-        new Paragraph({
-          children: [
-            new TextRun({ text: `— Page ${p} —`, bold: true, size: 20, color: '3B82F6' })
-          ]
-        })
-      );
-    }
-
-    if (items.length === 0) {
-      docxElements.push(new Paragraph({ text: '[Blank or image-only page]' }));
-      continue;
-    }
-
-    // Sort items: Y descending (top-to-bottom), X ascending (left-to-right)
-    items.sort((a, b) => b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4]);
-
-    // Group items into lines
-    const lines: Array<{ y: number; text: string; items: any[] }> = [];
-    let currentLine: any[] = [];
-    let currentY: number | null = null;
-
-    items.forEach(item => {
-      const y = Math.round(item.transform[5]);
-      if (currentY === null || Math.abs(y - currentY) < 4) {
-        currentLine.push(item);
-        currentY = y;
-      } else {
-        if (currentLine.length > 0) {
-          lines.push({
-            y: currentY!,
-            text: currentLine.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim(),
-            items: [...currentLine],
-          });
-        }
-        currentLine = [item];
-        currentY = y;
-      }
-    });
-    if (currentLine.length > 0) {
-      lines.push({
-        y: currentY!,
-        text: currentLine.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim(),
-        items: [...currentLine],
-      });
-    }
-
-    // Detect tabular lines vs normal paragraphs
-    let lineIdx = 0;
-    while (lineIdx < lines.length) {
-      const line = lines[lineIdx];
-      const isTableCandidate = line.items.length >= 2 && line.text.includes('  ');
-
-      if (isTableCandidate) {
-        // Collect consecutive table rows
-        const tableLines: typeof lines = [];
-        while (lineIdx < lines.length && (lines[lineIdx].items.length >= 2)) {
-          tableLines.push(lines[lineIdx]);
-          lineIdx++;
-        }
-
-        // Build docx Table
-        const rows = tableLines.map(tl => {
-          const cells = tl.items.map(cellItem => (
-            new TableCell({
-              children: [new Paragraph({ children: [new TextRun({ text: cellItem.str, size: 20 })] })]
-            })
-          ));
-          return new TableRow({ children: cells });
-        });
-
-        docxElements.push(new Table({
-          width: { size: 100, type: WidthType.PERCENTAGE },
-          rows,
-        }));
-        docxElements.push(new Paragraph({ text: '' }));
-      } else {
-        // Normal paragraph
-        const isHeading = line.items.some(i => (i.transform[0] || 12) >= 14) || line.text.length < 50 && line.text === line.text.toUpperCase();
-        docxElements.push(
-          new Paragraph({
-            heading: isHeading ? HeadingLevel.HEADING_2 : undefined,
-            children: [
-              new TextRun({
-                text: line.text,
-                bold: isHeading,
-                size: isHeading ? 24 : 22,
-                color: isHeading ? '1E293B' : '334155',
-              })
-            ]
-          })
-        );
-        lineIdx++;
-      }
-    }
-
-    docxElements.push(new Paragraph({ text: '' }));
-  }
-
-  onProgress?.({ status: 'generating', phase: 'Building editable OpenXML DOCX...', percent: 90 });
-  const doc = new Document({
-    sections: [{
-      properties: {},
-      children: docxElements,
-    }],
-  });
-
-  const docxBlob = await Packer.toBlob(doc);
-
   onProgress?.({ status: 'done', phase: 'PDF to Word conversion complete!', percent: 100 });
+  const isLikelyScanned = numPages > 0 && (scannedPagesCount === numPages || extractedCharCount < 15);
   return {
     primaryBlob: docxBlob,
     primaryFilename: `${baseName}_editable.docx`,
     primaryMimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     primarySize: docxBlob.size,
-    summary: `Converted ${numPages} PDF pages into fully editable DOCX document (${(docxBlob.size / 1024).toFixed(1)} KB).`,
+    scannedPagesCount,
+    extractedCharCount,
+    summary: isLikelyScanned
+      ? `Scanned or image-only PDF preserved visually (${scannedPagesCount}/${numPages} page(s)). Use Scanned PDF OCR to make scanned text editable.`
+      : `Converted ${numPages} PDF page(s) to editable Word DOCX with borders, boxes, and tables (${(docxBlob.size / 1024).toFixed(1)} KB).`,
   };
 }
 
@@ -374,7 +100,7 @@ export async function convertDocToDocx(
   onProgress?.({ status: 'processing', phase: 'Extracting text and modernizing structure...', percent: 50 });
   let text = '';
   try {
-    const raw = await mammoth.extractRawText({ arrayBuffer });
+    const raw = await mammoth.extractRawText(toMammothInput(arrayBuffer));
     text = raw.value;
   } catch {
     // Binary fallback: extract ASCII/UTF-16 text chunks
@@ -421,7 +147,7 @@ export async function convertDocxToDoc(
   const arrayBuffer = await file.arrayBuffer();
 
   onProgress?.({ status: 'processing', phase: 'Converting to Word compound document...', percent: 50 });
-  const result = await mammoth.convertToHtml({ arrayBuffer });
+  const result = await mammoth.convertToHtml(toMammothInput(arrayBuffer));
   const baseName = file.name.replace(/\.[^/.]+$/, '');
 
   // Microsoft Word natively opens HTML with Word namespace as a rich .doc file
@@ -588,10 +314,14 @@ export async function convertRtfToPdf(
   const cleanText = parseRtfToPlainText(rtfText);
 
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const html = cleanText.split('\n').filter(Boolean).map(p => `<p>${p.replace(/</g, '&lt;')}</p>`).join('');
+  const html = cleanText
+    .split('\n')
+    .filter(Boolean)
+    .map(p => `<p>${p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>`)
+    .join('');
 
   onProgress?.({ status: 'generating', phase: 'Generating PDF...', percent: 70 });
-  const pdfBlob = renderHtmlToPdf(html, baseName);
+  const pdfBlob = renderStructuredHtmlToPdf(html, baseName);
 
   onProgress?.({ status: 'done', phase: 'RTF to PDF complete!', percent: 100 });
   return {
@@ -637,6 +367,23 @@ export async function convertRtfToDocx(
   };
 }
 
+function escapeRtfText(str: string): string {
+  let out = '';
+  for (let i = 0; i < str.length; i++) {
+    const ch = str[i];
+    const code = str.charCodeAt(i);
+    if (ch === '\\' || ch === '{' || ch === '}') {
+      out += '\\' + ch;
+    } else if (code > 127) {
+      const signed = code > 32767 ? code - 65536 : code;
+      out += `\\u${signed}?`;
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 /**
  * 9. DOCX to RTF (.docx -> .rtf)
  */
@@ -646,12 +393,12 @@ export async function convertDocxToRtf(
 ): Promise<ConversionResult> {
   onProgress?.({ status: 'validating', phase: 'Reading DOCX paragraphs...', percent: 30 });
   const arrayBuffer = await file.arrayBuffer();
-  const raw = await mammoth.extractRawText({ arrayBuffer });
+  const raw = await mammoth.extractRawText(toMammothInput(arrayBuffer));
   const paragraphs = raw.value.split('\n').filter(Boolean);
 
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const rtfBody = paragraphs.map(p => `${p}\\par`).join('\n');
-  const rtfContent = `{\\rtf1\\ansi\\deff0\n{\\fonttbl{\\f0\\fnil\\fcharset0 Calibri;}}\n\\f0\\fs22\n{\\b ${baseName}}\\par\\par\n${rtfBody}\n}`;
+  const rtfBody = paragraphs.map(p => `${escapeRtfText(p)}\\par`).join('\n');
+  const rtfContent = `{\\rtf1\\ansi\\deff0\n{\\fonttbl{\\f0\\fnil\\fcharset0 Calibri;}}\n\\f0\\fs22\n${rtfBody}\n}`;
 
   const rtfBlob = new Blob([rtfContent], { type: 'application/rtf;charset=utf-8' });
 
@@ -663,6 +410,58 @@ export async function convertDocxToRtf(
     primarySize: rtfBlob.size,
     summary: `Exported DOCX to Rich Text Format .rtf (${(rtfBlob.size / 1024).toFixed(1)} KB).`,
   };
+}
+
+function escapeXmlHtml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function odtContentXmlToHtml(xmlStr: string): string {
+  const parser = new DOMParser();
+  const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
+  const textRoot = xmlDoc.getElementsByTagName('office:text')[0] || xmlDoc.documentElement;
+  const parts: string[] = [];
+
+  for (const node of Array.from(textRoot.children)) {
+    const tag = node.tagName;
+    if (tag === 'text:h') {
+      const lvl = Math.max(1, Math.min(4, Number(node.getAttribute('text:outline-level')) || 2));
+      const txt = node.textContent?.trim();
+      if (txt) parts.push(`<h${lvl}>${escapeXmlHtml(txt)}</h${lvl}>`);
+    } else if (tag === 'text:p') {
+      const txt = node.textContent?.trim();
+      if (txt) parts.push(`<p>${escapeXmlHtml(txt)}</p>`);
+    } else if (tag === 'text:list') {
+      const items = Array.from(node.getElementsByTagName('text:list-item'))
+        .map(li => `<li>${escapeXmlHtml(li.textContent?.trim() || '')}</li>`)
+        .join('');
+      if (items) parts.push(`<ul>${items}</ul>`);
+    } else if (tag === 'table:table') {
+      const rows = Array.from(node.getElementsByTagName('table:table-row'))
+        .map((tr, rIdx) => {
+          const cells = Array.from(tr.getElementsByTagName('table:table-cell'))
+            .map(td => {
+              const tagCell = rIdx === 0 ? 'th' : 'td';
+              return `<${tagCell}>${escapeXmlHtml(td.textContent?.trim() || '')}</${tagCell}>`;
+            })
+            .join('');
+          return `<tr>${cells}</tr>`;
+        })
+        .join('');
+      if (rows) parts.push(`<table>${rows}</table>`);
+    }
+  }
+
+  if (parts.length === 0) {
+    // Fallback preserving XML tree order via XPath-free walk
+    const ordered = Array.from(xmlDoc.querySelectorAll('h, p'));
+    for (const n of ordered) {
+      const txt = n.textContent?.trim();
+      if (!txt) continue;
+      parts.push(n.tagName === 'text:h' ? `<h2>${escapeXmlHtml(txt)}</h2>` : `<p>${escapeXmlHtml(txt)}</p>`);
+    }
+  }
+  return parts.join('\n');
 }
 
 /**
@@ -681,20 +480,13 @@ export async function convertOdtToPdf(
     throw new Error('Invalid ODT document: missing content.xml');
   }
 
-  onProgress?.({ status: 'processing', phase: 'Extracting OpenDocument styles and text...', percent: 50 });
+  onProgress?.({ status: 'processing', phase: 'Extracting OpenDocument layout, tables and text...', percent: 50 });
   const xmlStr = await contentXmlFile.async('string');
-  const parser = new DOMParser();
-  const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
-
-  const pNodes = Array.from(xmlDoc.getElementsByTagName('text:p'));
-  const hNodes = Array.from(xmlDoc.getElementsByTagName('text:h'));
-  const paragraphs = [...hNodes, ...pNodes].map(n => n.textContent?.trim()).filter(Boolean);
-
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const html = paragraphs.map(p => `<p>${p}</p>`).join('');
+  const html = odtContentXmlToHtml(xmlStr) || `<p>${escapeXmlHtml(baseName)}</p>`;
 
   onProgress?.({ status: 'generating', phase: 'Generating PDF...', percent: 80 });
-  const pdfBlob = renderHtmlToPdf(html, baseName);
+  const pdfBlob = renderStructuredHtmlToPdf(html, baseName);
 
   onProgress?.({ status: 'done', phase: 'ODT to PDF complete!', percent: 100 });
   return {
@@ -722,34 +514,13 @@ export async function convertOdtToDocx(
     throw new Error('Invalid ODT document: missing content.xml');
   }
 
-  onProgress?.({ status: 'processing', phase: 'Extracting text and formatting...', percent: 50 });
+  onProgress?.({ status: 'processing', phase: 'Extracting text, tables, and structure...', percent: 50 });
   const xmlStr = await contentXmlFile.async('string');
-  const parser = new DOMParser();
-  const xmlDoc = parser.parseFromString(xmlStr, 'text/xml');
-
-  const pNodes = Array.from(xmlDoc.getElementsByTagName('text:p'));
-  const hNodes = Array.from(xmlDoc.getElementsByTagName('text:h'));
-
   const baseName = file.name.replace(/\.[^/.]+$/, '');
-  const docxElements = [
-    new Paragraph({
-      heading: HeadingLevel.TITLE,
-      children: [new TextRun({ text: baseName, bold: true, size: 32 })]
-    }),
-    ...hNodes.map(h => new Paragraph({
-      heading: HeadingLevel.HEADING_2,
-      children: [new TextRun({ text: h.textContent || '', bold: true, size: 24 })]
-    })),
-    ...pNodes.map(p => new Paragraph({
-      children: [new TextRun({ text: p.textContent || '', size: 22 })]
-    }))
-  ];
+  const html = odtContentXmlToHtml(xmlStr) || `<p>${escapeXmlHtml(baseName)}</p>`;
 
   onProgress?.({ status: 'generating', phase: 'Packaging Word DOCX...', percent: 80 });
-  const doc = new Document({
-    sections: [{ children: docxElements }]
-  });
-  const docxBlob = await Packer.toBlob(doc);
+  const docxBlob = await convertStructuredHtmlToDocxBlob(html);
 
   onProgress?.({ status: 'done', phase: 'ODT to DOCX complete!', percent: 100 });
   return {

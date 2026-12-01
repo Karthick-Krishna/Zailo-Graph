@@ -1,0 +1,9 @@
+/* TEAM */
+  Company: Coralgenz Global
+  Platform: Zailo Graph
+  Site: https://www.zailograph.com/
+  Features: 88 dedicated browser-native tools across 10 Studios
+
+/* ARCHITECTURE */
+  Runtime: Client-side WebAssembly, OffscreenCanvas & Web Workers
+  Standards: XML Sitemaps, Schema.org JSON-LD, OpenSearch, LLMO (llms.txt / llms-full.txt)

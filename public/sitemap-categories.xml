@@ -1,43 +1,113 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.zailograph.com/pdf-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>PDF Studio — 11 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Merge, split, rotate, compress, edit, OCR, redact, sign &amp; protect PDF files online.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/document-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Document Studio — 16 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Convert Word DOCX, PDF, TXT, RTF, ODT, HTML, Markdown &amp; EPUB online.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/image-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Image Studio — 22 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Convert, compress, resize, crop, blur private areas, decode HEIC/RAW &amp; vectorize images.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/photo-metadata-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Photo Metadata Studio — 3 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>View, edit &amp; remove EXIF metadata and GPS location coordinates cleanly.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Video Studio — 7 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Convert MP4/MOV/MKV/AVI/WebM, compress, trim, merge, rotate &amp; extract audio/frames.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/video-metadata-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Video Metadata Studio — 2 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>View, edit &amp; remove MP4, MOV, MKV, AVI &amp; WebM video information without re-encoding.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/audio-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Audio Studio — 5 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Convert MP3/WAV/AAC/FLAC/M4A/OGG, balance volume, trim, merge &amp; edit ID3 tags.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/spreadsheet-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Spreadsheet Studio — 11 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Convert Excel XLS/XLSX, CSV, ODS &amp; PDF cleanly with embedded graphic rendering.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/presentation-tools</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>Presentation Studio — 5 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Convert PowerPoint PPTX &amp; PDF slides and extract slide images or text.</image:caption>
+    </image:image>
   </url>
   <url>
     <loc>https://www.zailograph.com/file-utilities</loc>
-    <lastmod>2026-11-28</lastmod>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>https://www.zailograph.com/zailograph-banner.jpg</image:loc>
+      <image:title>File Utilities — 6 Private Browser Tools | Zailo Graph</image:title>
+      <image:caption>Create or unzip ZIP/TAR archives, verify checksums, check privacy risks &amp; format JSON/CSV.</image:caption>
+    </image:image>
   </url>
 </urlset>

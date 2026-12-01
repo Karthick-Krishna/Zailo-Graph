@@ -99,7 +99,7 @@ export const ControlRack: React.FC<ControlRackProps> = ({
   onCloseMobile,
 }) => {
   const { activeImage, activeUtilityId, setActiveUtilityId, setIsMobileToolsOpen, executeActiveUtility, downloadImage, sendToUtility, isProcessing, openHelpGuide } = useSession();
-  const { isUtilityUnlocked, openAuthModal } = useAuth();
+  const { isUtilityUnlocked, startPlanSelection, getToolRequiredPlan } = useAuth();
 
   const activeUtility = UTILITIES.find(u => u.id === activeUtilityId) || UTILITIES[0];
   const isUnlocked = isUtilityUnlocked(activeUtilityId);
@@ -292,17 +292,20 @@ export const ControlRack: React.FC<ControlRackProps> = ({
               </div>
               <div className="space-y-1">
                 <h4 className="text-xs font-bold text-neutral-900">
-                  {activeUtility.name} is a Pro Feature
+                  {activeUtility.name} Requires an Access Plan
                 </h4>
-                <p className="text-[11px] text-neutral-600 leading-relaxed max-w-xs mx-auto">
-                  Sign in with Google to unlock instant, unrestricted access to all 14 Pro features. 100% Free forever.
+                <p className="text-[11px] text-neutral-700 leading-relaxed max-w-xs mx-auto font-medium">
+                  <strong>Login with Google to continue for free</strong> and unlock {activeUtility.name} (₹0 payable now).
                 </p>
               </div>
               <button
-                onClick={() => openAuthModal('pro_feature', activeUtilityId)}
-                className="w-full py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold transition shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                onClick={() => {
+                  const req = getToolRequiredPlan(activeUtilityId);
+                  startPlanSelection(req);
+                }}
+                className="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-extrabold transition shadow-md cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <span>Unlock for Free</span>
+                <span>Login with Google to continue for free</span>
               </button>
             </div>
           ) : (
@@ -320,11 +323,14 @@ export const ControlRack: React.FC<ControlRackProps> = ({
       >
         {!isUnlocked ? (
           <button
-            onClick={() => openAuthModal('pro_feature', activeUtilityId)}
-            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-orange-500 hover:from-amber-600 hover:to-orange-600 active:scale-[0.99] text-white font-bold text-xs tracking-wide transition-all shadow-md shadow-amber-500/25 flex items-center justify-center gap-2 cursor-pointer group"
+            onClick={() => {
+              const req = getToolRequiredPlan(activeUtilityId);
+              startPlanSelection(req === 'free' ? 'full_access' : req);
+            }}
+            className="w-full py-3.5 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-xs tracking-wide transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer group"
           >
             <Lock className="w-4 h-4 text-white" />
-            <span>Unlock {activeUtility.name} (Pro)</span>
+            <span>Unlock {activeUtility.name}</span>
           </button>
         ) : (
           /* Process Button - Vibrant, punchy, active primary CTA */

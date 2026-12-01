@@ -214,7 +214,30 @@ function parseMoovAtom(moov: Uint8Array, result: ParsedMp4Metadata) {
     }
   }
 
-  // Scan for ilst (iTunes metadata list) inside udta -> meta
+  // Scan for QuickTime meta -> keys (mdta namespace keys table) so 1-based ilst indexes resolve cleanly
+  const keysList: string[] = [];
+  const keysIdx = findSubAtom(moov, 'keys');
+  if (keysIdx !== -1) {
+    const keysSize = readUint32(moov, keysIdx);
+    const keysEnd = Math.min(keysIdx + keysSize, moov.length);
+    if (keysIdx + 16 <= keysEnd) {
+      const entryCount = readUint32(moov, keysIdx + 12);
+      let kCursor = keysIdx + 16;
+      for (let k = 0; k < entryCount && kCursor + 8 <= keysEnd; k++) {
+        const entrySize = readUint32(moov, kCursor);
+        if (entrySize < 8 || kCursor + entrySize > keysEnd) break;
+        const keyStr = new TextDecoder('utf-8', { fatal: false })
+          .decode(moov.subarray(kCursor + 8, kCursor + entrySize))
+          .replace(/\0+$/, '')
+          .trim()
+          .toLowerCase();
+        keysList.push(keyStr);
+        kCursor += entrySize;
+      }
+    }
+  }
+
+  // Scan for ilst (iTunes / QuickTime metadata list) inside udta -> meta or moov -> meta
   const ilstIdx = findSubAtom(moov, 'ilst');
   if (ilstIdx !== -1) {
     const ilstSize = readUint32(moov, ilstIdx);
@@ -224,7 +247,9 @@ function parseMoovAtom(moov: Uint8Array, result: ParsedMp4Metadata) {
     while (cur + 8 < ilstEnd) {
       const itemSize = readUint32(moov, cur);
       if (itemSize < 8 || cur + itemSize > ilstEnd) break;
+      const itemIndex = readUint32(moov, cur + 4);
       const itemFourCC = readFourCC(moov, cur + 4);
+      const mdtaKey = itemIndex >= 1 && itemIndex <= keysList.length ? keysList[itemIndex - 1] : '';
 
       // Value is inside the nested 'data' atom
       let dataOffset = cur + 8;
@@ -237,8 +262,13 @@ function parseMoovAtom(moov: Uint8Array, result: ParsedMp4Metadata) {
           const valStr = new TextDecoder('utf-8', { fatal: false }).decode(valBytes).replace(/\0+$/, '').trim();
 
           if (valStr) {
-            const mappedKey = ATOM_KEY_MAP[itemFourCC] || itemFourCC.replace(/[\xA9\0]/g, '').toLowerCase();
+            const normalizedMdta = mdtaKey.replace(/^com\.apple\.quicktime\./, '').toLowerCase();
+            const mappedKey =
+              (normalizedMdta && normalizedMdta) ||
+              ATOM_KEY_MAP[itemFourCC] ||
+              itemFourCC.replace(/[\xA9\0]/g, '').toLowerCase();
             result.tags[mappedKey] = valStr;
+            if (mdtaKey && mdtaKey !== mappedKey) result.tags[mdtaKey] = valStr;
 
             switch (mappedKey) {
               case 'title': result.title = valStr; break;
@@ -250,6 +280,8 @@ function parseMoovAtom(moov: Uint8Array, result: ParsedMp4Metadata) {
                 break;
               case 'album': result.album = valStr; break;
               case 'date':
+              case 'creationdate':
+              case 'creation_time':
                 result.date = valStr;
                 result.creationTime = valStr;
                 break;
@@ -257,8 +289,14 @@ function parseMoovAtom(moov: Uint8Array, result: ParsedMp4Metadata) {
               case 'description': result.description = valStr; break;
               case 'copyright': result.copyright = valStr; break;
               case 'genre': result.genre = valStr; break;
-              case 'encoder': result.software = valStr; break;
-              case 'location': result.location = valStr; break;
+              case 'encoder':
+              case 'software':
+                result.software = valStr;
+                break;
+              case 'location':
+              case 'location.iso6709':
+                result.location = valStr;
+                break;
               case 'make': result.make = valStr; break;
               case 'model': result.model = valStr; break;
             }

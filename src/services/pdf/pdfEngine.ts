@@ -12,6 +12,7 @@ const pdfjsLib = getPdfJs();
 import { createWorker } from 'tesseract.js';
 import * as XLSX from 'xlsx';
 import JSZip from 'jszip';
+import { clusterRowsByColumnX, extractPdfPageLayout, groupSpansIntoLines } from '../conversion/pdfLayoutExtractor';
 
 export interface PdfPagePlanItem {
   sourceFileIndex: number; // 0 = primary PDF, 1+ = appended PDFs, -1 = blank page
@@ -247,7 +248,7 @@ export async function inspectPdfInfo(file: File): Promise<{
 }
 
 /**
- * Extracts text per page using PDF.js with positional line reconstruction
+ * Extracts text per page using PDF.js with column-aligned table clustering
  */
 export async function extractPdfStructuredText(file: File): Promise<{
   numPages: number;
@@ -259,38 +260,15 @@ export async function extractPdfStructuredText(file: File): Promise<{
 
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
-    const tc = await page.getTextContent();
-    const items = (tc.items as any[]).filter(i => i.str && i.str.trim());
-    items.sort((a, b) => b.transform[5] - a.transform[5] || a.transform[4] - b.transform[4]);
+    const layout = await extractPdfPageLayout(page, pdfjsLib, { renderVisuals: false });
+    const visualLines = groupSpansIntoLines(layout.spans);
+    const { rows } = clusterRowsByColumnX(visualLines);
 
-    const lines: Array<{ y: number; text: string; cells: string[] }> = [];
-    let currentLine: any[] = [];
-    let currentY: number | null = null;
-
-    for (const item of items) {
-      const y = Math.round(item.transform[5]);
-      if (currentY === null || Math.abs(y - currentY) <= 4) {
-        currentLine.push(item);
-        if (currentY === null) currentY = y;
-      } else {
-        currentLine.sort((a, b) => a.transform[4] - b.transform[4]);
-        lines.push({
-          y: currentY,
-          text: currentLine.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim(),
-          cells: currentLine.map(i => i.str.trim()),
-        });
-        currentLine = [item];
-        currentY = y;
-      }
-    }
-    if (currentLine.length > 0 && currentY !== null) {
-      currentLine.sort((a, b) => a.transform[4] - b.transform[4]);
-      lines.push({
-        y: currentY,
-        text: currentLine.map(i => i.str).join(' ').replace(/\s+/g, ' ').trim(),
-        cells: currentLine.map(i => i.str.trim()),
-      });
-    }
+    const lines = visualLines.map((vl, idx) => ({
+      y: Math.round(vl.y),
+      text: vl.text,
+      cells: rows[idx] || [vl.text],
+    }));
 
     pages.push({
       pageNumber: p,
@@ -304,6 +282,7 @@ export async function extractPdfStructuredText(file: File): Promise<{
 
 /**
  * Extracts embedded raster images from a PDF by inspecting page resources / XObjects via PDF.js
+ * (supports raw pixel buffers AND PDF.js v6 ImageBitmap XObjects in objs & commonObjs).
  */
 export async function extractImagesFromPdf(file: File): Promise<{
   images: Array<{ name: string; blob: Blob; width: number; height: number }>;
@@ -318,7 +297,6 @@ export async function extractImagesFromPdf(file: File): Promise<{
   for (let p = 1; p <= pdf.numPages; p++) {
     const page = await pdf.getPage(p);
     const opList = await page.getOperatorList();
-    // Ensure page resources load by fetching viewport & triggering objs resolution
     await page.getViewport({ scale: 1 });
 
     for (let i = 0; i < opList.fnArray.length; i++) {
@@ -326,10 +304,13 @@ export async function extractImagesFromPdf(file: File): Promise<{
       if (fn === pdfjsLib.OPS.paintImageXObject || fn === pdfjsLib.OPS.paintInlineImageXObject) {
         const arg = opList.argsArray[i]?.[0];
         if (!arg) continue;
-        const imgObj = typeof arg === 'string' && page.objs.has(arg) ? page.objs.get(arg) : arg;
-        if (!imgObj || !imgObj.data || !imgObj.width || !imgObj.height) continue;
+        let imgObj: any = arg;
+        if (typeof arg === 'string') {
+          imgObj = page.objs.has(arg) ? page.objs.get(arg) : page.commonObjs?.has(arg) ? page.commonObjs.get(arg) : null;
+        }
+        if (!imgObj || (!imgObj.data && !imgObj.bitmap) || !imgObj.width || !imgObj.height) continue;
 
-        const key = `${imgObj.width}x${imgObj.height}_${imgObj.data.length}_${p}_${i}`;
+        const key = `${typeof arg === 'string' ? arg : i}_${imgObj.width}x${imgObj.height}_${p}`;
         if (seenKeys.has(key)) continue;
         seenKeys.add(key);
 
@@ -339,29 +320,33 @@ export async function extractImagesFromPdf(file: File): Promise<{
         const ctx = canvas.getContext('2d');
         if (!ctx) continue;
 
-        const imgData = ctx.createImageData(imgObj.width, imgObj.height);
-        const src: Uint8ClampedArray = imgObj.data;
-        const dst = imgData.data;
-
-        if (src.length === imgObj.width * imgObj.height * 4) {
-          dst.set(src);
-        } else if (src.length === imgObj.width * imgObj.height * 3) {
-          for (let px = 0, j = 0; px < src.length; px += 3, j += 4) {
-            dst[j] = src[px];
-            dst[j + 1] = src[px + 1];
-            dst[j + 2] = src[px + 2];
-            dst[j + 3] = 255;
-          }
-        } else if (src.length === imgObj.width * imgObj.height) {
-          for (let px = 0, j = 0; px < src.length; px++, j += 4) {
-            dst[j] = dst[j + 1] = dst[j + 2] = src[px];
-            dst[j + 3] = 255;
-          }
+        if (imgObj.bitmap) {
+          ctx.drawImage(imgObj.bitmap, 0, 0, imgObj.width, imgObj.height);
         } else {
-          continue;
+          const imgData = ctx.createImageData(imgObj.width, imgObj.height);
+          const src: Uint8ClampedArray = imgObj.data;
+          const dst = imgData.data;
+
+          if (src.length === imgObj.width * imgObj.height * 4) {
+            dst.set(src);
+          } else if (src.length === imgObj.width * imgObj.height * 3) {
+            for (let px = 0, j = 0; px < src.length; px += 3, j += 4) {
+              dst[j] = src[px];
+              dst[j + 1] = src[px + 1];
+              dst[j + 2] = src[px + 2];
+              dst[j + 3] = 255;
+            }
+          } else if (src.length === imgObj.width * imgObj.height) {
+            for (let px = 0, j = 0; px < src.length; px++, j += 4) {
+              dst[j] = dst[j + 1] = dst[j + 2] = src[px];
+              dst[j + 3] = 255;
+            }
+          } else {
+            continue;
+          }
+          ctx.putImageData(imgData, 0, 0);
         }
 
-        ctx.putImageData(imgData, 0, 0);
         const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/png'));
         if (blob) {
           const name = `pdf_p${p}_img_${extracted.length + 1}.png`;

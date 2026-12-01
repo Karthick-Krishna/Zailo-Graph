@@ -140,8 +140,13 @@ export async function convertImageRasterFormat(
       el.src = imgUrl;
     });
 
-    const natW = img.naturalWidth || 800;
-    const natH = img.naturalHeight || 600;
+    let natW = img.naturalWidth || 800;
+    let natH = img.naturalHeight || 600;
+    if ((lowerName.endsWith('.svg') || file.type === 'image/svg+xml') && !opts.width && !opts.height && natW < 1024) {
+      const scale = 1024 / Math.max(1, natW);
+      natW = 1024;
+      natH = Math.max(1, Math.round(natH * scale));
+    }
     let srcX = 0;
     let srcY = 0;
     let srcW = natW;

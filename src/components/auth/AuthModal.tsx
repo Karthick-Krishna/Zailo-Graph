@@ -38,16 +38,20 @@ export const AuthModal: React.FC = () => {
 
   const getReasonTitle = () => {
     switch (authModal.reason) {
+      case 'session_expired':
+        return 'Your Access Plan Has Expired';
+      case 'plan_selection':
+        return 'Continue with Google to Select Plan';
       case 'size_limit':
-        return 'Unlock 100 MB High-Res Processing';
+        return 'Sign In for High-Res Processing';
       case 'batch_limit':
-        return 'Unlock 50-Image Batch Queues';
+        return 'Sign In for Batch Processing';
       case 'pro_feature':
-        return 'Unlock Full Pro Creative Suite';
+        return 'Access Plan Required for This Tool';
       case 'resolution_limit':
-        return 'Unlock Unconstrained Master Exports';
+        return 'Sign In to Export';
       default:
-        return mode === 'sign_up' ? 'Join Zailo Graph Free' : 'Welcome Back to Zailo Graph';
+        return mode === 'sign_up' ? 'Create Your Zailo Graph Account' : 'Welcome Back to Zailo Graph';
     }
   };
 
@@ -118,57 +122,18 @@ export const AuthModal: React.FC = () => {
         )}
 
         <div className="p-5 sm:p-6 space-y-4">
-          {/* Segmented Mode Selector: Sign In vs Sign Up */}
-          <div className="flex p-1 bg-neutral-100 rounded-2xl border border-neutral-200/80">
-            <button
-              type="button"
-              onClick={() => {
-                clearAuthError();
-                setAuthModalMode('sign_in');
-              }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                mode === 'sign_in'
-                  ? 'bg-white text-neutral-900 shadow-xs font-bold'
-                  : 'text-neutral-500 hover:text-neutral-800'
-              }`}
-            >
-              <span>Sign In</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                clearAuthError();
-                setAuthModalMode('sign_up');
-              }}
-              className={`flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                mode === 'sign_up'
-                  ? 'bg-white text-neutral-900 shadow-xs font-bold'
-                  : 'text-neutral-500 hover:text-neutral-800'
-              }`}
-            >
-              <Sparkles className={`w-3.5 h-3.5 ${mode === 'sign_up' ? 'text-blue-600' : 'text-neutral-400'}`} />
-              <span>Sign Up</span>
-            </button>
-          </div>
-
-          {/* Contextual Description */}
-          <div className="text-center space-y-1">
-            <h4 className="text-base sm:text-lg font-bold text-neutral-900 font-display">
-              {mode === 'sign_up' ? 'Create Your Account' : 'Welcome Back'}
+          {/* Subscription Access Context */}
+          <div className="text-center space-y-1.5">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wide">
+              Free Forever (₹0) &middot; No Payment Collected
+            </span>
+            <h4 className="text-base sm:text-lg font-extrabold text-neutral-900 font-display">
+              Login with Google to continue for free
             </h4>
-            <p className="text-xs text-neutral-500 max-w-sm mx-auto leading-relaxed">
-              {mode === 'sign_up'
-                ? 'Sign up with Google to unlock all 25 pro tools, batch queues, and RAW editing.'
-                : 'Sign in with Google to access your private workspace and unlocked features.'}
+            <p className="text-xs text-neutral-600 max-w-sm mx-auto leading-relaxed">
+              Login with Google to use Zailo Graph features under your chosen plan: Free Forever (₹0 for 10 tools), Zailo Plus, Zailo Premium, or Zailo Pro.
             </p>
           </div>
-
-          {/* Smart Notice for Existing Users on Sign Up */}
-          {mode === 'sign_up' && (
-            <div className="p-2.5 rounded-xl bg-blue-50/80 border border-blue-100 text-[11px] text-blue-900 leading-relaxed text-center">
-              💡 <span className="font-semibold">Already have an account?</span> Signing up with your existing Google account will automatically log you directly into your workspace.
-            </div>
-          )}
 
           {/* Primary Google-Only Action */}
           <div className="space-y-2.5 pt-1">
@@ -205,63 +170,30 @@ export const AuthModal: React.FC = () => {
                     />
                   </svg>
                   <span className="text-neutral-800 font-medium text-sm">
-                    {mode === 'sign_up' ? 'Sign Up with Google' : 'Sign In with Google'}
+                    Continue with Google
                   </span>
                 </>
               )}
             </button>
-
-            {/* Mode switch link */}
-            <div className="text-center pt-1">
-              {mode === 'sign_in' ? (
-                <p className="text-xs text-neutral-500">
-                  Don't have an account yet?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearAuthError();
-                      setAuthModalMode('sign_up');
-                    }}
-                    className="font-semibold text-blue-600 hover:text-blue-700 underline underline-offset-2 cursor-pointer"
-                  >
-                    Sign Up
-                  </button>
-                </p>
-              ) : (
-                <p className="text-xs text-neutral-500">
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearAuthError();
-                      setAuthModalMode('sign_in');
-                    }}
-                    className="font-semibold text-blue-600 hover:text-blue-700 underline underline-offset-2 cursor-pointer"
-                  >
-                    Sign In
-                  </button>
-                </p>
-              )}
-            </div>
           </div>
 
           {/* Feature Highlights Grid */}
           <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-neutral-100">
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>10 Pro Tools Unlocked</span>
+              <span>10 Permanent Free Tools</span>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>50-Image Batch Queue</span>
+              <span>Cross-Device Profile Sync</span>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Camera RAW &amp; Vectorizer</span>
+              <span>Real Name &amp; Phone Profile</span>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Passport ID &amp; Redact Tools</span>
+              <span>Zero Usage Quotas</span>
             </div>
           </div>
         </div>

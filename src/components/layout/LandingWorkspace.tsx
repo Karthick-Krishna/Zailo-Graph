@@ -2,13 +2,16 @@ import React, { useRef, useState } from 'react';
 import { useSession } from '../../context/SessionContext';
 import { useAuth } from '../../context/AuthContext';
 import { UTILITIES } from '../../types/utility';
-import { POPULAR_PLATFORM_TOOLS, PLATFORM_CATEGORIES, PLATFORM_TOOLS } from '../../data/platformTools';
+import { PLATFORM_CATEGORIES, PLATFORM_TOOLS, getPlatformToolsByCategory } from '../../data/platformTools';
+import { getFreeToolsList, SubscriptionFilterOption } from '../../data/subscriptionPlans';
 import { UniversalSearchBar } from '../studio/UniversalSearchBar';
 import { CategoryFolderExplorer } from '../studio/CategoryFolderExplorer';
+import { HomeImageCompressor } from '../studio/HomeImageCompressor';
+import { SubscriptionPlansSection } from '../account/SubscriptionPlansSection';
 import { Base64Controls } from '../utilities/Base64Controls';
 import { GatedFeatureCard } from '../auth/GatedFeatureCard';
 import { ICON_MAP } from './ToolSidebar';
-import { ToolCategoryIcon, PageContainer } from '../ui/DesignSystem';
+import { ToolCategoryIcon, PageContainer, SubscriptionFilterBar, FeaturePlanBadge, GoogleFreeLoginCallout } from '../ui/DesignSystem';
 import { Footer } from './Footer';
 import {
   UploadCloud,
@@ -57,9 +60,10 @@ export const LandingWorkspace: React.FC = () => {
     goHome,
   } = useSession();
 
-  const { isUtilityUnlocked } = useAuth();
+  const { user, isAuthInitializing, isUtilityUnlocked, startPlanSelection } = useAuth();
   const [isDragOver, setIsDragOver] = useState(false);
   const [showBase64Modal, setShowBase64Modal] = useState(false);
+  const [subscriptionFilter, setSubscriptionFilter] = useState<SubscriptionFilterOption>('all');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
@@ -194,9 +198,8 @@ export const LandingWorkspace: React.FC = () => {
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
               onClick={() => fileInputRef.current?.click()}
-              className={`rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center cursor-pointer transition bg-white dark:bg-neutral-900 ${
-                isDragOver ? 'border-blue-600 bg-blue-50/40 dark:bg-blue-950/30' : 'border-neutral-300 dark:border-neutral-700 hover:border-blue-500'
-              }`}
+              className={`rounded-2xl border-2 border-dashed p-6 sm:p-10 text-center cursor-pointer transition bg-white dark:bg-neutral-900 ${isDragOver ? 'border-blue-600 bg-blue-50/40 dark:bg-blue-950/30' : 'border-neutral-300 dark:border-neutral-700 hover:border-blue-500'
+                }`}
             >
               <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center">
                 <UploadCloud className="w-7 h-7" />
@@ -231,94 +234,70 @@ export const LandingWorkspace: React.FC = () => {
           </section>
         ) : (
           <>
-            {/* SECTION B: COMPACT HIGH-IMPACT HERO INTRO */}
-            <section className="w-full max-w-3xl text-center space-y-5 pt-2">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-xs font-semibold">
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>Your All-in-One Digital Workspace &middot; 100% Ad-Free Experience</span>
-              </div>
-
-              <h1 className="text-[28px] min-[360px]:text-[34px] sm:text-5xl font-bold text-neutral-900 dark:text-neutral-50 tracking-tight leading-[1.12] font-display">
-                Everything You Need. One Powerful Platform.
-              </h1>
-
-              <div className="space-y-2 max-w-2xl mx-auto">
-                <p className="text-sm sm:text-base text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                  Zailo Graph brings your essential file editing, document management, image, video, audio, conversion, and productivity tools together in one simple, easy-to-use workspace.
+            {/* SECTION 1: EXPLORE ALL FEATURES HEADER & SEARCH, FREE IMAGE COMPRESSOR, AND CATEGORY FILTER */}
+            <section id="explore-features" aria-labelledby="explorer-heading" className="w-full space-y-5 pt-1 scroll-mt-16">
+              <div className="text-center max-w-3xl mx-auto space-y-3">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold">
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  <span>Your All-in-One Digital Workspace &middot; 100% Ad-Free Experience</span>
+                </div>
+                <h1 id="explorer-heading" className="text-[28px] min-[360px]:text-[34px] sm:text-5xl font-bold text-neutral-900 tracking-tight leading-[1.12] font-display">
+                  Explore All Features
+                </h1>
+                <p className="text-sm sm:text-base text-neutral-600 max-w-2xl mx-auto leading-relaxed">
+                  Discover everything you can do with Zailo Graph. Find the right editor, converter, or utility for your task.
                 </p>
-                <p className="text-xs sm:text-sm font-medium text-neutral-500 dark:text-neutral-400">
-                  Edit, convert, organize, and manage your files online &mdash; without needing complicated software.
-                </p>
-              </div>
 
-              {/* Universal Search with Natural-Language Synonyms */}
-              <div className="pt-1 space-y-2.5">
-                <UniversalSearchBar
-                  onSelectTool={(t) => selectPlatformTool(t)}
-                  placeholder='Try "add text to PDF", "make image smaller", or "edit photo date"...'
-                />
-                <div className="flex flex-wrap items-center justify-center gap-1.5 text-[11px] text-neutral-500">
-                  <span>Popular searches:</span>
-                  {[
-                    { label: 'Add Text to PDF', id: 'add-text-to-pdf' },
-                    { label: 'Merge PDF', id: 'merge-pdf' },
-                    { label: 'Word to PDF', id: 'word-to-pdf' },
-                    { label: 'Edit Photo Metadata', id: 'photo-metadata-editor' },
-                  ].map(chip => (
-                    <button
-                      key={chip.id}
-                      type="button"
-                      onClick={() => selectPlatformTool(chip.id)}
-                      className="px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-blue-50 text-neutral-700 hover:text-blue-700 border border-neutral-200/80 transition cursor-pointer"
-                    >
-                      {chip.label}
-                    </button>
-                  ))}
+                <div className="pt-1">
+                  <UniversalSearchBar
+                    onSelectTool={(t) => selectPlatformTool(t)}
+                    placeholder='Search all features (e.g. "PDF to Word", "add text to PDF", "compress PDF")...'
+                  />
                 </div>
               </div>
 
-              {/* Compact Primary & Secondary Hero Actions */}
-              <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs sm:text-sm pt-1">
-                <a
-                  href="#explore-features"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('explore-features')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-5 py-2.5 rounded-full bg-blue-600 hover:bg-blue-700 text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer min-h-[42px] shadow-xs transition"
-                >
-                  <span>Explore All Features</span>
-                  <ArrowRight className="w-4 h-4 shrink-0" />
-                </a>
-                <a
-                  href="#how-it-works"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="px-4 py-2.5 rounded-full bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-blue-500 text-neutral-800 dark:text-neutral-200 font-semibold transition min-h-[42px] inline-flex items-center gap-1.5"
-                >
-                  <span>How It Works</span>
-                </a>
-                <button
-                  type="button"
-                  onClick={() => openHelpGuide()}
-                  className="px-4 py-2.5 rounded-full bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 font-semibold inline-flex items-center gap-1.5 cursor-pointer min-h-[42px] transition"
-                >
-                  <HelpCircle className="w-4 h-4 shrink-0" />
-                  <span>Help Centre</span>
-                </button>
+              <HomeImageCompressor onOpenFullStudio={() => selectPlatformTool('image-compressor')} />
+
+              <GoogleFreeLoginCallout variant="banner" />
+
+              <div className="space-y-3 pt-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs sm:text-sm text-neutral-600">
+                    Expand any category folder below or filter features by subscription plan.
+                  </p>
+                  <a
+                    href="/features"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setIsDirectoryOpen(true);
+                      try { window.history.pushState(null, '', '/features'); } catch { }
+                    }}
+                    className="px-4 py-2 rounded-xl bg-white border border-neutral-200 hover:border-blue-500 text-xs sm:text-sm font-semibold text-blue-600 inline-flex items-center gap-1.5 shrink-0 min-h-[40px]"
+                  >
+                    <span>View All Features ({PLATFORM_TOOLS.length})</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                </div>
+
+                <SubscriptionFilterBar value={subscriptionFilter} onChange={setSubscriptionFilter} />
               </div>
+
+              <CategoryFolderExplorer
+                defaultCollapsed={true}
+                subscriptionFilter={subscriptionFilter}
+                onSelectTool={(tool) => selectPlatformTool(tool)}
+                onSelectCategoryPage={(catId) => selectPlatformCategory(catId)}
+              />
             </section>
 
-            {/* SECTION C: ONE PLATFORM. MANY POSSIBILITIES. */}
+            {/* SECTION 3: ONE PLATFORM. MANY POSSIBILITIES. */}
             <section aria-labelledby="possibilities-heading" className="w-full space-y-4">
               <div className="text-center space-y-1">
-                <h2 id="possibilities-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100 font-display">
+                <h2 id="possibilities-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 font-display">
                   One Platform. Many Possibilities.
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-                  Every essential document, media, image, and metadata task in one clear place.
+                <p className="text-xs sm:text-sm text-neutral-600">
+                  Edit, convert, organize, create, protect, and manage your everyday files without complicated software.
                 </p>
               </div>
 
@@ -342,12 +321,12 @@ export const LandingWorkspace: React.FC = () => {
                   {
                     icon: Wand2,
                     title: 'Create',
-                    desc: 'Add text, images, handwritten signatures, page numbers, watermarks, and collages.',
+                    desc: 'Add text, images, handwritten signatures, page numbers, watermarks, and photo collages.',
                   },
                   {
                     icon: Lock,
                     title: 'Protect',
-                    desc: 'Lock PDFs with passwords, redact sensitive details, blur photo info, and erase GPS tags.',
+                    desc: 'Lock PDFs with passwords, redact sensitive details, blur photo regions, and erase GPS tags.',
                   },
                   {
                     icon: SlidersHorizontal,
@@ -359,68 +338,184 @@ export const LandingWorkspace: React.FC = () => {
                   return (
                     <div
                       key={card.title}
-                      className="p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5"
+                      className="p-4 rounded-2xl bg-white border border-neutral-200 space-y-1.5"
                     >
-                      <div className="flex items-center gap-2 font-bold text-sm text-neutral-900 dark:text-neutral-100">
-                        <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 flex items-center justify-center shrink-0">
+                      <div className="flex items-center gap-2 font-bold text-sm text-neutral-900">
+                        <span className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                           <Icon className="w-4 h-4" />
                         </span>
                         <span>{card.title}</span>
                       </div>
-                      <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                        {card.desc}
-                      </p>
+                      <p className="text-xs text-neutral-600 leading-relaxed">{card.desc}</p>
                     </div>
                   );
                 })}
               </div>
             </section>
 
-            {/* SECTION D & E: WHY USE ZAILO GRAPH? */}
+            {/* SECTION 4: WHY ZAILO GRAPH? */}
             <section aria-labelledby="why-zailo-heading" className="w-full space-y-4">
               <div className="text-center space-y-1">
-                <h2 id="why-zailo-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100 font-display">
-                  Why Use Zailo Graph?
+                <h2 id="why-zailo-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 font-display">
+                  Why Zailo Graph?
                 </h2>
-                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-                  A powerful all-in-one editing platform designed for clarity, speed, and privacy.
+                <p className="text-xs sm:text-sm text-neutral-600">
+                  Built for speed, clarity, and convenient browser workflows on both mobile and desktop.
                 </p>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
-                  { icon: Layers, title: 'All-in-One Workspace', desc: `${PLATFORM_TOOLS.length}+ file tools organized across 10 clean studios.` },
-                  { icon: Ban, title: '100% Ad-Free App', desc: 'Zero banner ads, pop-ups, countdowns, or fake buttons.' },
-                  { icon: ShieldCheck, title: 'Runs Privately on Device', desc: 'Browser WebAssembly processing with zero remote storage.' },
-                  { icon: Smartphone, title: 'Mobile & Desktop Ready', desc: 'Built cleanly for smartphones, tablets, and desktops.' },
+                  { icon: Layers, title: 'All-in-One Workspace', desc: `${PLATFORM_TOOLS.length}+ working tools across unified editors & converters.` },
+                  { icon: Ban, title: 'Ad-Free Experience', desc: 'Zero banner ads, pop-ups, fake download buttons, or wait timers.' },
+                  { icon: ShieldCheck, title: 'Easy-to-Use Editors', desc: 'Visual PDF, image, video, audio & metadata studios in your browser.' },
+                  { icon: Smartphone, title: 'Mobile & Desktop', desc: 'Works cleanly from 320px smartphones up to widescreen displays.' },
                 ].map(item => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={item.title}
-                      className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5"
+                      className="p-3.5 sm:p-4 rounded-2xl bg-white border border-neutral-200 space-y-1.5"
                     >
-                      <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-neutral-900 dark:text-neutral-100">
+                      <div className="flex items-center gap-2 font-bold text-xs sm:text-sm text-neutral-900">
                         <Icon className="w-4 h-4 text-blue-600 shrink-0" />
                         <span>{item.title}</span>
                       </div>
-                      <p className="text-[11px] sm:text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                        {item.desc}
-                      </p>
+                      <p className="text-[11px] sm:text-xs text-neutral-600 leading-relaxed">{item.desc}</p>
                     </div>
                   );
                 })}
               </div>
             </section>
 
-            {/* SECTION F: EXPLORE EVERYTHING YOU CAN DO (COLLAPSED EXPANDABLE ACCORDIONS) */}
-            <section id="explore-features" aria-labelledby="explorer-heading" className="w-full space-y-4 scroll-mt-16">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            {/* SECTION 5: TRY FREE FEATURES (EXACTLY 10 PERMANENT FREE FEATURES) */}
+            <section
+              id="free-features"
+              aria-labelledby="free-features-heading"
+              className="w-full rounded-3xl border border-emerald-200 bg-emerald-50/40 p-5 sm:p-7 space-y-5 scroll-mt-16"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div className="space-y-1">
-                  <h2 id="explorer-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100 font-display">
-                    Explore Everything You Can Do
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold">
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Free Forever Plan (₹0) &middot; 10 Starter Utilities</span>
+                  </span>
+                  <h2 id="free-features-heading" className="text-xl sm:text-3xl font-bold text-neutral-900 font-display">
+                    Try Free Features
                   </h2>
-                  <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                    Choose a category to discover the tools and editors available in Zailo Graph.
+                  <p className="text-xs sm:text-sm text-neutral-700">
+                    {user || isAuthInitializing
+                      ? 'Your 10 Free Forever tools (₹0) are ready below — including Merge PDF, Split PDF & Image Compressor plus 7 utility converters.'
+                      : 'Login with Google to continue for free and unlock the 10 Free Forever tools under the ₹0 plan (Merge PDF, Split PDF, Image Compressor & more).'}
+                  </p>
+                </div>
+                <GoogleFreeLoginCallout variant="compact" className="sm:w-auto sm:max-w-sm shrink-0" />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                {getFreeToolsList().map(tool => (
+                  <a
+                    key={tool.id}
+                    href={tool.url}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (!isUtilityUnlocked(tool.id)) {
+                        startPlanSelection('free');
+                        return;
+                      }
+                      selectPlatformTool(tool);
+                    }}
+                    className="group p-4 rounded-2xl bg-white border border-emerald-200/80 hover:border-emerald-500 transition flex flex-col justify-between gap-3 shadow-2xs h-full"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                          <ToolCategoryIcon toolOrCat={tool} className="w-4 h-4" />
+                        </span>
+                        <FeaturePlanBadge toolId={tool.id} compact />
+                      </div>
+                      <h3 className="text-sm font-bold text-neutral-900 group-hover:text-emerald-700">
+                        {tool.name}
+                      </h3>
+                      <p className="text-xs text-neutral-600 line-clamp-2 leading-relaxed">
+                        {tool.shortDesc}
+                      </p>
+                    </div>
+
+                    <span className="text-xs font-semibold text-emerald-700 inline-flex items-center gap-1 pt-1">
+                      <span>Open Tool</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </section>
+
+            {/* SECTION 6: SUBSCRIPTION PLANS (₹299 / ₹599 / ₹999 — NO PAYMENT COLLECTED NOW) */}
+            <SubscriptionPlansSection />
+
+            {/* SECTION 7: HOW IT WORKS (5-STEP PLAN SELECTION + HELP CENTRE) */}
+            <section id="how-it-works" aria-labelledby="how-heading" className="w-full space-y-4 scroll-mt-16">
+              <div className="text-center space-y-1">
+                <h2 id="how-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 font-display">
+                  How It Works
+                </h2>
+                <p className="text-xs sm:text-sm text-neutral-600">
+                  Simple 5-step access setup. No payment is collected during the current plan-selection process.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                {[
+                  { step: '1', title: 'Choose your plan', desc: 'Pick Free Forever (₹0), Zailo Plus (₹299), Zailo Premium (₹599), or Zailo Pro (₹999).' },
+                  { step: '2', title: 'Sign in using Google', desc: 'Authenticate once with your existing Google account for cross-device sync.' },
+                  { step: '3', title: 'Enter name & number', desc: 'Provide your full real name and active mobile phone number.' },
+                  { step: '4', title: 'Confirm plan selection', desc: 'Review your ₹0 payable now summary and confirm your access plan.' },
+                  { step: '5', title: 'Continue using tools', desc: 'Enjoy unified studios and synced plan history across your devices.' },
+                ].map(item => (
+                  <div key={item.step} className="p-4 rounded-2xl bg-white border border-neutral-200 space-y-2">
+                    <span className="inline-block text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
+                      Step {item.step}
+                    </span>
+                    <h3 className="text-sm font-bold text-neutral-900">{item.title}</h3>
+                    <p className="text-xs text-neutral-600 leading-relaxed">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="w-full bg-white rounded-2xl border border-neutral-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <h3 className="text-base sm:text-lg font-bold text-neutral-900 flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>Need Step-by-Step Instructions?</span>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-neutral-600">
+                    Read dedicated user guides, supported formats, FAQs, and troubleshooting for all {PLATFORM_TOOLS.length} tools in our Help Centre.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => openHelpGuide()}
+                  className="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 min-h-[42px]"
+                >
+                  <HelpCircle className="w-4 h-4" />
+                  <span>Open Help &amp; User Guide</span>
+                </button>
+              </div>
+            </section>
+
+            {/* SECTION 8: CRAWLABLE COMPLETE INDEX OF ALL 88 SEPARATE FEATURE PAGES */}
+            <section
+              id="all-88-tools-index"
+              aria-labelledby="all-tools-index-heading"
+              className="w-full rounded-3xl bg-white border border-neutral-200 p-5 sm:p-7 space-y-5"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-100 pb-4">
+                <div>
+                  <h2 id="all-tools-index-heading" className="text-lg sm:text-xl font-bold text-neutral-900 font-display">
+                    Complete Index of All {PLATFORM_TOOLS.length} Feature Pages
+                  </h2>
+                  <p className="text-xs sm:text-sm text-neutral-600 mt-0.5">
+                    Every Zailo Graph tool has its own dedicated page across {PLATFORM_CATEGORIES.length} studios.
                   </p>
                 </div>
                 <a
@@ -428,151 +523,52 @@ export const LandingWorkspace: React.FC = () => {
                   onClick={(e) => {
                     e.preventDefault();
                     setIsDirectoryOpen(true);
-                    try { window.history.pushState(null, '', '/tools'); } catch {}
+                    try { window.history.pushState(null, '', '/tools'); } catch { }
                   }}
-                  className="px-4 py-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-blue-500 text-xs sm:text-sm font-semibold text-blue-600 dark:text-blue-400 inline-flex items-center gap-1.5 shrink-0 min-h-[40px]"
+                  className="text-xs sm:text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1 shrink-0"
                 >
-                  <span>View All {PLATFORM_TOOLS.length} Features</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Directory View</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </div>
 
-              <CategoryFolderExplorer
-                defaultCollapsed={true}
-                onSelectTool={(tool) => selectPlatformTool(tool)}
-                onSelectCategoryPage={(catId) => selectPlatformCategory(catId)}
-              />
-            </section>
-
-            {/* SECTION G: POPULAR TOOLS (CURATED WORKING SET) */}
-            <section aria-labelledby="popular-heading" className="w-full space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 id="popular-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100 font-display">
-                    Popular Tools
-                  </h2>
-                  <p className="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400">
-                    Jump straight into our most-used editors and converters.
-                  </p>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {POPULAR_PLATFORM_TOOLS.slice(0, 6).map(tool => {
-                  const cat = PLATFORM_CATEGORIES.find(c => c.id === tool.category);
+              <nav aria-label="Complete catalog of all 88 features" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {PLATFORM_CATEGORIES.map(cat => {
+                  const catTools = getPlatformToolsByCategory(cat.id);
                   return (
-                    <a
-                      key={tool.id}
-                      href={tool.url}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        selectPlatformTool(tool);
-                      }}
-                      className="group p-4 sm:p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 hover:border-blue-500 dark:hover:border-blue-500 transition flex flex-col justify-between gap-4 shadow-2xs h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                            <ToolCategoryIcon toolOrCat={tool} className="w-5 h-5" />
-                          </span>
-                          <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 truncate">
-                            {cat?.label}
-                          </span>
-                        </div>
-                        <div className="space-y-1">
-                          <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                            {tool.name}
-                          </h3>
-                          <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 line-clamp-2 leading-relaxed">
-                            {tool.shortDesc}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 inline-flex items-center gap-1">
-                        <span>Open Tool</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-                      </span>
-                    </a>
-                  );
-                })}
-              </div>
-            </section>
-
-            {/* SECTION H: HOW IT WORKS (3-STEP VISUAL GUIDE + HELP CENTRE CTA) */}
-            <section id="how-it-works" aria-labelledby="how-heading" className="w-full space-y-4 scroll-mt-16">
-              <div className="text-center space-y-1">
-                <h2 id="how-heading" className="text-lg sm:text-2xl font-bold text-neutral-900 dark:text-neutral-100 font-display">
-                  How It Works
-                </h2>
-                <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-                  Zero learning curve &mdash; three simple steps from upload to finished download.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {[
-                  {
-                    step: '1',
-                    icon: MousePointerClick,
-                    title: 'Choose a tool',
-                    desc: 'Search in everyday English or expand any studio category above to pick what you need.',
-                  },
-                  {
-                    step: '2',
-                    icon: UploadCloud,
-                    title: 'Choose your file',
-                    desc: 'Select or drag and drop a supported file from your phone, tablet, or computer.',
-                  },
-                  {
-                    step: '3',
-                    icon: Download,
-                    title: 'Complete your task',
-                    desc: 'Edit, convert, or organize directly in your browser and download the finished result.',
-                  },
-                ].map(item => {
-                  const Icon = item.icon;
-                  return (
-                    <div
-                      key={item.step}
-                      className="p-5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                          <Icon className="w-5 h-5" />
-                        </span>
-                        <span className="text-xs font-mono font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full">
-                          Step {item.step}
-                        </span>
-                      </div>
-                      <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100">{item.title}</h3>
-                      <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
-                        {item.desc}
-                      </p>
+                    <div key={cat.id} className="space-y-2 min-w-0">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-900">
+                        <a
+                          href={cat.url}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            selectPlatformCategory(cat.id);
+                          }}
+                          className="hover:text-blue-600 transition"
+                        >
+                          {cat.label} ({catTools.length})
+                        </a>
+                      </h3>
+                      <ul className="space-y-1 text-xs text-neutral-600">
+                        {catTools.map(tool => (
+                          <li key={tool.id} className="truncate">
+                            <a
+                              href={tool.url}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                selectPlatformTool(tool);
+                              }}
+                              className="hover:text-blue-600 hover:underline transition"
+                            >
+                              {tool.name}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   );
                 })}
-              </div>
-
-              <div className="w-full bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="space-y-1">
-                  <h3 className="text-base sm:text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Need Step-by-Step Instructions?</span>
-                  </h3>
-                  <p className="text-xs sm:text-sm text-neutral-600 dark:text-neutral-400">
-                    Read dedicated user guides, supported formats, FAQs, and troubleshooting for all {PLATFORM_TOOLS.length} tools in our Help Centre.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => openHelpGuide()}
-                  className="px-4 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 min-h-[42px]"
-                >
-                  <HelpCircle className="w-4 h-4" />
-                  <span>Open Help &amp; User Guide</span>
-                </button>
-              </div>
+              </nav>
             </section>
           </>
         )}
@@ -586,7 +582,7 @@ export const LandingWorkspace: React.FC = () => {
         onOpenHelp={(tab) => openHelpGuide(undefined, tab)}
         onExploreFeatures={() => {
           setIsDirectoryOpen(true);
-          try { window.history.pushState(null, '', '/tools'); } catch {}
+          try { window.history.pushState(null, '', '/tools'); } catch { }
         }}
       />
 

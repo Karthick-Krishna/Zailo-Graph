@@ -189,19 +189,25 @@ async function extractSpreadsheetImages(arrayBuffer: ArrayBuffer, fileName: stri
     const wbRelsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('text');
 
     if (wbXml && wbRelsXml) {
-      const relMatches = wbRelsXml.matchAll(/<Relationship[^>]+Id="([^"]+)"[^>]+Target="([^"]+)"/g);
+      const relMatches = wbRelsXml.matchAll(/<Relationship\b([^>]+)>/g);
       const rels = new Map<string, string>();
       for (const m of relMatches) {
-        let t = m[2];
-        if (!t.startsWith('xl/')) t = 'xl/' + t.replace(/^\//, '');
-        rels.set(m[1], t);
+        const idM = m[1].match(/\bId="([^"]+)"/);
+        const targetM = m[1].match(/\bTarget="([^"]+)"/);
+        if (idM && targetM) {
+          let t = targetM[1];
+          if (!t.startsWith('xl/')) t = 'xl/' + t.replace(/^\//, '');
+          rels.set(idM[1], t);
+        }
       }
 
-      const sheetMatches = wbXml.matchAll(/<sheet[^>]+name="([^"]+)"[^>]+r:id="([^"]+)"/g);
+      const sheetMatches = wbXml.matchAll(/<sheet\b([^>]+)>/g);
       for (const sm of sheetMatches) {
-        const sheetPath = rels.get(sm[2]);
-        if (sheetPath) {
-          sheetXmlMap.set(sm[1], sheetPath);
+        const nameM = sm[1].match(/\bname="([^"]+)"/);
+        const ridM = sm[1].match(/\br:id="([^"]+)"/);
+        const sheetPath = ridM ? rels.get(ridM[1]) : undefined;
+        if (nameM && sheetPath) {
+          sheetXmlMap.set(nameM[1], sheetPath);
         }
       }
     }
@@ -369,20 +375,54 @@ function renderSpreadsheetToPdf(
       }
     }
 
-    // 2. Render Table Data with inline image support
+    // 2. Render Table Data with proportional column widths, multi-line wrapping & inline image support
     if (data.length > 0) {
-      // Determine number of columns and truncate to reasonable display width
-      const maxCols = Math.min(Math.max(...data.map(row => (Array.isArray(row) ? row.length : 0))), 12);
+      const maxCols = Math.min(Math.max(...data.map(row => (Array.isArray(row) ? row.length : 0))), 18);
       if (maxCols > 0) {
-        const colWidth = contentWidth / maxCols;
-        const defaultRowHeight = 20;
+        // Estimate weighted column widths from actual text lengths (clamped cleanly)
+        const colScores = Array.from({ length: maxCols }, (_, colIdx) => {
+          let maxLen = 4;
+          for (let r = 0; r < Math.min(data.length, 60); r++) {
+            const val = Array.isArray(data[r]) ? data[r][colIdx] : '';
+            const len = val !== undefined && val !== null ? String(val).trim().length : 0;
+            if (len > maxLen) maxLen = len;
+          }
+          return Math.min(36, maxLen);
+        });
+        const totalScore = colScores.reduce((a, b) => a + b, 0) || maxCols;
+        const colWidths = colScores.map(s => Math.max(38, (s / totalScore) * contentWidth));
+        const scaleDown = contentWidth / (colWidths.reduce((a, b) => a + b, 0) || 1);
+        const finalColWidths = colWidths.map(w => w * scaleDown);
+        const colOffsets: number[] = [];
+        let curX = margin;
+        for (const w of finalColWidths) {
+          colOffsets.push(curX);
+          curX += w;
+        }
+
+        const fontSize = maxCols > 10 ? 7.5 : 8.5;
+        const lineStep = fontSize + 3;
 
         data.forEach((row, rowIdx) => {
-          // Check for images anchored to this row
+          const isHeader = rowIdx === 0;
+          doc.setFont('helvetica', isHeader ? 'bold' : 'normal');
+          doc.setFontSize(isHeader ? Math.max(8, fontSize + 0.5) : fontSize);
+
+          const wrappedCells: string[][] = [];
+          let maxLines = 1;
+          for (let colIdx = 0; colIdx < maxCols; colIdx++) {
+            const val = Array.isArray(row) ? row[colIdx] : '';
+            const cellText = val !== undefined && val !== null ? String(val).trim() : '';
+            const lines = cellText ? doc.splitTextToSize(cellText, Math.max(18, finalColWidths[colIdx] - 8)) : [];
+            wrappedCells.push(lines);
+            if (lines.length > maxLines) maxLines = lines.length;
+          }
+
           const rowImages = sheetImages.filter(img => !renderedImageIds.has(img.id) && img.fromRow === rowIdx);
           const hasRowImages = rowImages.length > 0;
           const maxImgH = hasRowImages ? Math.max(...rowImages.map(img => Math.min(img.height || 45, 80))) : 0;
-          const actualRowHeight = hasRowImages ? Math.max(defaultRowHeight, maxImgH + 8) : defaultRowHeight;
+          const textRowH = Math.max(20, maxLines * lineStep + 9);
+          const actualRowHeight = hasRowImages ? Math.max(textRowH, maxImgH + 8) : textRowH;
 
           // Check page break
           if (cursorY + actualRowHeight > pageHeight - margin - 25) {
@@ -397,49 +437,44 @@ function renderSpreadsheetToPdf(
             cursorY += 18;
           }
 
-          const isHeader = rowIdx === 0;
-
           // Row background
           if (isHeader) {
             doc.setFillColor(15, 23, 42); // slate-900
             doc.rect(margin, cursorY, contentWidth, actualRowHeight, 'F');
             doc.setFont('helvetica', 'bold');
-            doc.setFontSize(9);
+            doc.setFontSize(Math.max(8, fontSize + 0.5));
             doc.setTextColor(255, 255, 255);
           } else {
             doc.setFillColor(rowIdx % 2 === 0 ? 255 : 248, rowIdx % 2 === 0 ? 255 : 250, rowIdx % 2 === 0 ? 255 : 252);
             doc.rect(margin, cursorY, contentWidth, actualRowHeight, 'F');
             doc.setFont('helvetica', 'normal');
-            doc.setFontSize(8.5);
+            doc.setFontSize(fontSize);
             doc.setTextColor(51, 65, 85);
           }
 
           // Border lines
-          doc.setDrawColor(226, 232, 240); // slate-200
+          doc.setDrawColor(203, 213, 225);
           doc.setLineWidth(0.75);
           doc.rect(margin, cursorY, contentWidth, actualRowHeight, 'S');
 
-          // Cell text
+          // Cell text (multi-line wrapped cleanly!)
           for (let colIdx = 0; colIdx < maxCols; colIdx++) {
-            const val = Array.isArray(row) ? row[colIdx] : '';
-            const cellText = val !== undefined && val !== null ? String(val).trim() : '';
-            const cellX = margin + colIdx * colWidth;
-
-            // Draw vertical cell divider
+            const cellX = colOffsets[colIdx];
             if (colIdx > 0) {
               doc.line(cellX, cursorY, cellX, cursorY + actualRowHeight);
             }
-
-            const truncated = doc.splitTextToSize(cellText, colWidth - 8)[0] || '';
-            const textY = isHeader ? cursorY + 13 : cursorY + (hasRowImages ? 14 : 13);
-            doc.text(truncated, cellX + 4, textY);
+            const lines = wrappedCells[colIdx];
+            lines.forEach((ln, li) => {
+              doc.text(ln, cellX + 4, cursorY + 13 + li * lineStep);
+            });
           }
 
           // Draw anchored row images inside their cell
           if (hasRowImages) {
             for (const img of rowImages) {
               const colIdx = Math.min(img.fromCol || 0, maxCols - 1);
-              const cellX = margin + colIdx * colWidth;
+              const cellX = colOffsets[colIdx];
+              const colWidth = finalColWidths[colIdx];
               const maxCellW = colWidth - 6;
               const maxCellH = actualRowHeight - 6;
               let targetW = maxCellW;

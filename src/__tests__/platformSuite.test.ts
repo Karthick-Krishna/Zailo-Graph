@@ -179,10 +179,13 @@ describe('Zailo Graph Platform Catalog & Integrity', () => {
 
     const mp4Cap = getVideoContainerCapabilities('clip.mp4');
     expect(mp4Cap.writableCameraTags.some(t => t.includes('Camera Make'))).toBe(true);
-    expect(mp4Cap.unsupportedFields.some(t => t.includes('ISO Speed'))).toBe(true);
+    expect(mp4Cap.writableCameraTags.some(t => t.includes('ISO'))).toBe(true);
+    expect(mp4Cap.writableCameraTags.some(t => t.includes('Digital Zoom'))).toBe(true);
+    expect(mp4Cap.writableCameraTags.some(t => t.includes('Focal Length in 35mm'))).toBe(true);
 
     const webmCap = getVideoContainerCapabilities('clip.webm');
-    expect(webmCap.writableCameraTags).toHaveLength(0);
+    expect(webmCap.writableCoreTags.some(t => t.includes('Title'))).toBe(true);
+    expect(webmCap.writableCameraTags.some(t => t.includes('Digital Zoom'))).toBe(true);
   });
 
   it('rejects fake PPTX-to-PPT extension renaming transparently', async () => {

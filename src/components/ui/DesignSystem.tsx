@@ -19,9 +19,19 @@ import {
   AlertCircle,
   Download,
   RefreshCw,
+  Lock,
+  Unlock,
 } from 'lucide-react';
 import { SemanticIconKind, getSemanticIconKind } from '../../utils/friendlyUi';
 import { formatBytes } from '../../utils/formatters';
+import { useAuth } from '../../context/AuthContext';
+import {
+  SUBSCRIPTION_PLANS,
+  SubscriptionFilterOption,
+  SubscriptionPlanId,
+  getToolPlanDisplayMeta,
+} from '../../data/subscriptionPlans';
+import { PLATFORM_TOOLS } from '../../data/platformTools';
 
 export const ToolCategoryIcon: React.FC<{
   kind?: SemanticIconKind;
@@ -204,3 +214,259 @@ export const FriendlyErrorBanner: React.FC<{
     )}
   </div>
 );
+
+export const FeaturePlanBadge: React.FC<{
+  toolId: string;
+  compact?: boolean;
+}> = ({ toolId, compact = false }) => {
+  const { isUtilityUnlocked, isAuthInitializing } = useAuth();
+  const meta = getToolPlanDisplayMeta(toolId);
+  const unlocked = isUtilityUnlocked(toolId);
+
+  if (isAuthInitializing && !unlocked) {
+    return (
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-semibold shrink-0 ${meta.badgeCls}`}
+      >
+        <span>{compact ? meta.shortName : meta.includedInLabel}</span>
+      </span>
+    );
+  }
+
+  if (meta.tier === 'free') {
+    if (unlocked) {
+      return (
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+          <Unlock className="w-2.5 h-2.5 shrink-0" />
+          <span>Free</span>
+        </span>
+      );
+    }
+    return (
+      <span
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-800 border-emerald-200 shrink-0"
+        title="Sign in with Google for Free Forever (₹0)"
+      >
+        <Lock className="w-2.5 h-2.5 shrink-0" />
+        <span>{compact ? 'Free' : 'Free Forever (₹0)'}</span>
+      </span>
+    );
+  }
+
+  if (unlocked) {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-semibold bg-emerald-50 text-emerald-700 border-emerald-200 shrink-0">
+        <Unlock className="w-2.5 h-2.5 shrink-0" />
+        <span>{compact ? meta.shortName : meta.includedInLabel}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] sm:text-[11px] font-semibold shrink-0 ${meta.badgeCls}`}
+      title={`Locked — Included in ${meta.fullName} (${meta.priceLabel})`}
+    >
+      <Lock className="w-2.5 h-2.5 shrink-0" />
+      <span>{compact ? meta.shortName : meta.includedInLabel}</span>
+    </span>
+  );
+};
+
+export const SubscriptionFilterBar: React.FC<{
+  value: SubscriptionFilterOption;
+  onChange: (next: SubscriptionFilterOption) => void;
+  className?: string;
+}> = ({ value, onChange, className = '' }) => {
+  const options: Array<{ id: SubscriptionFilterOption; label: string; count: number; badge?: string }> = [
+    { id: 'all', label: 'All Features', count: PLATFORM_TOOLS.length },
+    {
+      id: 'free',
+      label: SUBSCRIPTION_PLANS.free.name,
+      count: SUBSCRIPTION_PLANS.free.featureIds.length,
+      badge: '₹0',
+    },
+    {
+      id: 'starter',
+      label: SUBSCRIPTION_PLANS.starter.name,
+      count: SUBSCRIPTION_PLANS.starter.featureIds.length,
+      badge: '₹299',
+    },
+    {
+      id: 'professional',
+      label: SUBSCRIPTION_PLANS.professional.name,
+      count: SUBSCRIPTION_PLANS.professional.featureIds.length,
+      badge: '₹599',
+    },
+    {
+      id: 'full_access',
+      label: SUBSCRIPTION_PLANS.full_access.name,
+      count: SUBSCRIPTION_PLANS.full_access.featureIds.length,
+      badge: '₹999',
+    },
+  ];
+
+  return (
+    <div
+      role="tablist"
+      aria-label="Filter features by subscription plan"
+      className={`flex flex-wrap items-center gap-1.5 sm:gap-2 ${className}`}
+    >
+      {options.map(opt => {
+        const active = value === opt.id;
+        return (
+          <button
+            key={opt.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(opt.id)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition min-h-[36px] border ${
+              active
+                ? opt.id === 'free'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  : 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                : 'bg-white text-neutral-700 border-neutral-200 hover:border-blue-400 hover:bg-neutral-50'
+            }`}
+          >
+            <span>{opt.label}</span>
+            {opt.badge && (
+              <span className={`text-[10px] font-mono ${active ? 'text-blue-100' : 'text-neutral-500'}`}>
+                {opt.badge}
+              </span>
+            )}
+            <span
+              className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full ${
+                active ? 'bg-white/20 text-white' : 'bg-neutral-100 text-neutral-600'
+              }`}
+            >
+              {opt.count}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
+export const GoogleLogoSvg: React.FC<{ className?: string }> = ({ className = 'w-4 h-4 shrink-0' }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+  </svg>
+);
+
+export const GoogleFreeLoginCallout: React.FC<{
+  variant?: 'strip' | 'banner' | 'compact' | 'pill';
+  planId?: SubscriptionPlanId;
+  subtitle?: string;
+  className?: string;
+}> = ({
+  variant = 'banner',
+  planId = 'free',
+  subtitle,
+  className = '',
+}) => {
+  const { user, isAuthInitializing, startPlanSelection } = useAuth();
+  if (user || isAuthInitializing) return null;
+
+  if (variant === 'pill') {
+    return (
+      <button
+        type="button"
+        onClick={() => startPlanSelection(planId)}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-blue-800 text-xs font-bold border border-blue-200 ring-1 ring-blue-200/70 shadow-xs transition cursor-pointer min-h-[38px] shrink-0 ${className}`}
+      >
+        <span className="w-5 h-5 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0">
+          <GoogleLogoSvg className="w-3.5 h-3.5" />
+        </span>
+        <span className="hidden min-[1520px]:inline whitespace-nowrap">Login with Google to continue for free</span>
+        <span className="min-[1520px]:hidden whitespace-nowrap">Login with Google &middot; ₹0</span>
+      </button>
+    );
+  }
+
+  if (variant === 'strip') {
+    return (
+      <div className={`relative z-20 w-full bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-blue-950 border-b border-blue-200 shadow-xs px-3 sm:px-6 py-2.5 ${className}`}>
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-7 h-7 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0 shadow-xs">
+              <GoogleLogoSvg className="w-4 h-4" />
+            </span>
+            <p className="text-xs sm:text-sm font-bold tracking-tight leading-snug text-blue-950">
+              Login with Google to continue for free
+              <span className="hidden sm:inline font-medium text-blue-700">
+                {' '}— ₹0 Free Forever for 10 starter tools, with ₹0 payable now across all plans.
+              </span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => startPlanSelection(planId)}
+            className="px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs font-extrabold shadow-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0 min-h-[34px] transition"
+          >
+            <GoogleLogoSvg className="w-3.5 h-3.5" />
+            <span>Login with Google &middot; ₹0 Free</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (variant === 'compact') {
+    return (
+      <button
+        type="button"
+        onClick={() => startPlanSelection(planId)}
+        className={`w-full px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-blue-50 to-sky-50 hover:from-blue-100/80 hover:to-sky-100/80 text-blue-950 border border-blue-200 ring-1 ring-blue-200/60 shadow-xs transition cursor-pointer flex items-center justify-between gap-2 text-left ${className}`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="w-6 h-6 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0">
+            <GoogleLogoSvg className="w-3.5 h-3.5" />
+          </span>
+          <span className="text-xs font-bold leading-snug text-blue-950">
+            Login with Google to continue for free
+          </span>
+        </div>
+        <span className="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
+          ₹0 Free
+        </span>
+      </button>
+    );
+  }
+
+  return (
+    <div
+      className={`w-full rounded-2xl bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-blue-950 p-4 sm:p-5 border border-blue-200 ring-1 ring-blue-200/70 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 ${className}`}
+    >
+      <div className="flex items-start sm:items-center gap-3 min-w-0">
+        <span className="w-10 h-10 rounded-xl bg-white border border-blue-200 flex items-center justify-center shrink-0 shadow-xs">
+          <GoogleLogoSvg className="w-5 h-5" />
+        </span>
+        <div className="space-y-0.5 min-w-0">
+          <p className="text-sm sm:text-base font-extrabold tracking-tight flex flex-wrap items-center gap-2 text-blue-950">
+            <span>Login with Google to continue for free</span>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-extrabold uppercase tracking-wide">
+              Free Forever · ₹0
+            </span>
+          </p>
+          <p className="text-xs text-blue-700 leading-relaxed">
+            {subtitle || 'Sign in once with Google to unlock the 10 Free Forever tools or any access plan across your devices.'}
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => startPlanSelection(planId)}
+        className="px-4 py-2.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 min-h-[42px] transition"
+      >
+        <GoogleLogoSvg className="w-4 h-4" />
+        <span>Login with Google to continue for free</span>
+      </button>
+    </div>
+  );
+};

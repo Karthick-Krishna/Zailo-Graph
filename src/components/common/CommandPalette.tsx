@@ -26,6 +26,13 @@ import {
   searchPlatformTools,
   isUnifiedStudioTool,
 } from '../../data/platformTools';
+import {
+  SUBSCRIPTION_PLANS,
+  SubscriptionFilterOption,
+  doesToolMatchSubscriptionFilter,
+  getRequiredPlanForTool,
+} from '../../data/subscriptionPlans';
+import { FeaturePlanBadge, GoogleFreeLoginCallout } from '../ui/DesignSystem';
 import { useSession } from '../../context/SessionContext';
 import { useAuth } from '../../context/AuthContext';
 
@@ -56,6 +63,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  const [planFilter, setPlanFilter] = useState<SubscriptionFilterOption>('all');
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +76,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     images
   } = useSession();
 
-  const { openSettings } = useAuth();
+  const { openSettings, isUtilityUnlocked, startPlanSelection } = useAuth();
 
   // Helper to resolve icon and group by category
   const getToolMeta = (cat: PlatformCategoryId) => {
@@ -232,6 +240,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         tags: tagList,
         badge: isUnifiedStudioTool(tool) ? `Unified · ${tool.outputLabel}` : tool.outputLabel,
         onSelect: () => {
+          if (!isUtilityUnlocked(tool.id)) {
+            onClose();
+            startPlanSelection(getRequiredPlanForTool(tool.id));
+            return;
+          }
           selectPlatformTool(tool.id);
           onClose();
         },
@@ -239,11 +252,17 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     });
 
     return items;
-  }, [images.length, onOpenShortcuts, selectPlatformTool, setActiveView, setIsFeedbackModalOpen, openHelpGuide, openSettings, clearWorkspace, onClose]);
+  }, [images.length, onOpenShortcuts, selectPlatformTool, setActiveView, setIsFeedbackModalOpen, openHelpGuide, openSettings, clearWorkspace, onClose, isUtilityUnlocked, startPlanSelection]);
 
   // Filtered Results using centralized natural-language search for tools + action matching
   const filteredItems = useMemo(() => {
     let result = allItems;
+
+    if (planFilter !== 'all') {
+      result = result.filter(
+        item => item.type === 'platform-tool' && doesToolMatchSubscriptionFilter(item.id, planFilter)
+      );
+    }
 
     // Filter tab
     if (selectedFilter !== 'all') {
@@ -278,12 +297,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         const rb = b.type === 'platform-tool' ? (matchedToolRank.get(b.id) ?? 999) : 500;
         return ra - rb;
       });
-  }, [allItems, searchQuery, selectedFilter]);
+  }, [allItems, searchQuery, selectedFilter, planFilter]);
 
   // Reset selected index when query or filter changes
   useEffect(() => {
     setSelectedIndex(0);
-  }, [searchQuery, selectedFilter]);
+  }, [searchQuery, selectedFilter, planFilter]);
 
   // Focus input on mount & modal open
   useEffect(() => {
@@ -380,6 +399,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         </div>
 
         {/* Category Filter Chips - Clean Pills Without Noisy Parenthesis Numbers */}
+        <div className="px-5 py-2 border-b border-neutral-100 bg-white">
+          <GoogleFreeLoginCallout variant="compact" />
+        </div>
         <div className="px-5 py-2.5 border-b border-neutral-100 bg-neutral-50/70 flex items-center gap-2 overflow-x-auto text-xs scrollbar-none">
           {[
             { id: 'all', label: 'All' },
@@ -405,6 +427,31 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
           <span className="ml-auto text-[11px] font-mono text-neutral-400 shrink-0 pl-2">
             {filteredItems.length} {filteredItems.length === 1 ? 'item' : 'items'}
           </span>
+        </div>
+
+        {/* Subscription Filter Pills */}
+        <div className="px-5 py-2 border-b border-neutral-100 bg-white flex items-center gap-1.5 overflow-x-auto text-[11px] scrollbar-none">
+          <span className="font-semibold text-neutral-500 mr-1 shrink-0">Plan:</span>
+          {([
+            { id: 'all', label: 'All Plans' },
+            { id: 'free', label: 'Free (10)' },
+            { id: 'starter', label: `${SUBSCRIPTION_PLANS.starter.name} (33)` },
+            { id: 'professional', label: `${SUBSCRIPTION_PLANS.professional.name} (65)` },
+            { id: 'full_access', label: `${SUBSCRIPTION_PLANS.full_access.name} (89)` },
+          ] as Array<{ id: SubscriptionFilterOption; label: string }>).map(p => (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setPlanFilter(p.id)}
+              className={`px-2.5 py-1 rounded-full font-semibold whitespace-nowrap cursor-pointer border transition ${
+                planFilter === p.id
+                  ? 'bg-blue-600 text-white border-blue-600'
+                  : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-700 border-neutral-200'
+              }`}
+            >
+              {p.label}
+            </button>
+          ))}
         </div>
 
         {/* Results List */}
@@ -470,6 +517,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
+                    {item.type === 'platform-tool' && <FeaturePlanBadge toolId={item.id} />}
                     <span className="hidden sm:inline font-mono text-[10px] text-neutral-400 uppercase tracking-wider">
                       {item.category}
                     </span>
