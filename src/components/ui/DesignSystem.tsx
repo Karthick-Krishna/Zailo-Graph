@@ -380,39 +380,43 @@ export const GoogleFreeLoginCallout: React.FC<{
       <button
         type="button"
         onClick={() => startPlanSelection(planId)}
-        className={`${displayCls} items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-blue-800 text-xs font-bold border border-blue-200 ring-1 ring-blue-200/70 shadow-xs transition cursor-pointer min-h-[38px] shrink-0 ${className}`}
+        className={`${displayCls} items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-blue-50 hover:bg-blue-100/80 text-blue-800 text-xs font-bold border border-blue-200 ring-1 ring-blue-200/70 shadow-xs transition cursor-pointer min-h-[38px] sm:min-h-[40px] shrink-0 whitespace-nowrap ${className}`}
       >
         <span className="w-5 h-5 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0">
           <GoogleLogoSvg className="w-3.5 h-3.5" />
         </span>
-        <span className="hidden min-[1520px]:inline whitespace-nowrap">Login with Google to continue for free</span>
-        <span className="min-[1520px]:hidden whitespace-nowrap">Login with Google &middot; ₹0</span>
+        <span className="hidden min-[1680px]:inline">Login with Google to continue for free</span>
+        <span className="min-[1680px]:hidden">Login with Google &middot; ₹0</span>
       </button>
     );
   }
 
   if (variant === 'strip') {
     return (
-      <div className={`relative z-20 w-full bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-blue-950 border-b border-blue-200 shadow-xs px-3 sm:px-6 py-1.5 sm:py-2.5 ${className}`}>
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-2.5">
+      <div className={`relative z-20 w-full bg-gradient-to-r from-blue-50 via-sky-50 to-indigo-50 text-blue-950 border-b border-blue-200 shadow-xs px-3 sm:px-6 py-2 sm:py-2.5 ${className}`}>
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-2 sm:gap-3">
           <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <span className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0 shadow-xs">
               <GoogleLogoSvg className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </span>
-            <p className="text-[11px] sm:text-sm font-bold tracking-tight leading-tight text-blue-950 truncate sm:whitespace-normal">
-              Login with Google to continue for free
-              <span className="hidden sm:inline font-medium text-blue-700">
-                {' '}— ₹0 Free Forever for 10 starter tools, with ₹0 payable now across all plans.
+            <p className="text-[11px] sm:text-sm font-bold tracking-tight leading-snug text-blue-950">
+              <span className="min-[390px]:hidden">Free Forever &middot; Google Sign-In</span>
+              <span className="hidden min-[390px]:inline sm:hidden">Login with Google for free</span>
+              <span className="hidden sm:inline">
+                Login with Google to continue for free{' '}
+                <span className="font-medium text-blue-700">
+                  — ₹0 Free Forever for 10 starter tools, with ₹0 payable now across all plans.
+                </span>
               </span>
             </p>
           </div>
           <button
             type="button"
             onClick={() => startPlanSelection(planId)}
-            className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-[11px] sm:text-xs font-extrabold shadow-xs inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 min-h-[34px] transition whitespace-nowrap"
+            className="px-2.5 sm:px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-[11px] sm:text-xs font-extrabold shadow-xs inline-flex items-center gap-1 sm:gap-1.5 cursor-pointer shrink-0 min-h-[36px] transition whitespace-nowrap"
           >
             <GoogleLogoSvg className="hidden sm:inline w-3.5 h-3.5" />
-            <span className="sm:hidden">₹0 Free</span>
+            <span className="sm:hidden">Sign in &middot; ₹0</span>
             <span className="hidden sm:inline">Login with Google &middot; ₹0 Free</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>

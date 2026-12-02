@@ -139,7 +139,7 @@ export const UniversalSearchBar: React.FC<UniversalSearchBarProps> = ({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full pl-10 sm:pl-12 pr-10 sm:pr-20 py-2.5 sm:py-3.5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-sm sm:text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-500 shadow-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition min-h-[46px] sm:min-h-[52px]"
+          className="w-full pl-10 sm:pl-12 pr-10 sm:pr-20 py-2.5 sm:py-3.5 rounded-2xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-700 text-base text-neutral-900 dark:text-neutral-100 placeholder-neutral-500 shadow-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 focus:outline-none transition min-h-[46px] sm:min-h-[52px]"
         />
         <div className="absolute right-3 flex items-center gap-2">
           {query ? (

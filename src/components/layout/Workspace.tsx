@@ -72,7 +72,7 @@ export const Workspace: React.FC = () => {
   );
 
   return (
-    <div className="flex-1 w-full max-w-full flex flex-col h-[calc(100dvh-56px)] overflow-x-hidden overflow-y-hidden bg-transparent">
+    <div className="flex-1 min-h-0 w-full max-w-full flex flex-col overflow-x-hidden bg-transparent">
       {toastMessage && (
         <div className="bg-neutral-900 text-white text-xs py-2 px-6 flex items-center justify-between z-30 border-b border-neutral-800 shrink-0">
           <span className="font-medium flex items-center gap-2">

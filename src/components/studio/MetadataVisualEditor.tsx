@@ -646,8 +646,8 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
         )}
       </div>
 
-      {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 p-2 rounded-2xl bg-neutral-100 border border-neutral-200">
+      {/* Category Filter Tabs (swipeable rail on mobile, wrap on desktop) */}
+      <div className="flex flex-nowrap overflow-x-auto sm:flex-wrap mobile-scroll-rail items-center gap-1.5 p-2 rounded-2xl bg-neutral-100 border border-neutral-200">
         {tabs.map(t => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -656,7 +656,7 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
               key={t.id}
               type="button"
               onClick={() => setActiveTab(t.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer min-h-[36px] transition ${
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer min-h-[38px] shrink-0 whitespace-nowrap transition ${
                 active
                   ? 'bg-blue-600 text-white shadow-xs'
                   : 'text-neutral-700 hover:bg-white'
@@ -724,11 +724,11 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
               return (
                 <div
                   key={row.id}
-                  className="grid grid-cols-[155px_minmax(0,1fr)] sm:grid-cols-[210px_minmax(0,1fr)] items-center gap-3 px-4 py-2.5 hover:bg-blue-50/30 transition"
+                  className="grid grid-cols-[125px_minmax(0,1fr)] min-[400px]:grid-cols-[155px_minmax(0,1fr)] sm:grid-cols-[210px_minmax(0,1fr)] items-center gap-2 sm:gap-3 px-3 sm:px-4 py-2 sm:py-2.5 hover:bg-blue-50/30 transition"
                 >
                   <label
                     htmlFor={`meta-row-${row.id}`}
-                    className="text-xs sm:text-sm font-medium text-neutral-600 flex items-center gap-1.5 truncate"
+                    className="text-xs sm:text-sm font-medium text-neutral-600 flex items-center gap-1.5 min-w-0"
                   >
                     <span className="truncate">{row.label}</span>
                     {hasValue && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" title="Detected or entered" />}
@@ -741,7 +741,7 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
                     value={row.value}
                     onChange={e => row.onChange(e.target.value)}
                     placeholder={row.placeholder}
-                    className={`w-full px-3 py-1.5 rounded-lg text-xs sm:text-sm text-right sm:text-left bg-transparent focus:bg-white border border-transparent focus:border-blue-400 focus:outline-none disabled:opacity-50 ${
+                    className={`w-full px-2.5 sm:px-3 py-1.5 rounded-lg text-sm sm:text-sm text-right sm:text-left bg-transparent focus:bg-white border border-transparent focus:border-blue-400 focus:outline-none disabled:opacity-50 ${
                       hasValue ? 'font-semibold text-neutral-900' : 'text-neutral-500 placeholder:text-neutral-400'
                     }`}
                   />

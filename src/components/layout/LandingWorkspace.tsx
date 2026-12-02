@@ -551,14 +551,14 @@ export const LandingWorkspace: React.FC = () => {
                       </h3>
                       <ul className="space-y-1 text-xs text-neutral-600">
                         {catTools.map(tool => (
-                          <li key={tool.id} className="truncate">
+                          <li key={tool.id} className="min-w-0">
                             <a
                               href={tool.url}
                               onClick={(e) => {
                                 e.preventDefault();
                                 selectPlatformTool(tool);
                               }}
-                              className="hover:text-blue-600 hover:underline transition"
+                              className="block truncate hover:text-blue-600 hover:underline transition py-0.5"
                             >
                               {tool.name}
                             </a>

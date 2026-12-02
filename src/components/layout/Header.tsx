@@ -170,7 +170,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
   return (
     <>
       <header className="sticky top-0 z-30 w-full bg-white/95 backdrop-blur-md border-b border-neutral-200 select-none">
-        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-2 lg:gap-3">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-5 lg:px-6 xl:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 lg:gap-3 xl:gap-5">
           {/* Left: Logo */}
           <a
             href="/"
@@ -184,35 +184,42 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
             <ZailoGraphLogo size="sm" showText={true} hideTextOnMobile={false} />
           </a>
 
-          {/* Center: Clean Desktop Navigation */}
-          <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-0.5 min-w-0">
-            {navItems.slice(0, 2).map(item => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  item.onClick();
-                }}
-                aria-current={item.active ? 'page' : undefined}
-                className={`px-2 xl:px-2.5 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                  item.active
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-neutral-700 hover:bg-neutral-100'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+          {/* Center: Clean Desktop Navigation (zero overlap guaranteed across all widths) */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden lg:flex items-center justify-center gap-0.5 xl:gap-1.5 flex-1 min-w-0 px-1"
+          >
+            {navItems.slice(0, 2).map(item => {
+              const compactLabel = item.label === 'Explore Features' ? 'Features' : item.label;
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    item.onClick();
+                  }}
+                  aria-current={item.active ? 'page' : undefined}
+                  className={`px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    item.active
+                      ? 'bg-blue-50 text-blue-700 font-semibold'
+                      : 'text-neutral-700 hover:bg-neutral-100'
+                  }`}
+                >
+                  <span className="2xl:hidden">{compactLabel}</span>
+                  <span className="hidden 2xl:inline">{item.label}</span>
+                </a>
+              );
+            })}
 
             {/* 10 Studios Categories Dropdown */}
-            <div className="relative" ref={categoriesRef}>
+            <div className="relative shrink-0" ref={categoriesRef}>
               <button
                 type="button"
                 onClick={() => setShowCategoriesMenu(v => !v)}
                 aria-expanded={showCategoriesMenu}
                 aria-haspopup="menu"
-                className={`px-2 xl:px-2.5 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap inline-flex items-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                className={`px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap inline-flex items-center gap-1 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                   activeCategoryView
                     ? 'bg-blue-50 text-blue-700 font-semibold'
                     : 'text-neutral-700 hover:bg-neutral-100'
@@ -258,28 +265,37 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
               )}
             </div>
 
-            {navItems.slice(2).map(item => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  item.onClick();
-                }}
-                aria-current={item.active ? 'page' : undefined}
-                className={`px-2 xl:px-2.5 py-2 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                  item.active
-                    ? 'bg-blue-50 text-blue-700 font-semibold'
-                    : 'text-neutral-700 hover:bg-neutral-100'
-                }`}
-              >
-                {item.label}
-              </a>
-            ))}
+            {navItems.slice(2).map(item => {
+              const compactLabel =
+                item.label === 'Free Features'
+                  ? 'Free'
+                  : item.label === 'Subscriptions'
+                  ? 'Plans'
+                  : item.label;
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    item.onClick();
+                  }}
+                  aria-current={item.active ? 'page' : undefined}
+                  className={`px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm font-medium transition whitespace-nowrap shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    item.active
+                      ? 'bg-blue-50 text-blue-700 font-semibold'
+                      : 'text-neutral-700 hover:bg-neutral-100'
+                  }`}
+                >
+                  <span className="2xl:hidden">{compactLabel}</span>
+                  <span className="hidden 2xl:inline">{item.label}</span>
+                </a>
+              );
+            })}
           </nav>
 
-          {/* Right: Search, Undo (when active), Auth & Mobile Menu */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          {/* Right: Search, Help, Auth & Mobile Menu */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -289,24 +305,24 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                   setShowSearchModal(true);
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100 text-neutral-700 text-sm font-medium transition cursor-pointer min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px]"
               aria-label="Search tools"
               title="Search tools (⌘K)"
             >
               <Search className="w-4 h-4 text-blue-600 shrink-0" />
-              <span className="hidden xl:inline text-xs font-semibold">Search</span>
-              <kbd className="hidden 2xl:inline font-mono text-[9px] bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded text-neutral-500">⌘K</kbd>
+              <span className="hidden xl:inline text-xs font-semibold whitespace-nowrap">Search</span>
+              <kbd className="hidden xl:inline font-mono text-[9px] bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 rounded text-neutral-500">⌘K</kbd>
             </button>
 
             <button
               type="button"
               onClick={() => openHelpGuide(activePlatformToolId || undefined)}
-              className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-sm font-medium transition cursor-pointer min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px]"
+              className="inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-1.5 rounded-xl border border-blue-200 bg-blue-50/70 hover:bg-blue-100/80 text-blue-700 text-sm font-medium transition cursor-pointer min-w-[38px] sm:min-w-[40px] min-h-[38px] sm:min-h-[40px]"
               aria-label="Open Help and User Guide"
               title="Help & User Guide for All Features"
             >
               <HelpCircle className="w-4 h-4 shrink-0" />
-              <span className="hidden xl:inline text-xs font-semibold">Help</span>
+              <span className="hidden xl:inline text-xs font-semibold whitespace-nowrap">Help</span>
             </button>
 
             {!user && isAuthInitializing ? (
@@ -565,6 +581,33 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                 ))}
               </nav>
 
+              <div className="space-y-1.5 pt-2 border-t border-neutral-100">
+                <p className="px-4 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+                  10 Studios
+                </p>
+                <div className="grid grid-cols-1 gap-1">
+                  {PLATFORM_CATEGORIES.map(cat => (
+                    <a
+                      key={cat.id}
+                      href={cat.url}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setShowMobileMenu(false);
+                        selectPlatformCategory(cat.id);
+                      }}
+                      className={`flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs font-medium min-h-[42px] transition ${
+                        activeCategoryView === cat.id
+                          ? 'bg-blue-50 text-blue-700 font-semibold'
+                          : 'text-neutral-700 hover:bg-neutral-100'
+                      }`}
+                    >
+                      <ToolCategoryIcon toolOrCat={{ id: cat.id, category: cat.id }} className="w-4 h-4 text-blue-600 shrink-0" />
+                      <span className="truncate">{cat.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={() => {
@@ -573,7 +616,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
                 }}
                 className="w-full px-4 py-3 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-sm font-semibold flex items-center gap-2.5 cursor-pointer min-h-[44px]"
               >
-                <HelpCircle className="w-4 h-4 text-blue-600" />
+                <HelpCircle className="w-4 h-4 text-blue-600 shrink-0" />
                 <span>Help &amp; Full User Guide</span>
               </button>
 
