@@ -8,7 +8,7 @@ import * as XLSX from 'xlsx';
 import piexif from 'piexifjs';
 import { getVideoContainerCapabilities } from '../services/media/ffmpegEngine';
 import { stripJpegMetadataLossless, parseImageMetadata } from '../utils/exif';
-import { parseMp4Metadata } from '../utils/mp4Metadata';
+import { parseMp4Metadata, writeMp4MetadataFast } from '../utils/mp4Metadata';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
@@ -200,6 +200,76 @@ describe('Real Binary File Engine Verification (No Fake Mocks)', () => {
       expect(meta.width).toBe(1920);
       expect(meta.height).toBe(1080);
       expect(meta.resolution).toBe('1920×1080');
+    });
+
+    it('modifies MP4 metadata atoms purely in-browser and verifies persistence', async () => {
+      const blob = new Blob([mp4Bytes], { type: 'video/mp4' });
+      const updatedBlob = await writeMp4MetadataFast(blob, {
+        title: 'Zailo Graph Verified Master',
+        artist: 'Zorquelz Studio',
+        copyright: '© 2026 Coralgenz',
+        comment: 'Zero-copy pure client write',
+        keywords: 'cinema, 4k, hdr',
+        iso: '400',
+        aperture: '2.8',
+      });
+
+      const updatedMeta = await parseMp4Metadata(updatedBlob);
+      expect(updatedMeta.title).toBe('Zailo Graph Verified Master');
+      expect(updatedMeta.artist).toBe('Zorquelz Studio');
+      expect(updatedMeta.copyright).toBe('© 2026 Coralgenz');
+      expect(updatedMeta.comment).toBe('Zero-copy pure client write');
+      expect(updatedMeta.keywords).toBe('cinema, 4k, hdr');
+      expect(updatedMeta.iso).toBe('400');
+      expect(updatedMeta.aperture).toBe('2.8');
+      expect(updatedMeta.durationSec).toBe(15);
+      expect(updatedMeta.width).toBe(1920);
+    });
+
+    it('strips all metadata atoms from MP4 container cleanly', async () => {
+      const blob = new Blob([mp4Bytes], { type: 'video/mp4' });
+      const strippedBlob = await writeMp4MetadataFast(blob, {}, true);
+      const strippedMeta = await parseMp4Metadata(strippedBlob);
+      expect(strippedMeta.title).toBeUndefined();
+      expect(strippedMeta.artist).toBeUndefined();
+      expect(strippedMeta.copyright).toBeUndefined();
+      expect(strippedMeta.durationSec).toBe(15);
+      expect(strippedMeta.width).toBe(1920);
+      expect(strippedMeta.height).toBe(1080);
+    });
+
+    it('correctly parses and writes metadata on live-recorded files with tail moov (BlueStacks/OBS)', async () => {
+      const bluestacksPath = path.join(FIXTURES_DIR, 'bluestacks_sim.mp4');
+      const bluestacksBytes = fs.readFileSync(bluestacksPath);
+      const file = new File([bluestacksBytes], 'BlueStacks 2026.08.01 - 22.01.50.01.mp4', { type: 'video/mp4' });
+
+      const initialMeta = await parseMp4Metadata(file);
+      expect(initialMeta.durationSec).toBe(5);
+      expect(initialMeta.creationTime).toContain('2026-08-01');
+      expect(initialMeta.tags.creation_time).toBe('2026-08-01T22:01:50');
+      expect(initialMeta.bitrateKbps).toBeGreaterThan(0);
+      expect(initialMeta.aspectRatio).toBe('16:9');
+
+      const updated = await writeMp4MetadataFast(file, {
+        title: 'BlueStacks Forensic Recording',
+        artist: 'Karthick Krishna',
+        copyright: '© 2026 Zorquelz Global',
+        genre: 'Gameplay Forensics',
+        software: 'BlueStacks App Player',
+        location: '+37.7749-122.4194+015.0/',
+      });
+
+      const recheck = await parseMp4Metadata(updated);
+      expect(recheck.title).toBe('BlueStacks Forensic Recording');
+      expect(recheck.artist).toBe('Karthick Krishna');
+      expect(recheck.copyright).toBe('© 2026 Zorquelz Global');
+      expect(recheck.genre).toBe('Gameplay Forensics');
+      expect(recheck.software).toBe('BlueStacks App Player');
+      expect(recheck.location).toBe('+37.7749-122.4194+015.0/');
+      expect(recheck.latitude).toBeCloseTo(37.7749, 4);
+      expect(recheck.longitude).toBeCloseTo(-122.4194, 4);
+      expect(recheck.altitude).toBeCloseTo(15.0, 1);
+      expect(recheck.durationSec).toBe(5);
     });
   });
 });

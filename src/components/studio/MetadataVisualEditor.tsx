@@ -758,6 +758,11 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
           ref={locationSectionRef}
           className="p-4 rounded-2xl bg-white border border-blue-200 space-y-3 shadow-2xs"
         >
+          {mode === 'video' && !lat && !lon && !locationName && (
+            <div className="p-3 rounded-xl bg-blue-50/80 border border-blue-200/90 text-xs text-blue-900 leading-relaxed">
+              💡 <strong>Note:</strong> Desktop and emulator screen recordings (e.g. BlueStacks, OBS) have no GPS hardware and contain no original coordinates. You can enter Latitude and Longitude below to geotag this video.
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-xs sm:text-sm font-bold text-blue-950 flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-blue-600" />
@@ -959,13 +964,35 @@ export const MetadataVisualEditor: React.FC<MetadataVisualEditorProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
-                {(result.reportData.diff as Array<{ field: string; before: string; after: string; changed: boolean }>).map((row, i) => (
-                  <tr key={i} className={row.changed ? 'bg-blue-50/50 font-medium' : ''}>
-                    <td className="p-2.5 text-neutral-700">{row.field}</td>
-                    <td className="p-2.5 text-neutral-500 font-mono">{row.before}</td>
-                    <td className="p-2.5 text-neutral-900 font-mono">{row.after}</td>
-                  </tr>
-                ))}
+                {(() => {
+                  const rows = result.reportData.diff as Array<{ field: string; before: string; after: string; changed: boolean }>;
+                  const visible = rows.filter(r => r.changed || r.after !== '—' || r.before !== '—');
+                  if (visible.length === 0) {
+                    return (
+                      <tr>
+                        <td colSpan={3} className="p-4 text-center text-neutral-500 italic">
+                          File container stripped cleanly of all metadata tags.
+                        </td>
+                      </tr>
+                    );
+                  }
+                  return visible.map((row, i) => (
+                    <tr key={i} className={row.changed ? 'bg-blue-50/50 font-medium' : ''}>
+                      <td className="p-2.5 text-neutral-700 font-semibold">
+                        <div className="flex items-center gap-1.5">
+                          <span>{row.field}</span>
+                          {row.changed && row.after !== '—' && (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
+                              ✓ Saved
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="p-2.5 text-neutral-500 font-mono break-all max-w-[200px]">{row.before}</td>
+                      <td className="p-2.5 text-neutral-900 font-mono font-semibold break-all max-w-[200px]">{row.after}</td>
+                    </tr>
+                  ));
+                })()}
               </tbody>
             </table>
           </div>

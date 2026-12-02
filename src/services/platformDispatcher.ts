@@ -374,6 +374,19 @@ export async function executePlatformTool(
     const beforeInfo = await probeMediaFile(primary);
     const stripAll = tool.id === 'video-metadata-remover';
     const res = await editMediaMetadataStreamCopy(primary, opts.mediaMeta || {}, stripAll, (pct, msg) => onProgress?.(pct, msg || 'Updating video container...'));
+
+    const normalizeTags = (raw: Record<string, string>) => {
+      const t: Record<string, string> = { ...raw };
+      if (!t.creation_time && t.date) t.creation_time = t.date;
+      if (!t.encoder && t.software) t.encoder = t.software;
+      if (!t.artist && t.author) t.artist = t.author;
+      if (!t.author && t.artist) t.author = t.artist;
+      if (!t.keywords && t.genre) t.keywords = t.genre;
+      return t;
+    };
+    const beforeTags = normalizeTags(beforeInfo.tags);
+    const afterTags = normalizeTags(res.info.tags);
+
     const checkKeys = [
       'creation_time',
       'author',
@@ -400,17 +413,17 @@ export async function executePlatformTool(
     ];
     const diff = checkKeys.map(k => ({
       field: k,
-      before: beforeInfo.tags[k] || '—',
-      after: res.info.tags[k] || '—',
-      changed: (beforeInfo.tags[k] || '') !== (res.info.tags[k] || ''),
+      before: beforeTags[k] || '—',
+      after: afterTags[k] || '—',
+      changed: (beforeTags[k] || '') !== (afterTags[k] || ''),
     }));
     return {
       blob: res.blob,
       filename: res.filename,
       mimeType: res.blob.type,
       summary: stripAll
-        ? 'Stripped all video container metadata without re-encoding (-map_metadata -1 -c copy).'
-        : 'Updated video metadata cleanly via FFmpeg (-c copy) without quality loss.',
+        ? 'Stripped all video container metadata without re-encoding.'
+        : 'Updated video metadata cleanly in container atoms without quality loss.',
       reportData: { diff, before: beforeInfo, after: res.info },
     };
   }

@@ -282,14 +282,15 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   });
   const [isHomeLanding, setIsHomeLanding] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
+      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (!pathSlug || pathSlug === 'index' || pathSlug === 'image-converter') return true;
       const rootTool = document.getElementById('root')?.dataset?.tool;
-      if (rootTool && (UTILITIES.some(u => u.id === rootTool) || getPlatformToolById(rootTool))) return false;
+      if (rootTool && rootTool !== 'image-converter' && (UTILITIES.some(u => u.id === rootTool) || getPlatformToolById(rootTool))) return false;
       const match = window.location.hash.match(/tool=([a-z0-9-]+)/i);
       if (match && match[1] && UTILITIES.some(u => u.id === match[1])) return false;
       const params = new URLSearchParams(window.location.search);
       const queryTool = params.get('tool');
       if (queryTool && (UTILITIES.some(u => u.id === queryTool) || getPlatformToolById(queryTool))) return false;
-      const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
       if (pathSlug && pathSlug !== 'index' && getPlatformToolById(pathSlug)) return false;
     }
     return true;
@@ -297,9 +298,13 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const [activePlatformToolId, setActivePlatformToolId] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
-      const rootTool = document.getElementById('root')?.dataset?.tool;
-      if (rootTool && getPlatformToolById(rootTool)) return rootTool;
       const pathSlug = window.location.pathname.replace(/^\/+|(\.html)$/g, '');
+      if (pathSlug === 'image-converter') {
+        try { window.history.replaceState(null, '', '/'); } catch {}
+        return null;
+      }
+      const rootTool = document.getElementById('root')?.dataset?.tool;
+      if (rootTool && rootTool !== 'image-converter' && getPlatformToolById(rootTool)) return rootTool;
       if (pathSlug && pathSlug !== 'index' && getPlatformToolById(pathSlug)) return pathSlug;
       const params = new URLSearchParams(window.location.search);
       const q = params.get('tool');

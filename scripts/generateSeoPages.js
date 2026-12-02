@@ -95,7 +95,7 @@ function parsePlatformToolsFromSource() {
   const srcPath = path.join(ROOT_DIR, 'src', 'data', 'platformTools.ts');
   const src = fs.readFileSync(srcPath, 'utf-8');
   const tools = [];
-  const blockRegex = /buildGroup\(\s*'([^']+)'\s*,\s*'[^']+'\s*,\s*\[([\s\S]*?)\n\]\);/g;
+  const blockRegex = /buildGroup\(\s*'([^']+)'\s*,\s*'[^']+'\s*,\s*\[([\s\S]*?)\r?\n\]\);/g;
   let blockMatch;
 
   while ((blockMatch = blockRegex.exec(src)) !== null) {
@@ -103,7 +103,8 @@ function parsePlatformToolsFromSource() {
     const body = blockMatch[2];
     const lines = body.split(/\r?\n/);
 
-    for (const line of lines) {
+    for (const rawLine of lines) {
+      const line = rawLine.replace(/\r$/, '');
       const m = line.match(
         /^\s{2}\['([a-z0-9-]+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'([^']+)',\s*'((?:\\'|[^'])+)'(.*)$/
       );
