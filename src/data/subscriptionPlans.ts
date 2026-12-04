@@ -255,10 +255,9 @@ export function isPlanCurrentlyActive(params: {
 }
 
 /**
- * Authenticated-only platform feature gate:
- * - Unauthenticated guests cannot use any feature (even the 10 Free Forever tools).
- * - Authenticated users with completed profile get at least the 10 Free Forever tools,
- *   plus any higher active plan (`starter` / `professional` / `full_access`).
+ * Platform feature gate:
+ * - Free Forever tools (`FREE_FEATURE_IDS` + free demo) are unlocked for ALL users including guests without login.
+ * - Paid tiers (`starter` / `professional` / `full_access`) require authentication and an active matching plan.
  */
 export function canAccessPlatformFeature(params: {
   toolId: string;
@@ -268,11 +267,10 @@ export function canAccessPlatformFeature(params: {
   expiresAt?: string | null;
   nowMs?: number;
 }): boolean {
-  if (!params.isAuthenticated) return false;
-
   const required = getRequiredPlanForTool(params.toolId);
   if (required === 'free') return true;
 
+  if (!params.isAuthenticated) return false;
   if (!isPlanCurrentlyActive(params)) return false;
   if (params.planId === 'full_access') return true;
   if (params.planId === 'professional') {

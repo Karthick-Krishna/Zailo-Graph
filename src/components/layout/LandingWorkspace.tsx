@@ -397,7 +397,7 @@ export const LandingWorkspace: React.FC = () => {
                 <div className="space-y-1">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[11px] font-bold">
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Free Forever Plan (₹0) &middot; 10 Starter Utilities</span>
+                    <span>Free Forever Plan (₹0) &middot; No Login Required</span>
                   </span>
                   <h2 id="free-features-heading" className="text-xl sm:text-3xl font-bold text-neutral-900 font-display">
                     Try Free Features
@@ -405,7 +405,7 @@ export const LandingWorkspace: React.FC = () => {
                   <p className="text-xs sm:text-sm text-neutral-700">
                     {user || isAuthInitializing
                       ? 'Your 10 Free Forever tools (₹0) are ready below — including Merge PDF, Split PDF & Image Compressor plus 7 utility converters.'
-                      : 'Login with Google to continue for free and unlock the 10 Free Forever tools under the ₹0 plan (Merge PDF, Split PDF, Image Compressor & more).'}
+                      : 'Use all 10 Free Forever tools right away with zero login — or sign in with Google for free to access 91+ PDF, Video, Audio & Metadata tools.'}
                   </p>
                 </div>
                 <GoogleFreeLoginCallout variant="compact" className="sm:w-auto sm:max-w-sm shrink-0" />

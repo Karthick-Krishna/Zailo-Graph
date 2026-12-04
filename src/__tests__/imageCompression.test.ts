@@ -15,16 +15,16 @@ describe('Homepage Free Image Compressor configuration & helpers', () => {
     expect(getExtensionForMime('image/avif')).toBe('avif');
   });
 
-  it('keeps image-compressor in the Free Forever (₹0) tier and gated only on guest login', () => {
+  it('keeps image-compressor in the Free Forever (₹0) tier and open to guests & authenticated users', () => {
     const tool = PLATFORM_TOOLS.find(t => t.id === 'image-compressor');
     expect(tool).toBeDefined();
     expect(isFreeFeature('image-compressor')).toBe(true);
     expect(getRequiredPlanForTool('image-compressor')).toBe('free');
 
-    // Guests must sign in with Google
+    // Guests can use image-compressor and demo without logging in
     expect(
       canAccessPlatformFeature({ toolId: 'image-compressor', isAuthenticated: false })
-    ).toBe(false);
+    ).toBe(true);
 
     // Authenticated users across every plan (Free Forever through Zailo Pro) unlock it immediately
     expect(

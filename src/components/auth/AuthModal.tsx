@@ -38,6 +38,8 @@ export const AuthModal: React.FC = () => {
 
   const getReasonTitle = () => {
     switch (authModal.reason) {
+      case 'guest_promo':
+        return 'Unlock 91+ Tools Free — ₹0 Now';
       case 'session_expired':
         return 'Your Access Plan Has Expired';
       case 'plan_selection':
@@ -125,13 +127,20 @@ export const AuthModal: React.FC = () => {
           {/* Subscription Access Context */}
           <div className="text-center space-y-1.5">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wide">
-              Free Forever (₹0) &middot; No Payment Collected
+              <Sparkles className="w-3 h-3" />
+              {authModal.reason === 'guest_promo'
+                ? '91+ Tools Unlocked · ₹0 Payable Now'
+                : 'Free Forever (₹0) · No Payment Collected'}
             </span>
             <h4 className="text-base sm:text-lg font-extrabold text-neutral-900 font-display">
-              Login with Google to continue for free
+              {authModal.reason === 'guest_promo'
+                ? 'Get Instant Free Access to 91+ Tools!'
+                : 'Login with Google to continue for free'}
             </h4>
             <p className="text-xs text-neutral-600 max-w-sm mx-auto leading-relaxed">
-              Login with Google to use Zailo Graph features under your chosen plan: Free Forever (₹0 for 10 tools), Zailo Plus, Zailo Premium, or Zailo Pro.
+              {authModal.reason === 'guest_promo'
+                ? 'Sign in with Google in 2 seconds to unlock 91+ ad-free PDF, Word, Video Metadata, Audio, and Image tools — completely free to start with zero card required.'
+                : 'Login with Google to use Zailo Graph features under your chosen plan: Free Forever (₹0 for 10 tools), Zailo Plus, Zailo Premium, or Zailo Pro.'}
             </p>
           </div>
 
@@ -181,7 +190,11 @@ export const AuthModal: React.FC = () => {
           <div className="grid grid-cols-2 gap-2.5 pt-3 border-t border-neutral-100">
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>10 Permanent Free Tools</span>
+              <span>Access 91+ Tools Free</span>
+            </div>
+            <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
+              <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>100% Ad-Free Forever</span>
             </div>
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -189,13 +202,19 @@ export const AuthModal: React.FC = () => {
             </div>
             <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
               <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Real Name &amp; Phone Profile</span>
-            </div>
-            <div className="flex items-center gap-2 text-[11px] font-medium text-neutral-600">
-              <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>Zero Usage Quotas</span>
+              <span>Zero Card Required</span>
             </div>
           </div>
+
+          {authModal.reason === 'guest_promo' && (
+            <button
+              type="button"
+              onClick={closeAuthModal}
+              className="w-full py-2 text-center text-xs font-medium text-neutral-500 hover:text-neutral-800 transition cursor-pointer"
+            >
+              Maybe later &mdash; continue with free demo
+            </button>
+          )}
         </div>
 
         {/* Footer Privacy Guarantee */}

@@ -118,6 +118,7 @@ export type AuthModalReason =
   | 'resolution_limit'
   | 'plan_selection'
   | 'session_expired'
+  | 'guest_promo'
   | 'manual';
 
 export type AuthModalMode = 'sign_in' | 'sign_up';

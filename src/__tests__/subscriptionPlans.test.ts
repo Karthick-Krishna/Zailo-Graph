@@ -64,10 +64,37 @@ describe('Subscription Plans (Free Forever ₹0 / Plus / Premium / Pro) & Authen
     }
   });
 
-  it('blocks unauthenticated guests from ALL tools, places popular tools in Zailo Pro, and unlocks Free Forever niche utilities for authenticated users', () => {
+  it('unlocks Free Forever tools & demo for guests without login, while keeping Plus/Premium/Pro tools gated until sign-in and active plan', () => {
+    // Guests can use all 10 Free Forever tools without logging in
     expect(
       canAccessPlatformFeature({
         toolId: 'docx-to-rtf',
+        isAuthenticated: false,
+        planId: null,
+        status: 'none',
+      })
+    ).toBe(true);
+    expect(
+      canAccessPlatformFeature({
+        toolId: 'image-compressor',
+        isAuthenticated: false,
+        planId: null,
+        status: 'none',
+      })
+    ).toBe(true);
+
+    // Guests are strictly blocked from Plus / Premium / Pro tools
+    expect(
+      canAccessPlatformFeature({
+        toolId: 'video-converter',
+        isAuthenticated: false,
+        planId: null,
+        status: 'none',
+      })
+    ).toBe(false);
+    expect(
+      canAccessPlatformFeature({
+        toolId: 'pdf-to-word',
         isAuthenticated: false,
         planId: null,
         status: 'none',

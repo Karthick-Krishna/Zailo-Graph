@@ -897,6 +897,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const isUtilityUnlocked = (utilityId: string): boolean => {
+    if (isFreeFeature(utilityId)) return true;
     if (!user) return false;
     if (!auth.currentUser && !isRestoringSnapshotRef.current) return false;
     return canAccessPlatformFeature({
@@ -907,6 +908,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       expiresAt: user?.currentPlanExpiresAt || null,
     });
   };
+
+  // Frequent tempting login popups for non-logged-in guests highlighting free access to 91+ tools
+  const promoIndexRef = useRef(0);
+  useEffect(() => {
+    if (typeof window === 'undefined' || user || isAuthInitializing) return;
+    const isTestEnv = typeof navigator !== 'undefined' && navigator.userAgent?.includes('jsdom');
+    if (isTestEnv) return;
+
+    const TEMPTING_PROMO_MESSAGES = [
+      'Unlock access to 91+ tools for FREE — ₹0 payable now! Sign in with Google in 2 seconds.',
+      'Enjoying the free demo? Get PDF to Word, Video Metadata, Audio & AI Studios FREE with Google!',
+      '100% Ad-Free Forever · Sign in with Google once to unlock 91+ browser tools with zero card needed.',
+      'Why stop at 10 tools? Login with Google now to claim your ₹0 pass & access 91+ pro-grade tools!',
+    ];
+
+    const showPromo = () => {
+      if (authModal.isOpen || isOnboardingOpen || isSettingsOpen || isPlanConfirmOpen) return;
+      const msg = TEMPTING_PROMO_MESSAGES[promoIndexRef.current % TEMPTING_PROMO_MESSAGES.length];
+      promoIndexRef.current += 1;
+      openAuthModal('guest_promo', undefined, msg, 'sign_up');
+    };
+
+    const initialTimer = window.setTimeout(showPromo, 15000);
+    const repeatTimer = window.setInterval(showPromo, 45000);
+
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(repeatTimer);
+    };
+  }, [user, isAuthInitializing, authModal.isOpen, isOnboardingOpen, isSettingsOpen, isPlanConfirmOpen]);
 
   return (
     <AuthContext.Provider

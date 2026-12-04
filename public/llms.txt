@@ -1,6 +1,6 @@
 # Zailo Graph (by Coralgenz Global)
 
-> Zailo Graph (https://www.zailograph.com/) is a privacy-focused, browser-native productivity and file processing platform featuring **88 dedicated feature pages** organized across **10 Studios**. Last Updated: 2026-12-02.
+> Zailo Graph (https://www.zailograph.com/) is a privacy-focused, browser-native productivity and file processing platform featuring **88 dedicated feature pages** organized across **10 Studios**. Last Updated: 2026-12-04.
 
 ## Architecture & Zero-Upload Privacy Guarantee
 - **Execution Model:** Client-side WebAssembly, OffscreenCanvas, and Web Workers (`pdf-lib`, `PDF.js`, `FFmpeg WASM`, `Tesseract WASM OCR`, `SheetJS`, `Mammoth`, `exifr`, `piexifjs`, `fflate`).

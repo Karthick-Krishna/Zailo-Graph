@@ -7,7 +7,6 @@ import {
 } from '../../services/image/imageCompressionService';
 import { formatBytes } from '../../utils/formatters';
 import { useAuth } from '../../context/AuthContext';
-import { GoogleLogoSvg } from '../ui/DesignSystem';
 import {
   UploadCloud,
   Download,
@@ -16,7 +15,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Loader2,
-  Lock,
   Image as ImageIcon,
   Sliders,
   Target,
@@ -30,7 +28,7 @@ interface HomeImageCompressorProps {
 export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
   onOpenFullStudio,
 }) => {
-  const { isAuthInitializing, isUtilityUnlocked, startPlanSelection } = useAuth();
+  const { user, openAuthModal, isUtilityUnlocked } = useAuth();
   const canCompress = isUtilityUnlocked('image-compressor');
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -99,11 +97,6 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
   };
 
   const loadImageFile = async (incoming: File, fromDemo = false) => {
-    if (!canCompress) {
-      startPlanSelection('free');
-      return;
-    }
-
     const validExt = /\.(jpe?g|png|webp|gif|bmp|svg|avif)$/i.test(incoming.name);
     if (!incoming.type.startsWith('image/') && !validExt) {
       setErrorMsg('Please choose a valid image file (JPG, PNG, WebP, GIF, BMP, AVIF, or SVG).');
@@ -125,10 +118,6 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
   };
 
   const handleTryDemo = async () => {
-    if (!canCompress) {
-      startPlanSelection('free');
-      return;
-    }
     setErrorMsg(null);
     setIsWorking(true);
     try {
@@ -150,6 +139,16 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 2500);
+    if (!user) {
+      setTimeout(() => {
+        openAuthModal(
+          'guest_promo',
+          'image-compressor',
+          'Loved how fast that was? Sign in with Google for FREE to unlock 91+ PDF, Word, Video & Metadata tools — ₹0 payable now!',
+          'sign_up'
+        );
+      }, 900);
+    }
   };
 
   return (
@@ -162,12 +161,8 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] sm:text-[11px] font-bold">
-            {!canCompress && !isAuthInitializing ? (
-              <Lock className="w-3 h-3 shrink-0" />
-            ) : (
-              <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
-            )}
-            <span>Free Forever Plan (₹0) &middot; Google Sign-In Required</span>
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
+            <span>{user ? 'Free Forever Plan (₹0) · Active' : 'Free Forever · No Login Needed'}</span>
           </div>
           <h2
             id="home-image-compressor-heading"
@@ -181,27 +176,15 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
-          {(!isAuthInitializing || canCompress) && (
-            <button
-              type="button"
-              onClick={handleTryDemo}
-              disabled={isWorking}
-              className={`w-full sm:w-auto px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 min-h-[40px] sm:min-h-[42px] transition ${
-                canCompress
-                  ? 'bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700'
-                  : 'bg-blue-50 hover:bg-blue-100 border border-blue-300 text-blue-800 shadow-xs'
-              }`}
-            >
-              {canCompress ? (
-                <Sparkles className="w-4 h-4 shrink-0" />
-              ) : (
-                <span className="w-5 h-5 rounded-full bg-white border border-blue-200 flex items-center justify-center shrink-0">
-                  <GoogleLogoSvg className="w-3.5 h-3.5" />
-                </span>
-              )}
-              <span>{canCompress ? 'Try Demo' : 'Login with Google · ₹0 Free'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleTryDemo}
+            disabled={isWorking}
+            className="w-full sm:w-auto px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 min-h-[40px] sm:min-h-[42px] transition bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700"
+          >
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>Try Demo</span>
+          </button>
 
           {canCompress && onOpenFullStudio && (
             <button
@@ -227,38 +210,8 @@ export const HomeImageCompressor: React.FC<HomeImageCompressorProps> = ({
         }}
       />
 
-      {/* Gate OR Interactive Compressor */}
-      {!canCompress && isAuthInitializing ? (
-        <div className="rounded-2xl border border-blue-100 bg-blue-50/40 p-8 text-center animate-pulse min-h-[210px] flex items-center justify-center">
-          <Loader2 className="w-6 h-6 text-blue-600 animate-spin" />
-        </div>
-      ) : !canCompress ? (
-        <div className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 via-sky-50 to-indigo-50 text-blue-950 p-4 sm:p-8 text-center space-y-3 shadow-sm">
-          <div className="w-10 h-10 sm:w-12 sm:h-12 mx-auto rounded-2xl bg-white border border-blue-200 text-blue-600 flex items-center justify-center shadow-xs">
-            <GoogleLogoSvg className="w-5 h-5 sm:w-6 sm:h-6" />
-          </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-800 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide">
-            <CheckCircle2 className="w-3 h-3" />
-            <span>Free Forever Plan &middot; ₹0</span>
-          </div>
-          <h3 className="text-base sm:text-xl font-extrabold text-blue-950">
-            Login with Google to continue for free
-          </h3>
-          <p className="text-xs sm:text-sm text-blue-800 max-w-md mx-auto leading-relaxed">
-            <strong>Image Compressor</strong> is part of the <strong>Free Forever (₹0)</strong> starter pack. Sign in once with Google to compress images cleanly right here.
-          </p>
-          <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => startPlanSelection('free')}
-              className="w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl bg-white hover:bg-blue-100/70 text-blue-800 border border-blue-300 text-xs sm:text-sm font-extrabold cursor-pointer min-h-[42px] sm:min-h-[44px] inline-flex items-center justify-center gap-2 shadow-xs transition"
-            >
-              <GoogleLogoSvg className="w-4 h-4" />
-              <span>Login with Google &middot; ₹0 Free</span>
-            </button>
-          </div>
-        </div>
-      ) : !file ? (
+      {/* Interactive Compressor (Free Forever — Open to Guests & Logged-In Users) */}
+      {!file ? (
         <div
           onDragOver={(e) => {
             e.preventDefault();
