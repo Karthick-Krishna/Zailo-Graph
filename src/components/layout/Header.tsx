@@ -634,7 +634,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenShortcuts, onOpenCommandPa
             </div>
 
             <div className="pt-4 border-t border-neutral-100 dark:border-neutral-800 space-y-2">
-              {!user && (
+              {!user && !isAuthInitializing && (
                 <>
                   <GoogleFreeLoginCallout variant="compact" />
                   <button

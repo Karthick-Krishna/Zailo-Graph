@@ -56,16 +56,15 @@ const DEFAULT_MAX_FILE_SIZE = 100 * 1024 * 1024;
 const DEFAULT_MAX_BATCH = 50;
 const PENDING_PLAN_KEY = 'zailograph_pending_plan_v1';
 const UI_REFRESH_SNAPSHOT_KEY = 'zailograph_ui_refresh_snapshot_v1';
+const UI_PERSISTENT_SNAPSHOT_KEY = 'zailograph_ui_session_hint_v1';
 
 interface UiRefreshSnapshot {
   user: User;
   planHistory: PlanHistoryRecord[];
 }
 
-function readUiRefreshSnapshot(): UiRefreshSnapshot | null {
+function parseUiRefreshSnapshot(raw: string | null): UiRefreshSnapshot | null {
   try {
-    if (typeof window === 'undefined' || !window.sessionStorage) return null;
-    const raw = window.sessionStorage.getItem(UI_REFRESH_SNAPSHOT_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as UiRefreshSnapshot;
     if (parsed && parsed.user && typeof parsed.user.id === 'string') {
@@ -78,24 +77,40 @@ function readUiRefreshSnapshot(): UiRefreshSnapshot | null {
   return null;
 }
 
+function readUiRefreshSnapshot(): UiRefreshSnapshot | null {
+  try {
+    if (typeof window === 'undefined') return null;
+    const fromSession = window.sessionStorage
+      ? parseUiRefreshSnapshot(window.sessionStorage.getItem(UI_REFRESH_SNAPSHOT_KEY))
+      : null;
+    if (fromSession) return fromSession;
+    const fromLocal = window.localStorage
+      ? parseUiRefreshSnapshot(window.localStorage.getItem(UI_PERSISTENT_SNAPSHOT_KEY))
+      : null;
+    return fromLocal;
+  } catch {}
+  return null;
+}
+
 function writeUiRefreshSnapshot(user: User | null, planHistory: PlanHistoryRecord[]): void {
   try {
-    if (typeof window === 'undefined' || !window.sessionStorage) return;
+    if (typeof window === 'undefined') return;
     if (!user) {
-      window.sessionStorage.removeItem(UI_REFRESH_SNAPSHOT_KEY);
+      window.sessionStorage?.removeItem(UI_REFRESH_SNAPSHOT_KEY);
+      window.localStorage?.removeItem(UI_PERSISTENT_SNAPSHOT_KEY);
       return;
     }
-    window.sessionStorage.setItem(
-      UI_REFRESH_SNAPSHOT_KEY,
-      JSON.stringify({ user, planHistory })
-    );
+    const serialized = JSON.stringify({ user, planHistory });
+    window.sessionStorage?.setItem(UI_REFRESH_SNAPSHOT_KEY, serialized);
+    window.localStorage?.setItem(UI_PERSISTENT_SNAPSHOT_KEY, serialized);
   } catch {}
 }
 
 function clearUiRefreshSnapshot(): void {
   try {
-    if (typeof window === 'undefined' || !window.sessionStorage) return;
-    window.sessionStorage.removeItem(UI_REFRESH_SNAPSHOT_KEY);
+    if (typeof window === 'undefined') return;
+    window.sessionStorage?.removeItem(UI_REFRESH_SNAPSHOT_KEY);
+    window.localStorage?.removeItem(UI_PERSISTENT_SNAPSHOT_KEY);
   } catch {}
 }
 

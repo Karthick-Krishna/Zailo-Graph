@@ -225,7 +225,8 @@ function buildSharedHeadMeta({ title, desc, canonicalUrl, keywords, robots = 'in
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeHtml(title)}" />
     <meta name="twitter:description" content="${escapeHtml(desc)}" />
-    <meta name="twitter:image" content="${OG_IMAGE}" />`;
+    <meta name="twitter:image" content="${OG_IMAGE}" />
+    ${SSR_CRITICAL_STYLE_TAG}`;
 }
 
 const CATEGORY_NOTES = {
@@ -241,7 +242,23 @@ const CATEGORY_NOTES = {
   'file-utilities': 'Runs path-safe archive inspection, cryptographic SHA-256/SHA-512/MD5 verification, privacy scanning, and structured data formatting locally.',
 };
 
-const SSR_SHELL_STYLE = 'max-width:960px;margin:0 auto;padding:24px 16px 48px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65;color:#0f172a;';
+const SSR_CRITICAL_STYLE_TAG = `<style id="zailo-ssr-shell-css">
+html,body{margin:0;background:#F8FAFC;color:#09090B;font-family:'Space Grotesk','Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.zailo-ssr-shell{max-width:1120px;margin:0 auto;padding:16px 16px 48px;line-height:1.6;color:#09090B;box-sizing:border-box}
+.zailo-ssr-shell *{box-sizing:border-box}
+.zailo-ssr-shell header{background:rgba(255,255,255,0.95);border:1px solid #e4e4e7;border-radius:14px;padding:12px 18px;margin-bottom:20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 1px 2px rgba(9,9,11,0.04)}
+.zailo-ssr-shell nav a{color:#3f3f46;text-decoration:none;font-weight:600;padding:5px 10px;border-radius:8px;font-size:14px}
+.zailo-ssr-shell nav a:hover{background:#f4f4f5;color:#09090B}
+.zailo-ssr-shell a{color:#1d4ed8;text-decoration:none;font-weight:500}
+.zailo-ssr-shell a:hover{text-decoration:underline}
+.zailo-ssr-shell section,.zailo-ssr-shell aside{background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(9,9,11,0.03)}
+.zailo-ssr-shell h1{font-size:28px;line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:-0.02em}
+.zailo-ssr-shell h2{font-size:18px;line-height:1.35;margin:0 0 10px;font-weight:700}
+.zailo-ssr-shell ul{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.zailo-ssr-shell footer{margin-top:24px;padding-top:16px;border-top:1px solid #e4e4e7;font-size:13px;color:#52525b}
+</style>`;
+
+const SSR_SHELL_STYLE = 'max-width:1120px;margin:0 auto;padding:16px 16px 48px;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;line-height:1.6;color:#09090B;';
 
 function renderSsrNavBar() {
   return `<header style="border-bottom:1px solid #e2e8f0;padding-bottom:14px;margin-bottom:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
@@ -426,7 +443,7 @@ ${buildSharedHeadMeta({
   </head>
   <body class="bg-[#FAFAFA] text-[#09090B] antialiased">
     <div id="root" data-tool="${escapeHtml(tool.id)}">
-      <div style="${SSR_SHELL_STYLE}">
+      <div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <nav aria-label="Breadcrumb" style="font-size:13px;color:#475569;margin-bottom:14px;">
           <a href="/">Home</a> &rsaquo; <a href="/tools">All ${allTools.length} Tools</a> &rsaquo; <a href="/${catMeta.id}">${escapeHtml(catMeta.label)}</a> &rsaquo; <span>${escapeHtml(tool.name)}</span>
@@ -556,7 +573,7 @@ ${buildSharedHeadMeta({ title, desc, canonicalUrl, keywords })}
   </head>
   <body class="bg-[#FAFAFA] text-[#09090B] antialiased">
     <div id="root" data-category="${escapeHtml(cat.id)}">
-      <div style="${SSR_SHELL_STYLE}">
+      <div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <nav aria-label="Breadcrumb" style="font-size:13px;color:#475569;margin-bottom:14px;">
           <a href="/">Home</a> &rsaquo; <a href="/tools">All ${allTools.length} Tools</a> &rsaquo; <span>${escapeHtml(cat.label)}</span>
@@ -633,7 +650,7 @@ ${buildSharedHeadMeta({ title, desc, canonicalUrl, keywords })}
   </head>
   <body class="bg-[#FAFAFA] text-[#09090B] antialiased">
     <div id="root" data-directory="true">
-      <div style="${SSR_SHELL_STYLE}">
+      <div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <main>
           <h1>Zailo Graph Complete Directory (${tools.length} Tools across ${CATEGORIES.length} Studios)</h1>
@@ -677,7 +694,7 @@ ${buildSharedHeadMeta({ title, desc, canonicalUrl, keywords })}
   </head>
   <body class="bg-[#FAFAFA] text-[#09090B] antialiased">
     <div id="root" data-view="feedback">
-      <div style="${SSR_SHELL_STYLE}">
+      <div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <main>
           <h1>Zailo Graph Community Reviews &amp; Feedback Hub</h1>
@@ -720,7 +737,7 @@ function renderHelpPageHtml(tools, bundleTags, canonicalPath = '/help') {
   </head>
   <body class="bg-white text-neutral-950 antialiased">
     <div id="root" data-view="help">
-      <div style="${SSR_SHELL_STYLE}">
+      <div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <main>
           <h1>Zailo Graph Help Centre &amp; ${tools.length} Feature User Guides</h1>
@@ -780,7 +797,7 @@ function renderSubscriptionsPageHtml(allTools, bundleTags) {
   </head>
   <body class="bg-white text-neutral-950 antialiased">
     <div id="root" data-view="subscriptions">
-      <div style="${SSR_SHELL_STYLE}">
+      <div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <main>
           <h1>Zailo Graph Subscriptions</h1>
@@ -808,7 +825,7 @@ function buildHomepageSsrShell(tools, plans) {
     return `<div style="margin-bottom:10px;"><strong><a href="/${c.id}">${escapeHtml(c.label)} (${catTools.length})</a>:</strong> ${links}</div>`;
   }).join('\n          ');
 
-  return `<div style="${SSR_SHELL_STYLE}">
+  return `<div class="zailo-ssr-shell" style="${SSR_SHELL_STYLE}">
         ${renderSsrNavBar()}
         <main>
           <section>
@@ -962,7 +979,9 @@ function main() {
   const rawRootIndexHtml = fs.existsSync(distIndexPath) ? fs.readFileSync(distIndexPath, 'utf-8') : null;
   if (rawRootIndexHtml && rawRootIndexHtml.includes('<div id="root"></div>')) {
     const ssrHome = buildHomepageSsrShell(tools, plans);
-    const enrichedHomeHtml = rawRootIndexHtml.replace('<div id="root"></div>', `<div id="root">\n      ${ssrHome}\n    </div>`);
+    const enrichedHomeHtml = rawRootIndexHtml
+      .replace('</head>', `  ${SSR_CRITICAL_STYLE_TAG}\n  </head>`)
+      .replace('<div id="root"></div>', `<div id="root">\n      ${ssrHome}\n    </div>`);
     fs.writeFileSync(distIndexPath, enrichedHomeHtml, 'utf-8');
   }
 
@@ -989,6 +1008,7 @@ function main() {
   fs.writeFileSync(path.join(DIST_DIR, 'help', 'user-guides.html'), renderHelpPageHtml(tools, bundleTags, '/help/user-guides'), 'utf-8');
   const baseForFreeFeatures = rawRootIndexHtml || allToolsHtml;
   const freeFeaturesHtml = baseForFreeFeatures
+    .replace('</head>', `  ${SSR_CRITICAL_STYLE_TAG}\n  </head>`)
     .replace(/<link rel="canonical"[^>]*>/, `<link rel="canonical" href="${SITE_ORIGIN}/free-features" />`)
     .replace(/<title>[\s\S]*?<\/title>/, '<title>10 Free Forever File, Image Compressor & PDF Starter Tools (₹0) | Zailo Graph</title>')
     .replace('<div id="root"></div>', `<div id="root">\n      ${buildHomepageSsrShell(tools, plans)}\n    </div>`);
